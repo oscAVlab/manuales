@@ -65,9 +65,9 @@ Cada device con manual muestra un **(?)** junto al nombre. Un clic abre su pági
 
 | Device | Manual |
 |---|---|
-| o_C osc[AV]lab | oscavlab.github.io/oc-xuzu |
+| o_C osc[AV]lab | oscavlab.github.io/manuales/oc |
 | brainž | oscavlab.github.io/manuales/brains |
-| QuantiZer | oscavlab.github.io/quantizer-osc-av-lab |
+| QuantiZer | oscavlab.github.io/manuales/quantizer |
 | Maschine MK3 y Live | oscavlab.github.io/manuales/mk3 |
 | Rack, MOTU, UltraLite, 828es, Monitor | oscavlab.github.io/manuales/rack |
 | LTC | oscavlab.github.io/LTC_FilesGen |

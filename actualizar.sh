@@ -33,7 +33,7 @@ PY
 
 rm -rf "$AQUI/brains"; mkdir -p "$AQUI/brains"; cp "$REPOS/brains-osc-av-lab/manual/index.html" "$AQUI/brains/"
 rm -rf "$AQUI/oc"; mkdir -p "$AQUI/oc"; cp "$REPOS/oc-xuzu/manual/index.html" "$AQUI/oc/"
-copia_md quantizer quantizer-osc-av-lab
+rm -rf "$AQUI/quantizer"; mkdir -p "$AQUI/quantizer"; cp "$REPOS/quantizer-osc-av-lab/manual/index.html" "$AQUI/quantizer/"
 copia_md mk3  oscavlab-maschine-osc-av-lab
 copia_md rack rack-osc-av-lab
 echo "Listo: oc/ brains/ quantizer/ mk3/ rack/"
