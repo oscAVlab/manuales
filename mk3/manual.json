@@ -1,0 +1,29 @@
+{
+  "titulo": "osc[AV]lab MK3",
+  "subtitulo": "Maschine MK3 → Ableton Live",
+  "version": "v0.14.1",
+  "repo": "",
+  "rama": "claude/project-thread-94nerk",
+  "docs": [
+    {
+      "id": "guia",
+      "titulo": "Guía de uso",
+      "archivo": "docs/GUIA.md"
+    },
+    {
+      "id": "instalar",
+      "titulo": "Instalar y actualizar",
+      "archivo": "docs/INSTALAR.md"
+    },
+    {
+      "id": "como-funciona",
+      "titulo": "Cómo funciona",
+      "archivo": "docs/COMO-FUNCIONA.md"
+    },
+    {
+      "id": "arsenal",
+      "titulo": "Modos Arsenal",
+      "archivo": "docs/arsenal-modos.md"
+    }
+  ]
+}

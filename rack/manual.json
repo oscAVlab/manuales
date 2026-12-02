@@ -1,0 +1,34 @@
+{
+  "titulo": "osc[AV]lab Rack · MOTU · Monitor",
+  "subtitulo": "Apps Mac",
+  "version": "Rack v1.1 · MOTU v0.3 · Monitor v0.3",
+  "repo": "",
+  "rama": "main",
+  "docs": [
+    {
+      "id": "rack",
+      "titulo": "Rack · guía",
+      "archivo": "docs/GUIA.md"
+    },
+    {
+      "id": "rack-osc",
+      "titulo": "Rack · OSC",
+      "archivo": "docs/OSC.md"
+    },
+    {
+      "id": "motu",
+      "titulo": "MOTU · guía",
+      "archivo": "motu/docs/GUIA.md"
+    },
+    {
+      "id": "motu-osc",
+      "titulo": "MOTU · OSC",
+      "archivo": "motu/docs/OSC.md"
+    },
+    {
+      "id": "monitor",
+      "titulo": "Monitor",
+      "archivo": "monitor/MANUAL.md"
+    }
+  ]
+}

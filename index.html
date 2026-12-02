@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manuales osc[AV]lab</title>
+<link rel="icon" href="logo-oscavlab.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#0D0D0C;--bg2:#151513;--fg:#ECE9E1;--dim:#9b978d;--line:#2c2a25;--acc:#00B3A4;--soft:#A8E6DF}
+@media (prefers-color-scheme: light){:root{--bg:#F4F1EA;--bg2:#ECE8DF;--fg:#0D0D0C;--dim:#7A766D;--line:#d6d0c2;--acc:#007A6F}
+ header img{filter:invert(1) hue-rotate(180deg)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Roboto,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:28px 24px 8px;max-width:1100px;margin:0 auto}
+header img{height:40px}
+header .z{margin-left:auto;font-size:24px;font-weight:300;color:var(--acc)}
+.intro{max-width:1100px;margin:0 auto;padding:4px 24px 20px;color:var(--dim)}
+h1{font-weight:300;font-size:30px;margin:0}
+.grupo{max-width:1100px;margin:0 auto;padding:10px 24px}
+.grupo h2{font:500 13px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+a.card{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--fg);text-decoration:none;transition:border-color .15s}
+a.card:hover{border-color:var(--acc)}
+a.card b{display:block;font-weight:500;font-size:17px}
+a.card span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+a.card i{display:block;font:normal 12px "Roboto Mono",monospace;color:var(--acc);margin-top:10px}
+footer{max-width:1100px;margin:30px auto;padding:0 24px 40px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header><img src="logo-oscavlab.png" alt="osc[AV]lab"><span class="z">ž</span></header>
+<div class="intro"><h1>Manuales de uso</h1>Firmwares y apps propias de osc[AV]lab. Cada manual es interactivo: índice, búsqueda y comandos listos para copiar.</div>
+
+<section class="grupo"><h2>Eurorack</h2><div class="grid">
+  <a class="card" href="https://oscavlab.github.io/oc-xuzu/"><b>o_C osc[AV]lab</b><span>Phažerville · Ornament &amp; Crime T3.2 / T4.1</span><i>firmware</i></a>
+  <a class="card" href="brains/"><b>brainž</b><span>Behringer Brains · firmware propio</span><i>firmware</i></a>
+  <a class="card" href="https://oscavlab.github.io/quantizer-osc-av-lab/"><b>QuantiZer osc[AV]lab</b><span>Tiptop QuantiZer multimodo</span><i>firmware</i></a>
+</div></section>
+
+<section class="grupo"><h2>Controladores</h2><div class="grid">
+  <a class="card" href="mk3/"><b>osc[AV]lab MK3</b><span>Maschine MK3 → Ableton Live (modos Arsenal)</span><i>remote script + puente</i></a>
+</div></section>
+
+<section class="grupo"><h2>Apps Mac</h2><div class="grid">
+  <a class="card" href="rack/#rack"><b>osc[AV]lab Rack</b><span>Host de plugins y consola para directo</span><i>app</i></a>
+  <a class="card" href="rack/#motu"><b>osc[AV]lab MOTU</b><span>UltraLite mk5 y 828es: mezcla, inserts, escenas</span><i>app</i></a>
+  <a class="card" href="rack/#monitor"><b>osc[AV]lab Monitor</b><span>Estado de todos los devices en una pantalla</span><i>app</i></a>
+  <a class="card" href="https://oscavlab.github.io/LTC_FilesGen/"><b>LTC FilesGen</b><span>Generador de timecode LTC</span><i>web</i></a>
+  <a class="card" href="https://oscavlab.github.io/NatureMIDI_v2/"><b>NatureMIDI</b><span>Naturaleza → MIDI / CV</span><i>web</i></a>
+</div></section>
+
+<footer>osc[AV]lab · ž</footer>
+</body>
+</html>

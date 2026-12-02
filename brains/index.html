@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Brains osc[AV]lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&display=swap">
+<style>
+/* Layout: panel del módulo a la izquierda (fijo al hacer scroll), menú de acciones y ficha a la derecha; en móvil se apilan. */
+:root {
+  --panel: #141516;
+  --panel-2: #1d1f21;
+  --ink: #e9ece9;
+  --ink-dim: #9aa3a0;
+  --line: #2c3033;
+  --red: #d2443f;
+  --green: #3f9a64;
+  --oled: #8fd8ff;
+  --oled-bg: #05080b;
+  --glow: #ffcf4a;
+  --bg: #0d0e0f;
+  --f-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-oled: "Silkscreen", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); letter-spacing: .02em; margin: 0; text-wrap: balance; }
+h1 .av { color: var(--red); }
+.ver { font-family: var(--f-display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.lead { color: var(--ink-dim); max-width: 68ch; margin: 0 0 18px; }
+
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.cats button {
+  font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--panel-2); color: var(--ink-dim); border: 1px solid var(--line);
+  padding: 9px 12px; border-radius: 4px; cursor: pointer;
+}
+.cats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats button:focus-visible, .acts button:focus-visible, .ctl:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panelbox { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 820px) { .panelbox { position: static; } }
+.panelbox svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+.panelnote { color: var(--ink-dim); font-size: 12.5px; margin: 8px 4px 0; text-align: center; }
+.tapectl { display: flex; justify-content: center; margin-top: 10px; }
+.tapectl button { font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; background: var(--glow); color: #151617; border: 1px solid var(--glow); border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.tapectl button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+.tapectl button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.tape.drop { animation: tapeIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes tapeIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tape.drop { animation: none; } }
+.tapelist { display: grid; gap: 14px; margin-top: 12px; }
+.tapelist h3 { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 6px; }
+.card .tapelist ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.tapelist li { display: flex; flex-direction: column; gap: 3px; }
+.tapelist .lbl { font: 600 15px/1 var(--f-body); padding: 6px 10px; border-radius: 2px; white-space: nowrap; align-self: flex-start; }
+.tapelist .where { font-size: 11.5px; color: var(--ink-dim); max-width: 160px; }
+
+.ctl { cursor: pointer; }
+.ctl .hl { fill: none; stroke: var(--glow); stroke-width: 3; opacity: 0; }
+.ctl.on .hl { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+.ctl .tag { opacity: 0; }
+.ctl.on .tag { opacity: 1; }
+@keyframes pulse { 50% { stroke-width: 6; opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ctl.on .hl { animation: none; } }
+
+.side { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button {
+  font: 500 14px/1.25 var(--f-body); text-align: left;
+  background: transparent; color: var(--ink); border: 1px solid var(--line);
+  padding: 8px 11px; border-radius: 4px; cursor: pointer;
+}
+.acts button:hover { border-color: var(--ink-dim); }
+.acts button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+@media (max-width: 640px) { .card { grid-template-columns: minmax(0, 1fr); } }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; text-wrap: balance; }
+.card .kicker { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+.card ol, .card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.card p { margin: 8px 0 0; }
+.card .tip { color: var(--ink-dim); font-size: 13.5px; }
+.card code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; overflow-wrap: anywhere; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: var(--oled-bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: var(--oled); }
+.cmd button { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; cursor: pointer; }
+
+.oledwrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.oled { width: 256px; max-width: 100%; aspect-ratio: 2 / 1; background: var(--oled-bg); border: 6px solid #000; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+.oled text { font-family: var(--f-oled); fill: var(--oled); }
+.oledcap { font-size: 12px; color: var(--ink-dim); text-align: center; max-width: 256px; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); background: var(--panel-2); position: sticky; top: 0; }
+td.id { font-family: var(--f-display); font-weight: 600; white-space: nowrap; }
+tr.bank td { background: var(--panel-2); font: 600 12.5px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.lay { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 8px; }
+.lay dt { font: 600 12px/1.6 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.lay dd { margin: 0; }
+footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Brains osc<span class="av">[AV]</span>lab</h1>
+    <span class="ver">Manual · firmware v0.49</span>
+  </header>
+  <p class="lead">Elige un tema y una acción: el panel marca qué botón, perilla o jack usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del panel para ver todo lo que hace.</p>
+
+  <nav class="cats" id="cats" aria-label="Temas"></nav>
+
+  <div class="grid">
+    <div class="panelbox">
+      <svg id="panel" viewBox="0 0 300 468" role="img" aria-label="Panel del Brains"></svg>
+      <p class="panelnote">IZQ = botón BANK · DER = botón MODEL. En gris, los jacks que no tienen nombre impreso en el panel.</p>
+      <div class="tapectl"><button type="button" id="tapebtn" aria-pressed="false">Poner cintas</button></div>
+    </div>
+    <div class="side">
+      <div class="acts" id="acts"></div>
+      <section class="card" id="card" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <section id="engines" hidden style="margin-top:24px">
+    <div class="tbl"><table id="engtbl"></table></div>
+    <p class="tip" style="color:var(--ink-dim);font-size:13px;margin-top:8px">Bancos A a C: motores de Plaits (Émilie Gillet). Las descripciones de AUX de los bancos A a C siguen el manual de Plaits; donde dice "variante" es otra versión del mismo sonido. Banco D: motores propios osc[AV]lab.</p>
+  </section>
+
+  <footer>Firma ž arriba al centro en todas las pantallas. Repo: oscAVlab/brains-osc-av-lab, carpeta firmware/oscavlab (LEEME.md).</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- panel (dibujado sobre el frente real del Brains, escala 1/4)
+  const C = {
+    btnL:   { t: "btn",  x: 40,  y: 127, label: "BANK", sub: "IZQ" },
+    btnR:   { t: "btn",  x: 259, y: 127, label: "MODEL", sub: "DER" },
+    timbre: { t: "knob", x: 40,  y: 196, r: 23, label: "TIMBRE", ly: 167 },
+    morph:  { t: "knob", x: 259, y: 196, r: 23, label: "MORPH", ly: 167 },
+    harm:   { t: "knob", x: 113, y: 244, r: 23, label: "HARMONICS", ly: 215 },
+    freq:   { t: "knob", x: 186, y: 244, r: 23, label: "FREQ", ly: 215 },
+    timamt: { t: "att",  x: 40,  y: 261, r: 11, label: "TIMBRE amt" },
+    moramt: { t: "att",  x: 259, y: 261, r: 11, label: "MORPH amt" },
+    fmamt:  { t: "att",  x: 186, y: 309, r: 11, label: "FM", ly: 292, top: 1 },
+    jTimb:  { t: "jack", x: 40,  y: 311, label: "TIMBRE", dim: 1 },
+    jMorph: { t: "jack", x: 259, y: 311, label: "MORPH", dim: 1 },
+    out1:   { t: "out",  x: 40,  y: 359, label: "OUT 1" },
+    jHarm:  { t: "jack", x: 113, y: 359, label: "HARM", dim: 1 },
+    jFm:    { t: "jack", x: 186, y: 359, label: "FM", dim: 1 },
+    out2:   { t: "out",  x: 259, y: 359, label: "OUT 2" },
+    jModel: { t: "jack", x: 40,  y: 407, label: "MODEL", ly: 390, top: 1 },
+    jVoct:  { t: "jack", x: 113, y: 407, label: "V/OCT", ly: 390, top: 1 },
+    jLevel: { t: "jack", x: 186, y: 407, label: "LEVEL", ly: 390, top: 1 },
+    jTrig:  { t: "jack", x: 259, y: 407, label: "TRIG", ly: 390, top: 1 }
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  el("rect", { x: 3, y: 3, width: 294, height: 462, rx: 6, fill: "#151617", stroke: "#2c3033" });
+  for (const y of [12, 454]) for (const x of [31, 268]) el("circle", { cx: x, cy: y, r: 6, fill: "#0b0c0d", stroke: "#3a3f43" });
+  const logo = el("text", { x: 150, y: 28, "text-anchor": "middle", fill: "#e9ece9", "font-family": "Chakra Petch, sans-serif", "font-weight": 700, "font-size": 15, "letter-spacing": 4 });
+  logo.textContent = "BRAINS";
+  // USB (MIDI y flasheo)
+  el("rect", { x: 20, y: 43, width: 40, height: 38, rx: 3, fill: "#9a9d9c" });
+  el("rect", { x: 25, y: 48, width: 30, height: 28, rx: 3, fill: "#111" });
+  labelText(40, 38, "USB", 7);
+  // pantalla
+  el("rect", { x: 107, y: 40, width: 86, height: 48, rx: 3, fill: "#000", stroke: "#3a3f43" });
+  const mini = el("text", { x: 150, y: 68, "text-anchor": "middle", fill: "#8fd8ff", "font-family": "Silkscreen, monospace", "font-size": 9 });
+  mini.textContent = "RUMBLE";
+  // iconos de modelos con leds (fila A roja, fila B verde)
+  const ta = el("text", { x: 73, y: 117, "text-anchor": "middle", fill: "#d2443f", "font-family": "Chakra Petch, sans-serif", "font-weight": 700, "font-size": 10 }); ta.textContent = "A";
+  const tb = el("text", { x: 73, y: 146, "text-anchor": "middle", fill: "#3f9a64", "font-family": "Chakra Petch, sans-serif", "font-weight": 700, "font-size": 10 }); tb.textContent = "B";
+  for (let i = 0; i < 10; i++) {
+    const x = 88 + i * 13.7;
+    el("rect", { x: x - 6, y: 107, width: 12, height: 11, rx: 1.5, fill: "#b8393a" });
+    el("circle", { cx: x, cy: 127, r: 3.5, fill: i === 4 ? "#b6f04a" : "#2e3134" });
+    el("rect", { x: x - 6, y: 137, width: 12, height: 11, rx: 1.5, fill: "#34845a" });
+  }
+  // líneas impresas que unen perilla, atenuversor y jack
+  [[40, 226, 245], [40, 274, 293], [259, 226, 245], [259, 274, 293], [113, 272, 341], [186, 322, 341]].forEach(([x, y1, y2]) => el("line", { x1: x, y1: y1, x2: x, y2: y2, stroke: "#8a8f8d", "stroke-width": 1.2 }));
+  for (const [x, y] of [[40, 278], [259, 278], [186, 326]]) {
+    const m = el("text", { x: x - 10, y: y, "text-anchor": "middle", fill: "#c9cfcc", "font-size": 7, "font-family": "Chakra Petch, sans-serif" }); m.textContent = "−";
+    const pl = el("text", { x: x + 10, y: y, "text-anchor": "middle", fill: "#c9cfcc", "font-size": 7, "font-family": "Chakra Petch, sans-serif" }); pl.textContent = "+";
+  }
+  function labelText(x, y, txt, size, dim) {
+    const t = el("text", { x: x, y: y, "text-anchor": "middle", fill: dim ? "#6f7673" : "#d6dbd8", "font-family": "Chakra Petch, sans-serif", "font-weight": 600, "font-size": size || 9, "letter-spacing": .5 });
+    t.textContent = txt;
+  }
+  for (const id in C) {
+    const c = C[id];
+    const g = el("g", { class: "ctl", id: "c-" + id, tabindex: 0, role: "button", "aria-label": c.label });
+    c.g = g;
+    if (c.t === "btn") {
+      if (id === "btnL") el("circle", { cx: c.x, cy: c.y, r: 18, fill: "none", stroke: "#4fb6ff", "stroke-width": 3, opacity: .9 }, g);
+      else el("circle", { cx: c.x, cy: c.y, r: 18, fill: "none", stroke: "#6c7174", "stroke-width": 3 }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 14, fill: "#3a3d40" }, g);
+      el("circle", { class: "hl", cx: c.x, cy: c.y, r: 23 }, g);
+      labelText(c.x, c.y - 27, c.label + " · " + c.sub, 9);
+    } else if (c.t === "knob" || c.t === "att") {
+      el("circle", { cx: c.x, cy: c.y, r: c.r, fill: c.t === "att" ? "#2a2c2e" : "#202224", stroke: "#3d4144", "stroke-width": 1.5 }, g);
+      el("line", { x1: c.x, y1: c.y - c.r + 2, x2: c.x, y2: c.y - c.r * 0.45, stroke: "#f2f4f3", "stroke-width": c.t === "att" ? 2 : 3, "stroke-linecap": "round" }, g);
+      el("circle", { class: "hl", cx: c.x, cy: c.y, r: c.r + 5 }, g);
+      if (c.ly) labelText(c.x, c.ly, c.label, c.t === "att" ? 8 : 9);
+      else labelText(c.x, c.y + c.r + 22, c.label, 6.5, 1);
+    } else {
+      if (c.t === "out") el("rect", { x: c.x - 19, y: c.y - 25, width: 38, height: 48, rx: 3, fill: "none", stroke: "#d6dbd8", "stroke-width": 1 }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 11, fill: "#0c0d0e", stroke: "#2f3336" }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 7, fill: "#c9cdcb" }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 4, fill: "#050505" }, g);
+      el("circle", { class: "hl", cx: c.x, cy: c.y, r: 15 }, g);
+      if (c.t === "out") labelText(c.x, c.y - 15, c.label, 8);
+      else if (c.ly) labelText(c.x, c.ly, c.label, 8);
+      else labelText(c.x, c.y + 20, c.label + " CV", 6.5, 1);
+    }
+    // etiqueta de acción (aparece cuando el control está marcado)
+    const tg = el("g", { class: "tag" }, g);
+    const up = (c.r || 15) + (c.top ? 32 : 22);
+    c.tagRect = el("rect", { x: c.x - 30, y: c.y - up, width: 60, height: 13, rx: 3, fill: "#ffcf4a" }, tg);
+    c.tagText = el("text", { x: c.x, y: c.y - up + 9.5, "text-anchor": "middle", fill: "#141516", "font-family": "Chakra Petch, sans-serif", "font-weight": 700, "font-size": 8.5 }, tg);
+    g.addEventListener("click", () => showControl(id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showControl(id); } });
+  }
+
+  // ---------- cintas para reetiquetar el panel
+  const TAPES = {
+    main: { name: "Cintas blancas: nombres nuevos", fill: "#f4f1e6", ink: "#151617", list: [
+      [40, 100, "SHIFT", "sobre BANK", 62], [259, 100, "MODEL · BANK", "sobre MODEL", 66],
+      [186, 390, "TRIG 1", "sobre LEVEL"], [259, 390, "TRIG 2", "sobre TRIG"],
+      [40, 344, "OUT V1", "sobre OUT 1"], [259, 344, "OUT V2", "sobre OUT 2"],
+      [40, 331, "TIMB CV", "jack sin nombre bajo TIMBRE amt"], [259, 331, "MORPH CV", "jack sin nombre bajo MORPH amt"],
+      [113, 379, "HARM CV", "jack sin nombre bajo HARMONICS"], [186, 379, "FM CV", "jack sin nombre bajo FM"]] },
+    shift: { name: "Cintas amarillas: capa SHIFT", fill: "#ffcf4a", ink: "#151617", list: [
+      [40, 234, "⇧ ATAQUE", "bajo TIMBRE"], [113, 282, "⇧ COLOR", "bajo HARMONICS"], [186, 277, "⇧ RANGO", "bajo FREQ"], [259, 234, "⇧ DECAY", "bajo MORPH"],
+      [40, 287, "⇧ FUENTE V2", "bajo TIMBRE amt"], [186, 333, "⇧ MOD DEC", "bajo FM"], [259, 287, "⇧ INTERVALO", "bajo MORPH amt"]] },
+    model: { name: "Cintas azules: MODEL mantenido", fill: "#7cc4ff", ink: "#0d1a26", list: [
+      [228, 309, "M: SC", "a la derecha de FM (cantidad de sidechain)"], [72, 261, "M: REL", "a la derecha de TIMBRE amt (release del sidechain)"]] }
+  };
+  const tapeLayer = el("g", { id: "tapes" });
+  let tapesOn = false;
+  function drawTapes(animate) {
+    while (tapeLayer.firstChild) tapeLayer.removeChild(tapeLayer.firstChild);
+    if (!tapesOn) return;
+    let k = 0;
+    for (const key of ["main", "shift", "model"]) {
+      const T = TAPES[key];
+      T.list.forEach(([x, y, txt, , minw]) => {
+        const w = Math.max(minw || 0, txt.length * 4.6 + 8), h = 11;
+        const g = el("g", { class: "tape" + (animate ? " drop" : "") }, tapeLayer);
+        g.style.setProperty("--rot", (((k * 37) % 5) - 2) * 0.6 + "deg");
+        g.style.animationDelay = (k * 70) + "ms";
+        el("rect", { x: x - w / 2, y: y - h / 2 - 3, width: w, height: h, rx: 1, fill: T.fill, stroke: "rgba(0,0,0,.25)", "stroke-width": .4 }, g);
+        const t = el("text", { x: x, y: y + 1, "text-anchor": "middle", fill: T.ink, "font-family": "IBM Plex Sans, sans-serif", "font-weight": 600, "font-size": 7 }, g);
+        t.textContent = txt;
+        k++;
+      });
+    }
+    svg.appendChild(tapeLayer);
+  }
+  const tapeBtn = document.getElementById("tapebtn");
+  function setTapes(on, animate) {
+    tapesOn = on;
+    tapeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    tapeBtn.textContent = on ? "Quitar cintas" : "Poner cintas";
+    drawTapes(animate);
+  }
+  tapeBtn.addEventListener("click", () => setTapes(!tapesOn, true));
+
+  function mark(list) {
+    for (const id in C) { C[id].g.classList.remove("on"); }
+    (list || []).forEach(([id, how]) => {
+      const c = C[id]; if (!c) return;
+      c.g.classList.add("on");
+      c.tagText.textContent = how || "";
+      const w = Math.max(30, (how || "").length * 5 + 10);
+      c.tagRect.setAttribute("width", w);
+      let x = c.x - w / 2;
+      if (c.t === "btn") {
+        // en los botones la etiqueta va a un costado, hacia el centro del panel, sobre los leds
+        x = id === "btnL" ? c.x + 24 : c.x - 24 - w;
+        c.tagRect.setAttribute("y", c.y - 6.5); c.tagText.setAttribute("y", c.y + 3);
+      }
+      x = Math.max(5, Math.min(295 - w, x));
+      c.tagRect.setAttribute("x", x);
+      c.tagText.setAttribute("x", x + w / 2);
+      c.tagRect.parentNode.style.display = how ? "" : "none";
+    });
+  }
+
+  // ---------- pantalla (128 x 64 como la real)
+  function oled(items) {
+    let s = '<svg class="oled" viewBox="0 0 128 64" role="img" aria-label="Pantalla">';
+    s += '<g fill="#8fd8ff">' + firma() + '</g>';
+    (items || []).forEach((it) => {
+      const k = it[0];
+      if (k === "t") {
+        const [, x, y, size, txt, inv] = it;
+        const fs = size === 2 ? 14 : 7.2;
+        s += `<text x="${x}" y="${y + (size === 2 ? 13 : 7)}" font-size="${fs}"${inv ? ' fill="#05080b" style="fill:#05080b"' : ""}>${esc(txt)}</text>`;
+      } else if (k === "bar") {
+        const [, x, y, w, v, lab] = it;
+        if (lab) s += `<text x="${x}" y="${y + 7}" font-size="7.2">${esc(lab)}</text>`;
+        s += `<rect x="${x + .5}" y="${y + 9.5}" width="${w - 1}" height="4" fill="none" stroke="#8fd8ff" stroke-width="1"/>`;
+        s += `<rect x="${x + 1}" y="${y + 10}" width="${Math.max(0, (w - 2) * v)}" height="3" fill="#8fd8ff"/>`;
+      } else if (k === "box") {
+        const [, x, y, w, h, fill] = it;
+        s += fill ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8fd8ff"/>` : `<rect x="${x + .5}" y="${y + .5}" width="${w - 1}" height="${h - 1}" fill="none" stroke="#8fd8ff"/>`;
+      }
+    });
+    return s + "</svg>";
+  }
+  function firma() {
+    // ž de 4x6 pixeles al doble, arriba al centro
+    const pat = ["1001", "0110", "1111", "0010", "0100", "1111"];
+    let r = "";
+    pat.forEach((row, y) => [...row].forEach((b, x) => { if (b === "1") r += `<rect x="${60 + 2 * x}" y="${2 * y}" width="2" height="2"/>`; }));
+    return r;
+  }
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  const S = {
+    normal: [["t", 0, 0, 1, "D1"], ["box", 20, 1, 5, 5, 1], ["t", 44, 0, 1, "P3"], ["t", 87, 0, 1, "M"], ["t", 104, 0, 1, "V1"], ["t", 28, 17, 2, "RUMBLE"],
+      ["bar", 0, 42, 30, .35, "TIMB"], ["bar", 32, 42, 30, .6, "HARM"], ["bar", 64, 42, 30, .5, "FREQ"], ["bar", 96, 42, 30, .7, "MORPH"]],
+    shift: [["t", 0, 0, 1, "D1"], ["t", 104, 0, 1, "V1"], ["t", 0, 13, 1, "L  50 F   0 K  12 --"], ["t", 0, 23, 1, "SC40 V2:JACKS +12"], ["t", 0, 32, 1, "CPU38 CAL:FAB"], ["t", 80, 32, 1, "MD=AMP"],
+      ["bar", 0, 42, 30, .1, "ATK"], ["bar", 32, 42, 30, .5, "COL"], ["t", 64, 42, 1, "RANGO"], ["t", 64, 51, 1, "TODO"], ["bar", 96, 42, 30, .45, "DEC"]],
+    rshift: [["t", 0, 0, 1, "D1"], ["t", 104, 0, 1, "V1"], ["t", 0, 14, 1, "SIDECHAIN (V1 -> V2)"], ["bar", 0, 26, 126, .4, "FM AMT: CANTIDAD"], ["t", 0, 46, 1, "TIMB AMT: RELEASE 150ms"], ["bar", 0, 46, 126, .515, ""]],
+    presets: [["t", 0, 0, 1, "PRESETS A"], ["t", 104, 0, 1, "V1"], ["t", 0, 16, 2, "3"], ["t", 30, 14, 1, "D1 RUMBLE"], ["t", 30, 24, 1, "(CARGADO)"], ["t", 0, 37, 1, "FREQ:ELEGIR MIDI CH8"], ["t", 0, 46, 1, "DER CARGA/MANT GUARDA"], ["t", 0, 55, 1, "IZQ:SALIR TIMB:CANAL"]],
+    fx: [["t", 0, 0, 1, "FX V2"], ["bar", 0, 12, 30, .6, "REV"], ["bar", 32, 12, 30, .4, "FB"], ["bar", 64, 12, 30, .5, ""], ["t", 64, 12, 1, "507"], ["bar", 96, 12, 30, .3, ""], ["t", 96, 12, 1, "E5"],
+      ["bar", 0, 33, 30, .5, ">REV"], ["bar", 64, 33, 30, .3, ">DLY"], ["bar", 96, 33, 30, .4, ">BRS"], ["t", 0, 55, 1, "SHIM NO  1/16 V0"]],
+    cv: [["t", 0, 0, 1, "CV"], ["t", 104, 0, 1, "V2"], ["t", 2, 13, 1, "V/OCT"], ["t", 64, 13, 1, "FIJO"], ["t", 2, 23, 1, "DISPARO"], ["t", 64, 23, 1, "TRIG 2"],
+      ["box", 0, 32, 128, 10, 1], ["t", 2, 33, 1, "1", 1], ["t", 14, 33, 1, "FM", 1], ["t", 46, 33, 1, ">", 1], ["t", 54, 33, 1, "FREQ", 1], ["t", 98, 33, 1, "+100", 1],
+      ["t", 2, 43, 1, "2"], ["t", 14, 43, 1, "HARM"], ["t", 46, 43, 1, ">"], ["t", 54, 43, 1, "HARM"], ["t", 98, 43, 1, "+100"],
+      ["t", 2, 53, 1, "3"], ["t", 14, 53, 1, "TRIG1"], ["t", 46, 53, 1, ">"], ["t", 54, 53, 1, "MORPH"], ["t", 98, 53, 1, "-40"]],
+    learn: [["t", 0, 0, 1, "LEARN"], ["t", 104, 0, 1, "V2"], ["t", 2, 13, 1, "V/OCT"], ["t", 64, 13, 1, "FIJO"], ["t", 2, 23, 1, "DISPARO"], ["t", 64, 23, 1, "TRIG 2"],
+      ["box", 0, 32, 128, 10, 1], ["t", 2, 33, 1, "4", 1], ["t", 14, 33, 1, "--", 1], ["t", 2, 43, 1, "5"], ["t", 14, 43, 1, "--"], ["t", 2, 53, 1, "6"], ["t", 14, 53, 1, "--"]],
+    bank: [["t", 0, 0, 1, "D1"], ["t", 104, 0, 1, "V1"], ["t", 28, 17, 2, "RUMBLE"], ["t", 7, 33, 1, "BANCO D: osc[AV]lab"],
+      ["bar", 0, 42, 30, .35, "TIMB"], ["bar", 32, 42, 30, .6, "HARM"], ["bar", 64, 42, 30, .5, "FREQ"], ["bar", 96, 42, 30, .7, "MORPH"]],
+    voz2: [["t", 0, 0, 1, "D4"], ["t", 104, 0, 1, "V2"], ["t", 28, 17, 2, "GRIETA"], ["t", 28, 33, 1, "EDITAS VOZ 2"],
+      ["bar", 0, 42, 30, .5, "TIMB"], ["bar", 32, 42, 30, .3, "HARM"], ["bar", 64, 42, 30, .5, "FREQ"], ["bar", 96, 42, 30, .4, "MORPH"]],
+    calib: [["t", 0, 0, 1, "CALIBRAR V/OCT"], ["t", 0, 16, 1, "1) quita cables"], ["t", 0, 26, 1, "2) manda 1 V, DER"], ["t", 0, 36, 1, "3) manda 3 V, DER"], ["t", 0, 52, 1, "IZQ: cancelar"]],
+    usb: [["t", 10, 14, 2, "USB mode"], ["t", 0, 36, 1, "init:ok"], ["t", 0, 50, 1, "RIGHT button = EXIT"]],
+    hint: [["t", 0, 0, 1, "D1"], ["t", 104, 0, 1, "V1"], ["t", 28, 17, 2, "RUMBLE"], ["t", 13, 33, 1, "SUELTA: PAGINA CV"],
+      ["bar", 0, 42, 30, .35, "TIMB"], ["bar", 32, 42, 30, .6, "HARM"], ["bar", 64, 42, 30, .5, "FREQ"], ["bar", 96, 42, 30, .7, "MORPH"]]
+  };
+
+  const FLASH = 'sudo dd if="$HOME/_LAB/Devices/Brains MOD/brains-oscavlab-v0.49.bin" of=/dev/rdisk10 bs=4096';
+  const BK_SAVE = 'sudo dd if=/dev/rdisk10 of="$HOME/_LAB/Devices/Brains MOD/presets-backup.bin" bs=4096 skip=508 count=4';
+  const BK_LOAD = 'sudo dd if="$HOME/_LAB/Devices/Brains MOD/presets-backup.bin" of=/dev/rdisk10 bs=4096 seek=508 count=4';
+
+  // ---------- acciones
+  const CATS = [
+    { id: "basico", name: "Básico", acts: [
+      { t: "Cambiar de modelo", mark: [["btnR", "click"]], screen: "normal",
+        steps: ["Click corto en el botón DER: siguiente modelo del banco.", "Arriba a la izquierda ves banco y número (A1 … E7)."],
+        tip: "El modelo cambia un cuarto de segundo después de soltar: así el doble click y el click+mantener no pasan antes por el modelo siguiente." },
+      { t: "Modelo anterior", mark: [["btnR", "doble click"]], screen: "normal",
+        steps: ["Doble click en DER: vuelve al modelo anterior del banco."] },
+      { t: "Cambiar de banco", mark: [["btnR", "click y mantener"]], screen: "bank",
+        steps: ["Click en DER y enseguida vuelve a apretarlo y mantenlo medio segundo.", "Pasa al banco siguiente: A nuevos, B clásicos, C percusión y ruido, D osc[AV]lab, E osc[AV]lab 2.", "Empieza en el primer motor del banco."],
+        tip: "Mantener DER solo (sin el click antes) no cambia nada: es la capa del sidechain con FM amt y TIMBRE amt." },
+      { t: "Editar la voz 1 o la voz 2", mark: [["btnL", "doble click"]], screen: "voz2",
+        steps: ["Doble click en el botón IZQ.", "Arriba a la derecha dice V1 o V2: las perillas editan esa voz.", "Al cambiar de voz las perillas no saltan: el valor sigue a la perilla cuando la mueves."] },
+      { t: "Perillas principales", mark: [["timbre", "TIMBRE"], ["harm", "HARMONICS"], ["freq", "FREQ"], ["morph", "MORPH"]], screen: "normal",
+        steps: ["Las barras de abajo están en el mismo orden que el panel: TIMBRE, HARMONICS, FREQ, MORPH.", "Qué hace cada una depende del motor: mira la tabla de Motores."] },
+      { t: "Atenuversores", mark: [["fmamt", "FM"], ["timamt", "TIMBRE"], ["moramt", "MORPH"]], screen: "normal",
+        steps: ["Escalan cuánto mueve el CV (o el envolvente interno) a FM, TIMBRE y MORPH, como en Plaits.", "Al centro no modulan; a la derecha suman, a la izquierda invierten."],
+        tip: "Con TRIG conectado y sin cable en FM/TIMBRE/MORPH, el atenuversor aplica el envolvente interno (su decay se ajusta en SHIFT + FM amt)." }
+    ]},
+    { id: "cintas", name: "Cintas", acts: [
+      { t: "Reetiquetar el panel", tapes: 1, mark: [], screen: "normal", list: 1,
+        steps: ["Mira el panel: las cintas caen sobre los nombres que cambian.", "Blancas: nombres nuevos (LEVEL pasa a ser TRIG 1, TRIG pasa a ser TRIG 2, BANK es SHIFT).", "Amarillas: lo que hace cada perilla con SHIFT.", "Azules: lo que hacen FM y TIMBRE amt con MODEL mantenido."] }
+    ]},
+    { id: "shift", name: "SHIFT", acts: [
+      { t: "Ataque", mark: [["btnL", "mantener"], ["timbre", "ataque"]], screen: "shift", steps: ["Mantén IZQ y gira TIMBRE: ataque del LPG (0 = el golpe original de Plaits)."] },
+      { t: "Color del LPG", mark: [["btnL", "mantener"], ["harm", "color"]], screen: "shift", steps: ["Mantén IZQ y gira HARMONICS: color del LPG, de VCA limpio a filtro."] },
+      { t: "Rango de FREQ", mark: [["btnL", "mantener"], ["freq", "rango"]], screen: "shift", steps: ["Mantén IZQ y gira FREQ: TODO (±4 octavas desde C2), 1-8 octavas fijas, C o +4."] },
+      { t: "Decay del amp", mark: [["btnL", "mantener"], ["morph", "decay"]], screen: "shift", steps: ["Mantén IZQ y gira MORPH: decay del LPG/amplitud."] },
+      { t: "Decay de modulación", mark: [["btnL", "mantener"], ["fmamt", "decay mod"]], screen: "shift",
+        steps: ["Mantén IZQ y gira FM amt: decay del envolvente interno que modula FM, TIMBRE y MORPH.", "Funciona cuando esos jacks están sin cable: FM amt, TIMBRE amt y MORPH amt pasan a ser cuánto mueve la envolvente (centro = nada, izquierda = negativo). Se dispara con TRIG, con MIDI y (v0.37) con los golpes del reloj interno.", "Todo a la izquierda = igual al del amp (en pantalla: MD=AMP).", "Si no hace nada: en la página CV, una ruta cuyo jack cuenta como conectado lleva un punto después del nombre; ese jack manda en vez de la envolvente."] },
+      { t: "Fuente de la voz 2", mark: [["btnL", "mantener"], ["timamt", "fuente V2"]], screen: "shift",
+        steps: ["Mantén IZQ y gira TIMBRE amt: AUX V1, MIDI o JACKS (se ve en la línea SC).", "AUX V1: la voz 2 está apagada y OUT 2 da el AUX de la voz 1.", "MIDI: la voz 2 toca por su canal MIDI (por defecto 9), polifónica (3 notas).", "JACKS: la voz 2 sigue sus rutas de la página CV (por defecto V/OCT y TRIG)."] },
+      { t: "Intervalo de la voz 2", mark: [["btnL", "mantener"], ["moramt", "intervalo"]], screen: "shift",
+        steps: ["Mantén IZQ y gira MORPH amt: la voz 2 suena −12 a +12 semitonos sobre el V/OCT (solo en JACKS)."] },
+      { t: "Qué muestra la pantalla SHIFT", mark: [["btnL", "mantener"]], screen: "shift",
+        steps: ["Línea de diagnóstico del jack LEVEL (TRIG1): L = LEVEL en voltios ×10, F = FM ya compensado (×10), K = % de LEVEL que se cuela en el FM por el hardware (el firmware lo aprende solo y lo resta, desde v0.48/v0.49), y si TRIG 2 está alto. Con FM sin cable, F debería quedarse cerca de 0 aunque lleguen pulsos a TRIG1.", "Línea SC: sidechain, fuente de la voz 2 e intervalo.", "CPU %, calibración (FAB = de fábrica, MAN = manual, NO) y MD = decay de modulación.", "Abajo: ATK, COL, RANGO y DEC en el orden del panel."] }
+    ]},
+    { id: "der", name: "Botón DER", acts: [
+      { t: "Cantidad de sidechain", mark: [["btnR", "mantener"], ["fmamt", "cantidad"]], screen: "rshift",
+        steps: ["Mantén DER y gira FM amt: cuánto baja el volumen de la voz 2 con cada golpe de la voz 1.", "La copia de la voz 1 que lo maneja pasa por un pasaaltos de 36 dB/oct en 70 Hz: los subs largos (rumble, bajos) no aplastan la señal, bombea el golpe.", "Desde la v0.30 es más extremo arriba: más sensible y con curva; al máximo corta del todo con cada golpe (pumping).", "La barrita vertical arriba a la derecha muestra cuánto está bajando en vivo."] },
+      { t: "Release del sidechain", mark: [["btnR", "mantener"], ["timamt", "release"]], screen: "rshift",
+        steps: ["Mantén DER y gira TIMBRE amt: release de 20 ms a 1 s (empieza en 150 ms)."],
+        tip: "Si giraste una perilla, al soltar DER no cambia modelo ni banco." }
+    ]},
+    { id: "presets", name: "Presets", acts: [
+      { t: "Abrir los presets", mark: [["btnL", "mantener"], ["btnR", "click"]], screen: "presets",
+        steps: ["Mantén IZQ (SHIFT) y haz un click en DER. Se abre al dejar de clickear (dos clicks = página CV, tres = efectos).", "Cada voz tiene su banco: A = voz 1, B = voz 2 (arriba dice PRESETS A o B). 32 memorias por banco, cada una con una voz completa.", "Los 16 presets que tenías antes de la v0.27 se copiaron a los dos bancos."] },
+      { t: "Elegir memoria", mark: [["freq", "1-32"]], screen: "presets", steps: ["Gira FREQ para elegir la memoria 1-32. Debajo ves el motor guardado o VACIO."] },
+      { t: "Canal MIDI de la voz", mark: [["timbre", "canal"]], screen: "presets", steps: ["En la página de presets gira TIMBRE: canal MIDI de la voz que editas (1-16, se ve como MIDI CH).", "Solo cambia cuando mueves la perilla. Por defecto voz 1 = canal 8, voz 2 = canal 9."] },
+      { t: "Cargar", mark: [["btnR", "click"]], screen: "presets", steps: ["Click en DER: carga esa memoria en la voz que editas.", "Las perillas no pisan el preset hasta que las muevas."] },
+      { t: "Guardar", mark: [["btnR", "mantener 1 s"]], screen: "presets", steps: ["Mantén DER 1 segundo: guarda la voz actual (motor, perillas, rango, decays, color, ataque y su matriz de CV)."] },
+      { t: "Salir", mark: [["btnL", "click"]], screen: "presets", steps: ["Click en IZQ."] },
+      { t: "Cargar por MIDI", mark: [], screen: "presets",
+        steps: ["Program change 0-31 en el canal de la voz 1 carga el preset 1-32 del banco A.", "En el canal de la voz 2 carga del banco B."] },
+      { t: "Backup de presets", mark: [["btnL", "al encender"]], screen: "usb",
+        steps: ["Enciende el Brains con IZQ apretado (modo USB), conectado directo al Mac.", "Busca el disco con diskutil list (externo, 2.1 MB).", "Guardar backup:"], cmd: BK_SAVE, cmd2: BK_LOAD, cmd2label: "Restaurar (ojo con el seek=508):",
+        tip: "Flashear firmware nuevo no borra los presets." }
+    ]},
+    { id: "cv", name: "Página CV", acts: [
+      { t: "Abrir la página CV", mark: [["btnL", "mantener"], ["btnR", "doble click"]], screen: "cv",
+        steps: ["Mantén IZQ (SHIFT) y haz doble click en DER. Se abre al dejar de clickear.", "Edita la matriz de la voz que tienes seleccionada; se guarda dentro de cada preset."],
+        tip: "Si mantienes los dos 1,5 s se abre el menú (calibrar / reloj interno)." },
+      { t: "Moverse por las filas", mark: [["freq", "fila"]], screen: "cv", steps: ["FREQ recorre: V/OCT, DISPARO y las 8 rutas."] },
+      { t: "V/OCT por voz", mark: [["freq", "fila V/OCT"], ["harm", "SI / NO"], ["jVoct", ""]], screen: "cv",
+        steps: ["La voz 2 sigue siempre el jack V/OCT (dice FIJO).", "En la voz 1, en la fila V/OCT, HARMONICS elige SI o NO (por defecto NO: la voz 1 es rítmica).", "Siempre es afinación 1V/oct; no se asigna a otra cosa."] },
+      { t: "Qué dispara a la voz", mark: [["freq", "fila DISPARO"], ["harm", "TRIG 1 / 2"], ["jLevel", "TRIG 1"], ["jTrig", "TRIG 2"]], screen: "cv",
+        steps: ["En la fila DISPARO, HARMONICS elige TRIG 1, TRIG 2 o NINGUNO.", "TRIG 1 es el jack que dice LEVEL en el panel; TRIG 2 es el que dice TRIG.", "Por defecto: voz 1 = TRIG 1, voz 2 = TRIG 2. Así tienes bombo por TRIG 1 y bajo por TRIG 2.", "NINGUNO = suena libre, como Plaits sin cable."],
+        tip: "TRIG 1 también puede ser fuente de una ruta (por ejemplo TRIG1 > LEVEL para usarlo como VCA)." },
+      { t: "Crear una ruta", mark: [["freq", "ruta 1-8"], ["harm", "jack"], ["timbre", "destino"], ["morph", "cantidad"]], screen: "cv",
+        steps: ["Elige una ruta con FREQ.", "HARMONICS = jack de origen: MODEL, FM, HARM, TIMB, MORPH, TRIG1 o TRIG2.", "TIMBRE = destino: FREQ, HARM, TIMB, MORPH, LEVEL, MODEL, DECAY, MDEC, COLOR, ATAQ o V/OCT (afinación exacta 1 V/oct a +100).", "MORPH = cantidad de −100 a +100 (al centro = OFF).", "Un jack a varios destinos: usa varias rutas."] },
+      { t: "Learn", mark: [["btnR", "click"], ["jFm", "mueve"], ["jLevel", "o este"]], screen: "learn",
+        steps: ["En una ruta, click en DER: arriba sale LEARN.", "Mueve el voltaje de cualquier jack (más de 1 V, o un trigger en TRIG 2).", "La ruta toma ese jack; si estaba en OFF queda a +100."] },
+      { t: "Salir", mark: [["btnL", "click"]], screen: "cv", steps: ["Click en IZQ."] },
+      { t: "Jack MODEL como V/OCT de la voz 1", mark: [["freq", "ruta"], ["harm", "MODEL"], ["timbre", "V/OCT"], ["morph", "+100"], ["jModel", "nota V1"]], screen: "cv",
+        steps: ["Edita la voz 1 y abre la página CV.", "En una ruta libre: HARMONICS = MODEL, TIMBRE = V/OCT, MORPH = +100.", "Saca la ruta MODEL>MODEL (MORPH al centro = OFF) para que no cambie de motor.", "Así el jack V/OCT afina la voz 2 y el jack MODEL afina la voz 1."] },
+      { t: "Rutas por defecto", mark: [["jFm", ""], ["jHarm", ""], ["jTimb", ""], ["jMorph", ""], ["jModel", "solo V1"], ["jLevel", "disparo V1"], ["jTrig", "disparo V2"]], screen: "cv",
+        steps: ["Cada voz empieza con FM>FREQ, HARM>HARM, TIMB>TIMB y MORPH>MORPH al +100.", "La voz 1 además MODEL>MODEL.", "V/OCT: voz 2 siempre, voz 1 NO (se activa en la página CV). DISPARO: voz 1 = TRIG 1 (jack LEVEL), voz 2 = TRIG 2 (jack TRIG)."] }
+    ]},
+    { id: "fx", name: "Efectos V2", acts: [
+      { t: "Abrir los efectos", mark: [["btnL", "mantener"], ["btnR", "3 clicks"]], screen: "fx",
+        steps: ["Mantén IZQ (SHIFT) y haz tres clicks en DER. Se abre al dejar de clickear.", "Los efectos van a la salida de la voz 2 (OUT 2), sea cual sea el motor: burst euclidiano, luego delay, luego reverb.", "Son envíos: el sonido seco nunca baja, cada perilla de cantidad suma su efecto.", "Cada efecto trabaja solo mientras le llega señal o le queda cola; en silencio no gasta CPU.", "Cada barra está en la columna de su perilla, igual que en la pantalla normal: arriba TIMBRE, HARM, FREQ, MORPH; abajo TIMBRE amt, FM amt (bajo FREQ) y MORPH amt. Cada perilla toma su valor recién cuando la mueves. IZQ = salir."],
+        tip: "Si la voz 2 está en AUX V1 (apagada) arriba dice V2 OFF y los efectos no suenan." },
+      { t: "Delay", mark: [["freq", "tiempo"], ["harm", "feedback"], ["fmamt", "cantidad"]], screen: "fx",
+        steps: ["FREQ = tiempo, de 10 ms a 2 s (se ve en pantalla). Al moverlo cambia la altura como una cinta.", "HARMONICS = feedback (a tope casi infinito).", "FM amt = cuánto delay se suma.", "Click en DER (sin girar nada) = shimmer sí/no: cada vuelta del delay sube una octava."] },
+      { t: "Reverb", mark: [["timbre", "decay"], ["timamt", "cantidad"]], screen: "fx",
+        steps: ["TIMBRE = largo de la cola.", "TIMBRE amt = cuánta reverb se suma."] },
+      { t: "Burst euclidiano", mark: [["morph", "golpes"], ["moramt", "cantidad"]], screen: "fx",
+        steps: ["MORPH = cuántos golpes de 16 tiene el patrón euclidiano (E0 a E16, se ve arriba a la derecha).", "En cada golpe repite en ráfaga (3 veces) un pedacito de lo que acaba de sonar.", "MORPH amt = cuánto burst se suma.", "Mantén DER y gira MORPH: subdivisión 1/8, 1/8T, 1/16, 1/16T o 1/32 (a 134 BPM).", "Mantén DER y gira MORPH amt: variación. A más variación cambia la cantidad de repeticiones (2 a 8), toma pedacitos de más atrás, a veces al revés o una octava arriba, y salta o agrega golpes.", "Abajo en la pantalla ves shimmer, subdivisión y variación (V0-99)."] },
+      { t: "Sidechain y efectos", mark: [["btnR", "mantener"], ["fmamt", "sidechain"]], screen: "rshift",
+        steps: ["El sidechain baja el volumen después de los efectos: la cola de la reverb también respira con el bombo."] },
+      { t: "Por MIDI", mark: [], screen: "fx", steps: ["CC 40 tiempo, 41 feedback, 42 delay, 43 decay reverb, 44 reverb, 45 golpes del burst, 46 burst, 47 shimmer (0-63 no, 64-127 sí), 48 subdivisión del burst, 49 variación del burst, en el canal de cualquiera de las dos voces."] }
+    ]},
+    { id: "voces", name: "Voces y salidas", acts: [
+      { t: "Salidas", mark: [["out1", "voz 1"], ["out2", "voz 2 o AUX"]], screen: "normal",
+        steps: ["OUT 1 = voz 1.", "OUT 2 = voz 2, o el AUX de la voz 1 si la fuente de la voz 2 es AUX V1.", "Qué es el AUX de cada motor: mira la tabla de Motores."] },
+      { t: "Bombo + bajo con sidechain", mark: [["jLevel", "TRIG 1 bombo"], ["jTrig", "TRIG 2 bajo"], ["jVoct", "nota"], ["out1", ""], ["out2", ""]], screen: "rshift",
+        steps: ["Voz 1 en RUMBLE (D1) y voz 2 en GRIETA (D4), fuente JACKS.", "Bombo a TRIG 1 (jack LEVEL), bajo a TRIG 2 (jack TRIG). Ya viene así por defecto.", "Mantén DER y sube FM amt: cada golpe del bombo baja el volumen del bajo. TIMBRE amt ajusta cuánto tarda en volver."] },
+      { t: "Granular y espectral", mark: [["btnR", "banco D"], ["btnL", "doble click"]], screen: "voz2",
+        steps: ["NUBE (D6, granular) y ESPECTRO (D7, espectral) procesan lo que suena en la voz 1.", "Pon algo en la voz 1, y la voz 2 en NUBE o ESPECTRO con fuente JACKS o MIDI.", "NUBE: HARMONICS a tope congela. ESPECTRO: MORPH a tope congela."] },
+      { t: "Voz 2 polifónica por MIDI", mark: [], screen: "voz2",
+        steps: ["Fuente de la voz 2 = MIDI (SHIFT + TIMBRE amt).", "Por su canal MIDI (por defecto 9): hasta 3 notas a la vez, con velocidad.", "Las rutas de CV de la voz 2 siguen modulando el sonido."] }
+    ]},
+    { id: "midi", name: "MIDI", acts: [
+      { t: "Octavas de la secuencia MIDI", mark: [["btnL", "mantener"], ["freq", "octava"]], screen: "shift",
+        steps: ["Con la voz recibiendo MIDI, mantén IZQ (SHIFT) y gira FREQ: sube o baja de −4 a +4 octavas lo que llega.", "En la pantalla SHIFT dice OCT MIDI. Se guarda en el preset.", "Sin MIDI, SHIFT + FREQ sigue siendo el rango."] },
+      { t: "Conexión", mark: [], screen: "normal",
+        steps: ["USB del Brains: aparece como Brains osc[AV]lab.", "Arriba se ve M; se invierte cuando llega MIDI.", "Voz 1 (mono, legato) y voz 2 (3 notas) escuchan cada una su canal: por defecto 8 y 9, se cambian en la página de presets con TIMBRE.", "Aftertouch (channel o poly pressure) de cada canal se suma a HARMONICS de esa voz: en BOMBA es la presión sobre el parche."] },
+      { t: "Tabla de CC", mark: [], screen: "normal", table: [
+        ["3", "modelo: el valor es el número de motor. 0-7 = A1-A8, 8-15 = B1-B8, 16-23 = C1-C8, 24 = D1 RUMBLE, 25 HAT, 26 PERC, 27 GRIETA, 28 BOMBHAT, 29 NUBE, 30 ESPECTRO, 31 909-26, 32 = E1 ACID, 33 DUB, 34 METAL, 35 BOMBA 1, 36 BOMBA 2, 37 BAJO, 38 BOMBA AUTO"], ["14 / 71", "harmonics"], ["15 / 74", "timbre"], ["16 / 1", "morph"], ["17", "freq"], ["18-20", "atenuversores FM, TIMBRE, MORPH"],
+        ["21", "decay"], ["22", "color"], ["23", "ataque"], ["24", "rango"], ["25", "cantidad de sidechain"], ["26", "intervalo voz 2"],
+        ["27", "fuente voz 2"], ["28", "decay de modulación (0 = igual al amp)"], ["29", "release del sidechain"], ["40-49", "efectos V2: tiempo, feedback, delay, decay reverb, reverb, golpes del burst, burst, shimmer, subdivisión, variación"], ["50", "reloj interno 134 BPM: 0-63 apagado, 64-127 prendido (se guarda)"], ["PC 0-31", "preset 1-32 del banco de esa voz"], ["120 / 123", "apagar notas"]] }
+    ]},
+    { id: "mant", name: "Mantenimiento", acts: [
+      { t: "Instalar firmware", mark: [["btnL", "al encender"]], screen: "usb",
+        steps: ["Enciende con IZQ apretado: modo USB. Conéctalo directo al Mac, no por el hub.", "diskutil list: es el disco externo de 2.1 MB (suele ser disk10). Ignora el aviso de disco no legible, nunca Inicializar.", "Copia el .bin a tu carpeta Brains MOD y en la terminal:"], cmd: FLASH,
+        tip: "Para salir del modo USB mantén DER medio segundo." },
+      { t: "Menú: reloj interno", mark: [["btnL", "1,5 s"], ["btnR", "1,5 s"]], screen: "calib",
+        steps: ["Mantén los dos botones 1,5 s: aparece el MENU.", "Suelta y aprieta DER: prende o apaga el reloj interno de 134 BPM (por defecto apagado).", "Con el reloj prendido, los motores propios (RUMBLE, HAT, PERC, BOMBHAT, 909-26, ACID, DUB, METAL, BOMBA 1 y 2; BAJO no) tocan solos cuando no hay cable en su TRIG. Apagado, quedan quietos hasta que les llegue un trigger o MIDI.", "Se guarda. Si no tocas nada en 5 s, el menú se cierra."] },
+      { t: "Calibración", mark: [["btnL", "1,5 s"], ["btnR", "1,5 s"]], screen: "calib",
+        steps: ["Normalmente no hace falta: usa la calibración de fábrica de la EEPROM (CAL:FAB en SHIFT).", "Calibración manual: mantén los dos botones 1,5 s, suelta, aprieta IZQ (CALIBRAR) y sigue la pantalla (sin cables, luego 1 V y 3 V).", "Arranca siempre sin cables: al encender mide el cero de los CV."] }
+    ]},
+    { id: "motores", name: "Motores", acts: [] }
+  ];
+
+  // ---------- motores
+  const B = [
+    { name: "Banco A · nuevos (Plaits 1.2)", color: "#3f9a64", rows: [
+      ["A1", "FILTRO", "resonancia y carácter del filtro", "corte", "forma de onda", "onda clásica filtrada", "variante del filtro"],
+      ["A2", "FASE", "relación de frecuencias", "cantidad de distorsión de fase", "forma / asimetría", "distorsión de fase", "versión sin sync"],
+      ["A3", "FM6op A", "patch (32 sonidos)", "índice de modulación", "envolvente / velocidad", "FM de 6 operadores", "variante"],
+      ["A4", "FM6op B", "patch (32 sonidos)", "índice de modulación", "envolvente / velocidad", "FM de 6 operadores", "variante"],
+      ["A5", "FM6op C", "patch (32 sonidos)", "índice de modulación", "envolvente / velocidad", "FM de 6 operadores", "variante"],
+      ["A6", "TERRENO", "terreno", "radio de la órbita", "desplazamiento", "síntesis de terreno", "variante"],
+      ["A7", "CUERDAS", "acorde", "chorus y filtro", "registro", "string machine", "variante"],
+      ["A8", "CHIP", "acorde", "arpegio", "forma / ancho de pulso", "acordes chiptune", "variante"]] },
+    { name: "Banco B · clásicos con nota", color: "#d2443f", rows: [
+      ["B1", "ANALOG", "desafinación", "forma / ancho de pulso", "forma del segundo oscilador", "dos osciladores analógicos", "dos ondas con hard sync"],
+      ["B2", "WAVESH", "curva del waveshaper", "pliegue", "asimetría", "waveshaper", "otra curva de wavefolder"],
+      ["B3", "FM 2op", "relación de frecuencias", "índice de modulación", "feedback", "FM de 2 operadores", "suboscilador"],
+      ["B4", "GRANO", "relación entre formantes", "frecuencia del formante", "ancho / forma", "formantes granulares", "variante VOSIM"],
+      ["B5", "ADITIVO", "número de armónicos", "armónico central", "forma del espectro", "síntesis aditiva", "variante tipo órgano"],
+      ["B6", "WAVETBL", "banco", "fila", "columna", "wavetable", "versión lo-fi (5 bits)"],
+      ["B7", "ACORDES", "tipo de acorde", "inversión", "forma de onda", "acordes", "nota raíz del acorde"],
+      ["B8", "VOZ", "tipo de síntesis", "carácter / formante", "vocal / palabra", "voz y habla", "fuente sin formantes"]] },
+    { name: "Banco C · ruido y percusión", color: "#d2443f", rows: [
+      ["C1", "ENJAMBRE", "dispersión de afinación", "densidad de granos", "forma del grano", "enjambre de 8 sierras", "variante con senos"],
+      ["C2", "RUIDO", "resonancia", "frecuencia del filtro", "tipo: LP → BP → HP", "ruido filtrado", "dos pasabanda"],
+      ["C3", "PARTICUL", "dispersión de frecuencia", "densidad", "filtro / reverb", "partículas", "ruido de partículas crudo"],
+      ["C4", "CUERDA", "inarmonicidad", "brillo", "decay", "cuerda pulsada", "excitador crudo"],
+      ["C5", "MODAL", "material", "brillo", "decay", "resonador modal", "excitador crudo"],
+      ["C6", "BOMBO", "ataque / saturación", "brillo", "decay", "bombo analógico", "otro tipo de bombo"],
+      ["C7", "CAJA", "armónicos ↔ ruido", "balance de modos", "decay", "caja analógica", "otro tipo de caja"],
+      ["C8", "HI-HAT", "metal ↔ ruido", "paso alto", "decay", "hi-hat analógico", "otro tipo de hi-hat"]] },
+    { name: "Banco D · osc[AV]lab (propios)", color: "#ffcf4a", rows: [
+      ["D1", "RUMBLE", "cantidad de rumble", "filtro oscuro → abierto", "largo del bombo y la cola", "bombo + rumble (LEVEL satura)", "solo el rumble"],
+      ["D2", "HAT", "metal ↔ ruido", "color oscuro → brillante", "cerrado → abierto", "hat (choke)", "hat sin paso alto (más cuerpo)"],
+      ["D3", "PERC", "tom → conga/bongó → metálico", "golpe blando → duro", "largo", "parche", "solo el ruido del golpe"],
+      ["D4", "GRIETA", "pliegue limpio → metálico", "corte del filtro", "resonancia y realimentación", "bajo/lead sucio", "subgrave cuadrado una octava abajo"],
+      ["D5", "BOMBHAT", "quién gana: bombos ↔ hats", "color del hat / click del bombo", "largos", "bombo o hat por paso", "solo los hats"],
+      ["D6", "NUBE", "posición (arriba de 0.95 congela)", "tamaño de grano 10-300 ms", "densidad y desorden", "nube granular de la voz 1", "otra nube (estéreo)"],
+      ["D7", "ESPECTRO", "armónico → campana → metal", "desplaza el espectro", "difuminado (arriba congela)", "parciales pares", "parciales impares (estéreo)"],
+      ["D8", "909-26", "instrumento: BD · SD · CLAP · RIM · HAT cerrado · HAT abierto (con CV en MODEL: saturación)", "tono: click del BD, snappy de la caja, filtro del clap, brillo de hats", "decay", "afinación", "versión destruida (drive + bitcrush)"],
+      ["E1", "ACID", "corte del filtro", "resonancia", "envolvente del filtro (cantidad y decay)", "bajo 303 (sierra); slide si cambia la nota sin trigger, accent con LEVEL/velocidad alta", "cuadrada con el mismo filtro"],
+      ["E2", "DUB", "acorde: m7 · m9 · sus4 · menor · quintas", "filtro", "eco (envío y repeticiones)", "acorde de dub techno + eco oscuro", "solo el eco"],
+      ["E3", "METAL", "relación de FM: tom → metal / campana", "brillo (índice FM)", "decay", "percusión FM: toms abajo, metales arriba", "versión anillada y sucia"],
+      ["E4", "BOMBA 1", "PRESIÓN (igual que BOMBA 2)", "CAPAS", "CUERPO: corto → largo y saturado", "la bomba de la v0.39: caída de pitch grande, más sub; con el reloj toca el tresillo básico", "solo el golpe"],
+      ["E5", "BOMBA 2", "PRESIÓN: apretar el parche, el tono sube hasta +7 st mientras suena (también aftertouch MIDI)", "CAPAS: solo graves ↔ la bomba entera ↔ solo el golpe acartonado", "CUERPO: corto y seco → largo y saturado (super bass)", "la bomba del chota: tono, sub, sweep, golpe acartonado, agudo y mano; el pitch sube con la velocidad", "solo el golpe, sin graves"],
+      ["E6", "BAJO", "PRESIÓN (igual que BOMBA)", "CAPAS", "CUERPO: más saturado y largo", "el sonido de BOMBA 1 como bajo: no toca solo con el reloj interno", "solo el golpe"],
+      ["E7", "BOMBA AUTO", "PRESIÓN", "CAPAS", "CUERPO", "BOMBA 2 donde cada trigger (sin velocity) toma fuerza y nota de la frase de Freeze e Bomba: tú das el ritmo, la frase pone la melodía", "solo el golpe"]] }
+  ];
+  function renderEngines() {
+    let h = "<thead><tr><th>#</th><th>Pantalla</th><th>HARMONICS</th><th>TIMBRE</th><th>MORPH</th><th>OUT 1</th><th>AUX (OUT 2 en AUX V1)</th></tr></thead><tbody>";
+    B.forEach((b) => {
+      h += `<tr class="bank"><td colspan="7"><span class="dot" style="background:${b.color}"></span>${esc(b.name)}</td></tr>`;
+      b.rows.forEach((r) => { h += `<tr><td class="id">${r[0]}</td><td class="id">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td></tr>`; });
+    });
+    document.getElementById("engtbl").innerHTML = h + "</tbody>";
+  }
+  renderEngines();
+  const ENG_EXTRA = "Con el reloj interno prendido (menú: los dos botones 1,5 s, luego DER) y sin cable en TRIG, ACID toca su propia secuencia acid, DUB pega en los contratiempos, METAL en corcheas y BOMBA 1 toca el tresillo básico de la bomba y BOMBA 2 toca 2 compases con su melodía, sacados de tu grabación «Freeze e Bomba» (134 BPM). Con triggers externos las bombas tocan solo lo que mandas (velocity fija, o la de LEVEL / MIDI), sin frases pre hechas; para que la frase ponga fuerza y nota a tus golpes usa BOMBA AUTO. Con el reloj prendido aparece una R arriba en la pantalla. Los motores de batería del banco D también tocan solos a 134 BPM. BOMBHAT con voltaje en MODEL: abajo bombo, medio hat cerrado, arriba hat abierto. 909-26 con voltaje en MODEL: el CV elige el instrumento de cada golpe (6 zonas: BD, SD, CLAP, RIM, HAT cerrado, HAT abierto) y HARMONICS pasa a ser la saturación. NUBE y ESPECTRO funcionan mejor en la voz 2, escuchando a la voz 1.";
+
+  // ---------- control: todo lo que hace cada uno
+  const CTL = {
+    btnL: { n: "Botón IZQ (BANK)", rows: [["Mantener", "SHIFT (segunda capa de perillas)"], ["Doble click", "editar voz 1 / voz 2"], ["Mantener + click DER", "presets"], ["Mantener + 3 clicks DER", "efectos de la voz 2"], ["Mantener + doble click DER", "página CV"], ["Los dos 1,5 s", "menú: IZQ = calibrar, DER = reloj interno sí/no"], ["Al encender", "modo USB para flashear"], ["En presets / CV", "salir"]] },
+    btnR: { n: "Botón DER (MODEL)", rows: [["Click", "siguiente modelo"], ["En efectos", "click = shimmer · mantener + MORPH = subdivisión · + MORPH amt = variación"], ["Doble click", "modelo anterior"], ["Click y mantener", "siguiente banco"], ["Mantener + FM amt", "cantidad de sidechain"], ["Mantener + TIMBRE amt", "release del sidechain"], ["En presets", "click carga, 1 s guarda"], ["En CV", "learn"], ["Modo USB", "mantener para salir"]] },
+    timbre: { n: "TIMBRE", rows: [["Normal", "timbre del motor"], ["SHIFT", "ataque del LPG"], ["Página CV", "destino de la ruta"], ["Efectos", "decay de la reverb"]] },
+    harm: { n: "HARMONICS", rows: [["Normal", "harmonics del motor"], ["SHIFT", "color del LPG"], ["Página CV", "jack de origen / V/OCT / disparo"], ["Efectos", "feedback del delay"]] },
+    freq: { n: "FREQ", rows: [["Normal", "afinación (V2 en MIDI: afinación fina)"], ["SHIFT", "rango: TODO, 1-8, C, +4 · si la voz va por MIDI: octavas −4..+4 a lo que llega (OCT MIDI)"], ["Presets", "elegir memoria 1-32"], ["Página CV", "elegir fila"], ["Efectos", "tiempo del delay"]] },
+    morph: { n: "MORPH", rows: [["Normal", "morph del motor"], ["SHIFT", "decay del amp"], ["Página CV", "cantidad −100..+100"], ["Efectos", "golpes del burst euclidiano"]] },
+    fmamt: { n: "FM amt", rows: [["Normal", "atenuversor de FM"], ["SHIFT", "decay de modulación (izq. = igual al amp)"], ["DER mantenido", "cantidad de sidechain"], ["Efectos", "cantidad de delay"]] },
+    timamt: { n: "TIMBRE amt", rows: [["Normal", "atenuversor de TIMBRE"], ["SHIFT", "fuente de la voz 2: AUX V1 / MIDI / JACKS"], ["DER mantenido", "release del sidechain"], ["Efectos", "cantidad de reverb"]] },
+    moramt: { n: "MORPH amt", rows: [["Normal", "atenuversor de MORPH"], ["SHIFT", "intervalo de la voz 2 (−12..+12)"], ["Efectos", "cantidad de burst"]] },
+    jModel: { n: "Jack MODEL", rows: [["Por defecto", "cambia de modelo (solo V1), 0.2 V por motor"], ["Banco D", "salta solo entre motores del banco D"], ["BOMBHAT", "elige bombo / hat / hat abierto por paso"], ["Página CV", "asignable a cualquier destino"]] },
+    jVoct: { n: "Jack V/OCT", rows: [["Voz 2", "siempre, afinación 1V/oct"], ["Voz 1", "opcional en la página CV (por defecto no)"]] },
+    jFm: { n: "Jack FM", rows: [["Por defecto", "FM de la afinación (con su atenuversor)"], ["Página CV", "asignable"]] },
+    jHarm: { n: "Jack HARM", rows: [["Por defecto", "suma a HARMONICS"], ["Página CV", "asignable"]] },
+    jTimb: { n: "Jack TIMBRE", rows: [["Por defecto", "suma a TIMBRE (con su atenuversor)"], ["Página CV", "asignable"]] },
+    jMorph: { n: "Jack MORPH", rows: [["Por defecto", "suma a MORPH (con su atenuversor)"], ["Página CV", "asignable"]] },
+    jTrig: { n: "Jack TRIG = TRIG 2", rows: [["Por defecto", "dispara la voz 2"], ["Sin triggers 20 s", "la voz suena libre"], ["Página CV", "elige qué voz dispara; también sirve como gate de 0/5 V para rutas"]] },
+    jLevel: { n: "Jack LEVEL = TRIG 1", rows: [["Por defecto", "dispara la voz 1 (umbral 1.2 V)"], ["Página CV", "puede disparar cualquier voz o modular (por ejemplo TRIG1 > LEVEL como VCA)"]] },
+    out1: { n: "OUT 1", rows: [["Siempre", "voz 1"]] },
+    out2: { n: "OUT 2", rows: [["Fuente MIDI / JACKS", "voz 2"], ["Fuente AUX V1", "AUX de la voz 1 (ver tabla de motores)"]] }
+  };
+
+  // ---------- render
+  const catsEl = document.getElementById("cats"), actsEl = document.getElementById("acts"), card = document.getElementById("card"), engSec = document.getElementById("engines");
+  let curCat = "basico";
+  CATS.forEach((c) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = c.name; b.id = "cat-" + c.id;
+    b.addEventListener("click", () => selectCat(c.id));
+    catsEl.appendChild(b);
+  });
+  function selectCat(id) {
+    curCat = id;
+    [...catsEl.children].forEach((b) => b.setAttribute("aria-pressed", b.id === "cat-" + id ? "true" : "false"));
+    const c = CATS.find((x) => x.id === id);
+    actsEl.innerHTML = "";
+    engSec.hidden = id !== "motores";
+    if (id === "motores") {
+      mark([["btnR", "click / mantener"]]);
+      card.innerHTML = `<div><div class="kicker">Motores</div><h2>39 motores en 5 bancos</h2><p>Cambia de motor con click en DER (doble click = anterior) y de banco con click y mantener DER. Arriba a la izquierda de la pantalla ves banco y número.</p><p class="tip">${esc(ENG_EXTRA)}</p></div><div class="oledwrap">${oled(S.bank)}<div class="oledcap">Pantalla normal</div></div>`;
+      return;
+    }
+    c.acts.forEach((a, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = a.t;
+      b.addEventListener("click", () => showAct(c, i));
+      actsEl.appendChild(b);
+    });
+    showAct(c, 0);
+  }
+  function showAct(c, i) {
+    const a = c.acts[i];
+    [...actsEl.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
+    mark(a.mark);
+    if (a.tapes) setTapes(true, true);
+    let h = `<div><div class="kicker">${esc(c.name)}</div><h2>${esc(a.t)}</h2>`;
+    if (a.steps) h += `<ol>${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+    if (a.cmd) h += cmdBlock(a.cmd, "cmd1");
+    if (a.cmd2) h += `<p>${esc(a.cmd2label)}</p>` + cmdBlock(a.cmd2, "cmd2");
+    if (a.table) h += `<dl class="lay">${a.table.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;
+    if (a.list) {
+      h += '<div class="tapelist">';
+      for (const key of ["main", "shift", "model"]) {
+        const T = TAPES[key];
+        h += `<div><h3>${esc(T.name)}</h3><ul>${T.list.map((r) => `<li><span class="lbl" style="background:${T.fill};color:${T.ink}">${esc(r[2])}</span><span class="where">${esc(r[3])}</span></li>`).join("")}</ul></div>`;
+      }
+      h += '</div><p class="tip">Para una impresora de etiquetas de 9 o 12 mm: una cinta por línea, en negrita. La flecha ⇧ significa SHIFT; si tu impresora no la tiene, usa "SH".</p>';
+      h += cmdBlock(["main", "shift", "model"].map((key) => TAPES[key].list.map((r) => r[2]).join("\n")).join("\n"), "tapetxt");
+    }
+    if (a.tip) h += `<p class="tip">${esc(a.tip)}</p>`;
+    h += `</div><div class="oledwrap">${oled(S[a.screen])}<div class="oledcap">${esc(capFor(a.screen))}</div></div>`;
+    card.innerHTML = h;
+    card.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b)));
+  }
+  function capFor(k) {
+    return { normal: "Pantalla normal", shift: "Con SHIFT (IZQ mantenido)", rshift: "Con DER mantenido", presets: "Página de presets", cv: "Página CV (voz 2)", learn: "Learn esperando un jack", bank: "Al cambiar de banco", voz2: "Editando la voz 2", calib: "Calibración manual", usb: "Modo USB (bootloader)", hint: "SHIFT + DER mantenido" }[k] || "";
+  }
+  function cmdBlock(t, id) {
+    return `<div class="cmd"><pre id="${id}">${esc(t)}</pre><button type="button" data-copy="${id}">Copiar</button></div>`;
+  }
+  function copy(btn) {
+    const pre = document.getElementById(btn.dataset.copy);
+    const txt = pre.textContent;
+    const done = () => { btn.textContent = "Copiado"; setTimeout(() => (btn.textContent = "Copiar"), 1500); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Seleccionado"; };
+    try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+  }
+  function showControl(id) {
+    const d = CTL[id];
+    [...actsEl.children].forEach((b) => b.setAttribute("aria-pressed", "false"));
+    mark([[id, ""]]);
+    let h = `<div><div class="kicker">Control</div><h2>${esc(d.n)}</h2><dl class="lay">${d.rows.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>`;
+    h += `<div class="oledwrap">${oled(S.normal)}<div class="oledcap">Pantalla normal</div></div>`;
+    card.innerHTML = h;
+  }
+  selectCat("basico");
+})();
+</script>
+</body>
+</html>
