@@ -61,15 +61,15 @@ Abajo: el reloj MIDI con BPM y transporte, los 16 canales del set con su nombre 
 
 ## Ayuda (?) de cada device
 
-Cada device con manual muestra un **(?)** junto al nombre. Un clic abre su página en el navegador:
+Cada device con manual muestra un **(?)** junto al nombre. Un clic abre su página en el navegador. Todos juntos están en **https://oscavlab.github.io/manuales/**:
 
 | Device | Manual |
 |---|---|
 | o_C osc[AV]lab | oscavlab.github.io/oc-xuzu |
-| brainž | oscavlab.github.io/brains-osc-av-lab |
+| brainž | oscavlab.github.io/manuales/brains |
 | QuantiZer | oscavlab.github.io/quantizer-osc-av-lab |
-| Maschine MK3 y Live | oscavlab.github.io/oscAVlab-maschine-osc-av-lab |
-| Rack, MOTU, UltraLite, 828es, Monitor | oscavlab.github.io/rack-osc-av-lab |
+| Maschine MK3 y Live | oscavlab.github.io/manuales/mk3 |
+| Rack, MOTU, UltraLite, 828es, Monitor | oscavlab.github.io/manuales/rack |
 | LTC | oscavlab.github.io/LTC_FilesGen |
 | NatureMIDI | oscavlab.github.io/NatureMIDI_v2 |
 
