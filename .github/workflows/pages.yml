@@ -23,7 +23,7 @@ jobs:
       - name: Armar el sitio
         run: |
           mkdir -p _site
-          cp -r index.html logo-oscavlab.png brains mk3 rack _site/
+          cp -r index.html logo-oscavlab.png oc brains quantizer mk3 rack _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
