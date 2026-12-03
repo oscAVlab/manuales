@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>Phažerville osc[AV]lab</title>
+<title>o_C viejo osc[AV]lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&display=swap">
@@ -104,6 +104,11 @@ h1 .z { color: var(--turq); }
 @media (max-width: 480px) { .io { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .io div { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; background: var(--panel-2); }
 .io b { display: block; font: 700 13px/1.2 var(--f-display); color: var(--gold); letter-spacing: .04em; }
+#panel { display: block; max-width: 230px; margin: 0 auto; }
+.fig { margin: 12px 0 0; }
+.fig img { display: block; width: 100%; max-width: 384px; border-radius: 4px; }
+.fig img.px { image-rendering: pixelated; background: #000; }
+.fig figcaption { font-size: 13px; color: var(--ink-dim); margin-top: 6px; }
 .io span { font-size: 12.5px; color: var(--ink); }
 .io.cv b { color: var(--turq-soft); }
 footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
@@ -112,16 +117,16 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
 <div class="wrap">
   <header class="top">
     <h1>Pha<span class="z">ž</span>erville</h1>
-    <span class="ver">o_C T4.1 Tunefish · firmware osc[AV]lab v4.26</span>
+    <span class="ver">o_C viejo 8 HP · Teensy 3.2 · osc[AV]lab v4.37</span>
   </header>
-  <p class="lead">Tu firmware para el o_C T4.1: Compas, Euclid x4 y Brains Seq con las dos perillas, los botones A, B, X, Y y el rayo, 8 salidas y 8 entradas de CV. Elige un tema y una acción: el panel marca qué tocar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del panel para ver todo lo que hace.</p>
+  <p class="lead">Tu firmware para el o_C viejo (8 HP, Teensy 3.2, Phazerville 1.9.3): Compas, Euclid x4 y Brains Seq con las dos perillas y los botones de flecha, 4 entradas de reloj, 4 de CV y 4 salidas, con autoguardado y el arranque animado. Elige un tema y una acción: el panel marca qué tocar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del panel.</p>
 
   <nav class="cats" id="cats" aria-label="Temas"></nav>
 
   <div class="grid">
     <div class="panelbox">
-      <svg id="panel" viewBox="0 0 300 640" role="img" aria-label="Panel del o_C T4.1"></svg>
-      <p class="panelnote">Las salidas doradas A–H y las entradas CV 1–8 cambian de función según la app.</p>
+      <svg id="panel" viewBox="0 0 200 640" role="img" aria-label="Panel del o_C viejo de 8 HP"></svg>
+      <p class="panelnote">Dibujado según tu foto (8 HP). Las salidas A–D y las entradas CV 1–4 cambian de función según la app.</p>
       <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="false">Poner cintas</button></div>
     </div>
     <div class="side">
@@ -130,7 +135,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     </div>
   </div>
 
-  <footer>El o_C viejo (Teensy 3.2) sigue con la perilla izquierda como antes: estos cambios son solo del Tunefish. Código: oscAVlab/oc-xuzu, carpeta software/src/xuzu. Firma ž en el salvapantallas y en el nombre del firmware.</footer>
+  <footer>Edición o_C viejo (Teensy 3.2). El O.R.N.8 tiene su propio manual. Código: oscAVlab/oc-xuzu, línea T3.2 en el commit 47ffed2d + parche xuzu-tools/t32/v4.37. Firma ž en el arranque, el salvapantallas y el nombre del firmware.</footer>
 </div>
 
 <style id="cintas-osc">
@@ -250,29 +255,19 @@ window.oscCintas = function (cfg) {
 <script>
 (function () {
   "use strict";
-  // ---------- panel (medido sobre la foto del Tunefish, 12 HP)
+  // ---------- panel (o_C de 8 HP, según la foto: pantalla, flechas, 2 perillas, 3 filas de 4 jacks)
+  const COLS = [28, 76, 122, 168];
   const C = {
-    btnA:  { t: "btn", x: 34,  y: 94,  label: "A" },
-    btnB:  { t: "btn", x: 226, y: 94,  label: "B" },
-    btnX:  { t: "btn", x: 30,  y: 165, label: "X" },
-    btnY:  { t: "btn", x: 226, y: 167, label: "Y" },
-    rayo:  { t: "zap", x: 127, y: 220, label: "rayo" },
-    encL:  { t: "enc", x: 46,  y: 236, r: 27, label: "IZQ" },
-    encR:  { t: "enc", x: 196, y: 236, r: 27, label: "DER" },
-    midiIn:  { t: "mini", x: 275, y: 80,  label: "MIDI IN" },
-    midiOut: { t: "mini", x: 275, y: 142, label: "MIDI OUT" },
-    usbHost: { t: "usbA", x: 275, y: 226, label: "USB HOST" },
-    cv1: { t: "cv", x: 25,  y: 344, label: "CV 1" }, cv2: { t: "cv", x: 88,  y: 344, label: "CV 2" },
-    cv3: { t: "cv", x: 151, y: 344, label: "CV 3" }, cv4: { t: "cv", x: 214, y: 344, label: "CV 4" },
-    cv5: { t: "cv", x: 25,  y: 392, label: "CV 5" }, cv6: { t: "cv", x: 88,  y: 392, label: "CV 6" },
-    cv7: { t: "cv", x: 151, y: 392, label: "CV 7" }, cv8: { t: "cv", x: 214, y: 392, label: "CV 8" },
-    tr1: { t: "tr", x: 276, y: 344, label: "TR 1" }, tr2: { t: "tr", x: 276, y: 392, label: "TR 2" },
-    tr3: { t: "tr", x: 276, y: 452, label: "TR 3" }, tr4: { t: "tr", x: 276, y: 500, label: "TR 4" },
-    outA: { t: "out", x: 22, y: 452, label: "A" }, outB: { t: "out", x: 86, y: 452, label: "B" },
-    outC: { t: "out", x: 151, y: 452, label: "C" }, outD: { t: "out", x: 215, y: 452, label: "D" },
-    outE: { t: "out", x: 22, y: 500, label: "E" }, outF: { t: "out", x: 86, y: 500, label: "F" },
-    outG: { t: "out", x: 151, y: 500, label: "G" }, outH: { t: "out", x: 215, y: 500, label: "H" },
-    usbDev: { t: "usbC", x: 278, y: 560, label: "USB DEVICE" }
+    up:   { t: "btn", x: 54,  y: 227, label: "▲ ARRIBA" },
+    down: { t: "btn", x: 150, y: 227, label: "▼ ABAJO" },
+    encL: { t: "enc", x: 46,  y: 300, r: 30, label: "IZQ" },
+    encR: { t: "enc", x: 154, y: 300, r: 30, label: "DER" },
+    tr1: { t: "tr", x: COLS[0], y: 422, label: "TR 1" }, tr2: { t: "tr", x: COLS[1], y: 422, label: "TR 2" },
+    tr3: { t: "tr", x: COLS[2], y: 422, label: "TR 3" }, tr4: { t: "tr", x: COLS[3], y: 422, label: "TR 4" },
+    cv1: { t: "cv", x: COLS[0], y: 487, label: "CV 1" }, cv2: { t: "cv", x: COLS[1], y: 487, label: "CV 2" },
+    cv3: { t: "cv", x: COLS[2], y: 487, label: "CV 3" }, cv4: { t: "cv", x: COLS[3], y: 487, label: "CV 4" },
+    outA: { t: "out", x: COLS[0], y: 552, label: "A" }, outB: { t: "out", x: COLS[1], y: 552, label: "B" },
+    outC: { t: "out", x: COLS[2], y: 552, label: "C" }, outD: { t: "out", x: COLS[3], y: 552, label: "D" }
   };
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("panel");
@@ -287,34 +282,22 @@ window.oscCintas = function (cfg) {
     t.textContent = s;
     return t;
   }
-  // frente negro con textura y tornillos
-  el("rect", { x: 3, y: 3, width: 294, height: 634, rx: 6, fill: "#121314", stroke: "#2b2f30" });
-  const pat = el("pattern", { id: "tex", width: 6, height: 6, patternUnits: "userSpaceOnUse" }, el("defs", {}));
-  el("path", { d: "M0 3 L3 0 L6 3 L3 6 Z", fill: "none", stroke: "#1d1f20", "stroke-width": .6 }, pat);
-  el("rect", { x: 10, y: 60, width: 280, height: 560, fill: "url(#tex)" });
-  for (const y of [14, 626]) for (const x of [36, 264]) el("rect", { x: x - 9, y: y - 4, width: 18, height: 8, rx: 4, fill: "#050505", stroke: "#c9a24a", "stroke-width": .8 });
-  txt(140, 34, "O_C", 22, "#e6e7e3", 700);
-  txt(178, 24, "T4.1", 9, "#c9a24a", 700);
-  txt(150, 52, "Phažerville O.R.N.8", 11, "#c9a24a", 700);
-  // pantalla
-  el("rect", { x: 55, y: 74, width: 150, height: 100, rx: 6, fill: "#000", stroke: "#3a3f40" });
-  el("rect", { x: 62, y: 84, width: 136, height: 68, fill: "#1a1030" });
-  const mini = txt(130, 110, "Phažerville", 10, "#a7c9ff", 600); mini.setAttribute("font-family", "Silkscreen, monospace");
-  txt(130, 128, "v4.26", 9, "#a7c9ff", 600).setAttribute("font-family", "Silkscreen, monospace");
-  // títulos de secciones
-  txt(140, 312, "CV IN", 11, "#e6e7e3", 700); txt(276, 312, "TR IN", 11, "#e6e7e3", 700);
-  txt(130, 424, "CV OUT", 11, "#e6e7e3", 700);
-  el("line", { x1: 12, y1: 308, x2: 112, y2: 308, stroke: "#c9a24a", "stroke-width": 1 }); el("line", { x1: 168, y1: 308, x2: 238, y2: 308, stroke: "#c9a24a", "stroke-width": 1 });
-  el("line", { x1: 12, y1: 420, x2: 100, y2: 420, stroke: "#c9a24a", "stroke-width": 1 }); el("line", { x1: 160, y1: 420, x2: 240, y2: 420, stroke: "#c9a24a", "stroke-width": 1 });
-  for (const [x, y, s] of [[56, 347, "1/2"], [183, 347, "3/4"], [56, 395, "5/6"], [183, 395, "7/8"], [54, 455, "A/B"], [183, 455, "C/D"], [54, 503, "E/F"], [183, 503, "G/H"]]) txt(x, y, s, 9, "#e6e7e3", 700);
-  // audio (no se usa en estas apps)
-  txt(128, 538, "AUDIO", 11, "#e6e7e3", 700);
-  for (const [x, l, gold] of [[20, "IN", 0], [85, "OUT", 1], [150, "IN", 0], [215, "OUT", 1]]) {
-    el("circle", { cx: x, cy: 566, r: 12, fill: "#0b0c0c", stroke: gold ? "#c9a24a" : "#555a5c", "stroke-width": 3 });
-    el("circle", { cx: x, cy: 566, r: 5, fill: "#000" });
-    txt(x, 596, l, 9, gold ? "#8a7340" : "#e6e7e3", 700);
-  }
-  txt(52, 606, "L", 14, "#e6e7e3", 700); txt(183, 606, "R", 14, "#e6e7e3", 700);
+  // frente negro mate, tornillos a la izquierda (como el tuyo)
+  el("rect", { x: 2, y: 2, width: 196, height: 636, rx: 5, fill: "#151617", stroke: "#2b2f30" });
+  for (const y of [12, 626]) el("circle", { cx: 34, cy: y, r: 6, fill: "#050505", stroke: "#8a8f8d", "stroke-width": 1.2 });
+  txt(118, 34, "o_C", 15, "#e6e7e3", 700);
+  // pantalla OLED
+  el("rect", { x: 22, y: 78, width: 156, height: 100, rx: 4, fill: "#000", stroke: "#2f3436" });
+  el("rect", { x: 30, y: 92, width: 140, height: 70, fill: "#06101e" });
+  const mini = txt(100, 122, "Phažerville", 12, "#9fe8ff", 600); mini.setAttribute("font-family", "Silkscreen, monospace");
+  txt(100, 140, "v4.37", 9, "#9fe8ff", 600).setAttribute("font-family", "Silkscreen, monospace");
+  // flechas impresas sobre los botones
+  el("path", { d: "M54 180 l12 14 h-24 z", fill: "#cfd2cf" });
+  el("path", { d: "M150 194 l12 -14 h-24 z", fill: "#cfd2cf" });
+  // símbolos de filas
+  el("path", { d: "M90 448 h6 v-7 h8 v7 h6", fill: "none", stroke: "#e6e7e3", "stroke-width": 1.6 });
+  txt(100, 513, "CV", 10, "#e6e7e3", 700);
+  txt(100, 578, "OUT", 10, "#e6e7e3", 700);
 
   for (const id in C) {
     const c = C[id];
@@ -322,42 +305,20 @@ window.oscCintas = function (cfg) {
     c.g = g;
     let hr = 16;
     if (c.t === "btn") {
-      el("circle", { cx: c.x, cy: c.y, r: 15, fill: "none", stroke: "#c9a24a", "stroke-width": 2 }, g);
-      el("circle", { cx: c.x, cy: c.y, r: 10, fill: "#2a2c2e", stroke: "#000" }, g);
-      txt(c.x, c.y + 28, c.label, 12, "#e6e7e3", 700).setAttribute("pointer-events", "none");
-      hr = 20;
-    } else if (c.t === "zap") {
-      el("circle", { cx: c.x, cy: c.y - 6, r: 13, fill: "none", stroke: "#c9a24a", "stroke-width": 2 }, g);
-      el("circle", { cx: c.x, cy: c.y - 6, r: 9, fill: "#2a2c2e", stroke: "#000" }, g);
-      el("path", { d: `M${c.x + 3} ${c.y + 12} l-8 14 h6 l-4 12 l11 -17 h-6 l4 -9 z`, fill: "#c9a24a" }, g);
-      hr = 18; c.cy = c.y - 6;
+      el("circle", { cx: c.x, cy: c.y, r: 11, fill: "#2a2c2e", stroke: "#000", "stroke-width": 1.5 }, g);
+      el("circle", { cx: c.x - 2, cy: c.y - 2, r: 5, fill: "#3a3d40" }, g);
+      hr = 16;
     } else if (c.t === "enc") {
-      el("circle", { cx: c.x, cy: c.y, r: c.r + 4, fill: "none", stroke: "#c9a24a", "stroke-width": 3 }, g);
-      el("circle", { cx: c.x, cy: c.y, r: c.r, fill: "#151617", stroke: "#000", "stroke-width": 2 }, g);
-      el("circle", { cx: c.x - 4, cy: c.y - 5, r: c.r - 6, fill: "#1e2021" }, g);
-      hr = c.r + 9;
-    } else if (c.t === "usbA") {
-      el("rect", { x: c.x - 13, y: c.y - 26, width: 26, height: 52, rx: 2, fill: "#bfc2c0", stroke: "#666" }, g);
-      for (let i = 0; i < 4; i++) el("rect", { x: c.x - 3, y: c.y - 20 + i * 11, width: 9, height: 7, fill: "#7c807e" }, g);
-      txt(c.x, c.y + 40, "USB HOST", 8, "#e6e7e3", 700);
-      hr = 30;
-    } else if (c.t === "usbC") {
-      el("rect", { x: c.x - 7, y: c.y - 22, width: 14, height: 44, rx: 7, fill: "#0a0a0a", stroke: "#bfc2c0", "stroke-width": 1.5 }, g);
-      txt(c.x, c.y + 38, "USB", 8, "#e6e7e3", 700); txt(c.x, c.y + 48, "DEVICE", 8, "#e6e7e3", 700);
-      hr = 26;
+      el("circle", { cx: c.x, cy: c.y, r: c.r, fill: "#202224", stroke: "#000", "stroke-width": 2 }, g);
+      el("circle", { cx: c.x - 4, cy: c.y - 5, r: c.r - 8, fill: "#26292b" }, g);
+      hr = c.r + 6;
     } else {
-      const gold = c.t === "out";
-      const white = c.t === "cv";
-      el("circle", { cx: c.x, cy: c.y, r: 15, fill: "#0b0c0c", stroke: gold ? "#c9a24a" : white ? "#cfd2cf" : "#666b6d", "stroke-width": 3 }, g);
-      el("circle", { cx: c.x, cy: c.y, r: 9, fill: "#2a2c2d" }, g);
-      el("circle", { cx: c.x, cy: c.y, r: 5, fill: "#000" }, g);
-      if (c.t === "tr") txt(c.x - 21, c.y + 4, c.label.slice(3), 11, "#e6e7e3", 700);
-      if (c.t === "mini") { txt(c.x, c.y - 21, c.label.split(" ")[1] === "IN" ? "IN" : "OUT", 8, "#e6e7e3", 700); }
+      el("circle", { cx: c.x, cy: c.y, r: 16, fill: "#0b0c0c", stroke: "#b9bcb8", "stroke-width": 3.5 }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 10, fill: "#2a2c2d" }, g);
+      el("circle", { cx: c.x, cy: c.y, r: 6, fill: "#000" }, g);
       hr = 20;
     }
-    if (id === "midiIn") txt(275, 113, "MIDI", 10, "#e6e7e3", 700);
-    el("circle", { class: "hl", cx: c.x, cy: c.cy || c.y, r: hr }, g);
-    // etiqueta de acción
+    el("circle", { class: "hl", cx: c.x, cy: c.y, r: hr }, g);
     const tg = el("g", { class: "tag" }, g);
     c.tagRect = el("rect", { x: c.x - 30, y: 0, width: 60, height: 14, rx: 3, fill: "#ffcf4a" }, tg);
     c.tagText = el("text", { x: c.x, y: 0, "text-anchor": "middle", fill: "#141516", "font-family": "Chakra Petch, sans-serif", "font-weight": 700, "font-size": 9 }, tg);
@@ -376,7 +337,7 @@ window.oscCintas = function (cfg) {
       c.tagRect.setAttribute("width", w);
       let x = c.x - w / 2, y = (c.cy || c.y) - c.hr - 16;
       if (y < 4) y = (c.cy || c.y) + c.hr + 2;
-      x = Math.max(5, Math.min(295 - w, x));
+      x = Math.max(3, Math.min(197 - w, x));
       c.tagRect.setAttribute("x", x); c.tagRect.setAttribute("y", y);
       c.tagText.setAttribute("x", x + w / 2); c.tagText.setAttribute("y", y + 10);
       c.tagRect.parentNode.style.display = how ? "" : "none";
@@ -385,7 +346,7 @@ window.oscCintas = function (cfg) {
   }
 
   // ---------- cintas
-  const CZ = oscCintas({ id: "t41", svg, buttons: [document.getElementById("czbtn")], groups: [{"name": "Blancas: entradas y salidas", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[276, 368, "RELOJ", "debajo de TR 1", "reloj (x4 del Pam) en todas las apps"], [276, 416, "RESET", "debajo de TR 2", "reset (Compas, Brains Seq; asignable en Euclid)"], [276, 476, "REMATE", "debajo de TR 3", "Compas remate · Brains Seq loop (gate) · Euclid fill"], [276, 524, "ESTILO", "debajo de TR 4", "Compas siguiente estilo · Euclid mute T1"], [214, 368, "PRESET", "debajo de CV 4", "elige preset 1–16 en Compas, Euclid x4 y Brains Seq"]]}, {"name": "Turquesa: botones nuevos del Tunefish", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[30, 142, "REM · ◄", "encima de X", "Compas remate · Euclid pista anterior · Brains slot anterior"], [226, 142, "RÁF · ►", "encima de Y", "Compas ráfaga · Euclid pista siguiente · Brains slot siguiente"], [220, 66, "MANT: REM·FILL", "encima de B", "mantener: Compas remate · Euclid fill de un compás · Brains loop fijo / libre"], [127, 266, "PRESET / GUARDA", "debajo del rayo", "pulsar = siguiente preset guardado · mantener = guardar"], [46, 284, "MANT: NUEVO", "debajo de la perilla izquierda", "mantener: material nuevo (Compas, Brains) · nueva semilla (Euclid)"], [196, 284, "MANT: MENÚ", "debajo de la perilla derecha", "mantener: menú de apps"]]}], note: "Una cinta por línea, en negrita (etiquetadora de 9 mm: el panel es de 12 HP). ◄ / ► = anterior / siguiente (pista, slot o setup). MANT = mantener." });
+  const CZ = oscCintas({ id: "oc32", svg, font: 6.5, buttons: [document.getElementById("czbtn")], groups: [{"name": "Blancas: entradas", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[28, 446, "RELOJ", "debajo de TR 1", "reloj (x4 del Pam) en las tres apps"], [76, 456, "RESET", "debajo de TR 2", "reset (Compas, Brains Seq; asignable en Euclid)"], [122, 446, "REMATE", "debajo de TR 3", "Compas remate · Brains Seq loop (gate) · Euclid fill"], [168, 456, "ESTILO", "debajo de TR 4", "Compas siguiente estilo · Euclid mute T1"], [168, 513, "PRESET", "debajo de CV 4", "elige preset 1–16 en las tres apps"]]}, {"name": "Turquesa: gestos", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[54, 250, "MANT: SALVAP.", "debajo de ▲", "mantener ▲: salvapantallas"], [150, 250, "MANT: REMATE·FILL", "debajo de ▼", "mantener ▼: Compas remate · Euclid fill · Brains loop fijo/libre"], [46, 342, "MANT: NUEVO", "debajo de la perilla izquierda", "mantener: material nuevo (Compas, Brains) · nueva semilla (Euclid)"], [154, 342, "SOLTAR: MENÚ", "debajo de la perilla derecha", "mantener y soltar: menú de apps"]]}], note: "Una cinta por línea, en negrita (etiquetadora de 6 o 9 mm: el panel es de 8 HP). MANT = mantener." });
 
   // ---------- pantalla (128 x 64 como la real; letra de 6x8)
   function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -411,7 +372,7 @@ window.oscCintas = function (cfg) {
   function header(name, page, px) { return [["t", 0, 0, name], ["t", px, 0, page], ["l", 0, 9, 128, 9]]; }
   function pattern(y, bits) { const a = []; [...bits].forEach((b, i) => { if (b === "1") a.push(["r", 14 + i * 3, y + 1, 2, 5]); else a.push(["r", 14 + i * 3, y + 5, 1, 1]); }); return a; }
   const S = {
-    splash: [["t", 0, 0, "osc[AV]lab"], ["l", 0, 9, 128, 9], ["t", 4, 14, "[L] => Calibrate"], ["t", 4, 25, "[R] => Main Menu"], ["t", 4, 36, "Phažerville v4.26"], ["r", 0, 56, 70, 3]],
+    splash: [["t", 0, 0, "osc[AV]lab"], ["l", 0, 9, 128, 9], ["t", 4, 14, "[L] => Calibrate"], ["t", 4, 25, "[R] => Main Menu"], ["t", 4, 36, "Phažerville v4.37"], ["r", 0, 56, 70, 3]],
     compas: [...header("Compas", "Ritmo", 80), ["t", 66, 14, "Techno"], ["t", 66, 24, "Am7"], ["t", 110, 24, "C5"], ["t", 66, 34, "Ele Auto"],
       ["r", 2, 14, 4, 4], ["f", 2, 20, 4, 4], ...pattern(30, "1000100010001000").map((a) => (a[1] = a[1] - 12 > 0 ? a[1] - 12 : a[1], a)),
       ["l", 64, 44, 127, 44], ["r", 65, 46, 62, 18], ["t", 66, 47, "Densidad", 1], ["t", 66, 56, "55", 1]],
@@ -428,7 +389,7 @@ window.oscCintas = function (cfg) {
       ["t", 0, 21, "2"], ...pattern(21, "0010001000100010"),
       ["t", 0, 29, "3"], ...pattern(29, "1001001010010010"), ["f", 0, 28, 12, 9],
       ["t", 0, 37, "4"], ...pattern(37, "0000100000001000"),
-      ["l", 0, 45, 127, 45], ["r", 0, 46, 128, 18], ["t", 0, 47, "Patch", 1], ["t", 0, 56, "8 salidas", 1]],
+      ["l", 0, 45, 127, 45], ["r", 0, 46, 128, 18], ["t", 0, 47, "Patch", 1], ["t", 0, 56, "T1 V1 T2 V2", 1]],
     euclidCV: [...header("Euclid x4", "CV 5-8", 74),
       ["t", 0, 13, "1"], ...pattern(13, "1000100010001000"), ["t", 0, 21, "2"], ...pattern(21, "0010001000100010"),
       ["t", 0, 29, "3"], ...pattern(29, "1001001010010010"), ["t", 0, 37, "4"], ...pattern(37, "0000100000001000"),
@@ -445,7 +406,7 @@ window.oscCintas = function (cfg) {
       ["t", 0, 29, "3"], ["t", 8, 29, "C bajo"], ["t", 70, 29, "M3"],
       ["t", 0, 37, "4"], ["t", 8, 37, "C melod"], ["t", 70, 37, "M4"],
       ["l", 0, 45, 127, 45], ["r", 0, 46, 128, 18], ["t", 0, 47, "S1 E MORPH", 1], ["t", 0, 56, "50% (0-5V)", 1]],
-    saver: (() => { const a = [["z", 62, 0, 1]]; const h = [30, 12, 44, 20, 8, 36, 24, 16]; for (let c = 0; c < 8; c++) { a.push(["r", c * 16 + 4, 60 - h[c], 8, 3]); if (c === 0 || c === 4) a.push(["f", c * 16 + 1, 1, 14, 62]); } return a; })(),
+    saver: (() => { const a = [["z", 62, 0, 1]]; const hh = [30, 12, 44, 20]; for (let c = 0; c < 4; c++) { a.push(["r", c * 32 + 10, 60 - hh[c], 12, 3]); if (c === 0 || c === 2) a.push(["f", c * 32 + 2, 1, 28, 62]); } return a; })(),
     jf: [["t", 0, 0, "JF Synth"], ["t", 66, 0, "Compas"], ["l", 0, 9, 128, 9],
       ["t", 1, 15, "JF ok"], ["t", 34, 15, "Acor"], ["z", 58, 16, 1], ["l", 0, 24, 63, 24, 1],
       ["r", 0, 26, 31, 9], ["t", 1, 27, "Modo", 1], ["t", 40, 27, "Acor"], ["t", 1, 36, "JF"], ["t", 58, 36, "1"], ["t", 1, 45, "Escal"], ["t", 40, 45, "Minor"], ["t", 1, 54, "Acord"], ["t", 34, 54, "menor"],
@@ -453,129 +414,111 @@ window.oscCintas = function (cfg) {
     menu: [["t", 0, 0, "osc[AV]lab"], ["l", 0, 9, 128, 9], ["t", 6, 13, "Hemisphere"], ["t", 6, 23, "Quadrants"], ["r", 0, 32, 128, 10], ["t", 6, 33, "Compas", 1], ["t", 6, 43, "Euclid x4"], ["t", 6, 53, "Brains Seq"]]
   };
   const CAP = { splash: "Al encender", compas: "Compas", compasEH: "Compas, página Entradas", euclid: "Euclid x4", euclidOut: "Euclid x4, página Salidas", euclidCV: "Euclid x4, página CV 5-8",
-    brains: "Brains Seq", brainsEH: "Brains Seq, página Salidas E-H", saver: "Salvapantallas: 8 columnas, una por salida", jf: "Applet JF Synth (mitad izquierda)", menu: "Menú de apps" };
+    brains: "Brains Seq", brainsEH: "Brains Seq, página Salidas E-H", saver: "Salvapantallas: 4 columnas, una por salida", jf: "Applet JF Synth (mitad izquierda)", menu: "Menú de apps" };
 
-  const HEX = "o_C-Phažerville_v4.26_T41.hex";
-  const FLASH = `teensy_loader_cli --mcu=TEENSY41 -w -v ~/Downloads/"${HEX}"`;
+  const HEX = "o_C-osc[AV]lab_v4.37.hex";
+  const FLASH = `teensy_loader_cli --mcu=TEENSY32 -w -v "$HOME/_LAB/Devices/o_C/${HEX}"`;
 
+  const FIGS = { boot: "<figure class=\"fig\"><img class=\"px\" src=\"data:image/gif;base64,R0lGODlhgAHAAIEAAADm/wAAAAAAAAAAACH/C0MyUEFfR0lGAQAA/wAAFn5qdW1iAAAAHmp1bWRjMnBhABEAEIAAAKoAOJtxA2MycGEAAAAWWGp1bWIAAABHanVtZGMybWEAEQAQgAAAqgA4m3EDdXJuOmMycGE6YmQ0YzdkZWItYWE0Yy00MGM1LWJjOTItYWQ1MTEzMDlhYzI4AAAAA5NqdW1iAAAAKWp1bWRjMmFzABEAEIAAAKoAOJtxA2MycGEuYXNzZXJ0aW9ucwAAAAC4anVtYgAAAERqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmluZ3JlZGllbnQudjMAAAAAGGMyc2jmV7JAWmahJTfD3U6OEMPYAAAAbGNib3KjaWRjOv9mb3JtYXRpaW1hZ2UvZ2lmamluc3RhbmNlSUR4LHhtcDppaWQ6MDA4YTlhN2YtMDQxZS00NjA3LTkwOTUtZTczZDViMWE5ZWQzbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaMMgEtH3x48GpnNaF2QGqNUAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmH/c3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCnFAHcU2YQYaGC4I+itdHXVQvONdCV0/itqV84C7qgRqRmYWN0aW9ueB1jb20uYW50aHJvcGljLmNsYXVkZS5wcm92aWRlZGpwYXJhbWV0ZXJzoXgfY29tLmFudGhyb3BpYy5vcmlnaW4tY29uZmlkZW5jZWd1bmtub3dua2Rlc2NyaXB0aW9ueGZDbGF1ZGUgcHJvdmlkZWQgdGhpcyBmaWxlIGF0IHRoZSByZXF1ZXN0IG9mIGEgdXNlciBhbmQgbWF5IGhhdmUgY3JlYXRlZCBvciBtb2RpZmll/2QgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAK3a1+J6SR08jJ3oG32PR0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRNAAAAAAAAAAAAAAAAAGRoYXNoWCBNiQtehA3FOgkgoLr1zvSitkv+P38ujfSzC+uH4oT3hWRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydP8YGWZsZW5ndGgZFqQAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpiZDRjN2RlYi1hYTRjLTQwYzUtYmM5Mi1hZDUxMTMwOWFjMjgvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDpmZTJhNjllMS1kN2ZkLTRlMGYtOTVkYS0yYzZhZjNmMWRmMDRyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWz/ZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIKcUAdxTZhBhoYLgj6K10ddVC8410JXT+K2pXzgLuqBGomN1cmx4KnNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuYWN0aW9ucy52MmRoYXNoWCD6502zK85sLupQ8zNKtUrAC/123G178U5jU/6x6YAml6JjdXJseClzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmhhc2guZGF0YWRoYXNoWCCom3W2DwX0NcOTcVCZc5X0ImHAcop78J9LOBxFErEk/+d0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudP9pYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRP/AQH/BAIwADAfBgNVHSMEGDAWgBTOUeIEgU5kWyP448TPmj6cwddcwjAKBggqhkjOPQQDAwNnADBkAjAxcx0UngF60stVjs5G4T2eiptsBk5mf9oCtfJPAUBl8qs/PEXa8+gk1/X5QJ2DVcYCMHBfXN31YapiSqYvlIWrDVDJKOvXMl+kkz37Wt0PBI8sw486Mq6JeOhT+lRR4b1HCaFjcGFkWQ2eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WECiIRpyj+vHjtxBTY00wXganLC4vQKFzIpiiTmsRGFPqH6qXPb67YoGCmyDN9TJ3f7uDI0u1yt5XvOGFgTBSS+6ACH/C05FVFNDQVBFMi4wAwEAAAAh+QQABwAAACwAAAAAgAHAAAAI/wADCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltq3bt3Djyp1Lt67du3jz6t3Lt6/fv4ADCx5MuLDhw4gTK17MuLHjx5AjS55MubLly5gza97MubPnz6BDix5NurTp06hTq17NurXr17Bjy55Nu7bt27hz697Nu7fv38CDCx9OvLjx48iTK1/OvLnz59CjS59Ovbr169iza9/Ovbv37+DDi+EfT768+fPo06tfz769+/fw48ufT7++/fv48+vfz7+///8ABijggAQWaOCBCCao4IIMNujggxBGKOGEFFZo4YUYZqjhhhx26OGHIIYo4ogklmjiiSimqOKKfgHg4oswxvgii0LJaGOMNAZ1444A5AgUjzf6+BOQNgrpE5EyGqnkkkw26eSTUEYp5ZRUVmnllVhmqeWWXHbp5ZdghinmmGSWaeaZaKap5ppstunmm3DGKeecdNZp55145qnnnnz26eefgAYq6KCEFmrooYgmquiijDbq6KOQRirppJRWamlFAQEAIfkEAQcAAQAsMAB1ABIABgCBAAAAAAAAAAAAAAAACBQAAQgcSLCgwYMIEypcyLChw4EBAQAh+QQBBwACACwwAEgAPAAzAIEA5v8AAAAAAAAAAAAI7AAFCBxIUCCAgwgRFlzIsKHDhwsTSoRIsaJFARITXtxoMaPHjxxDEvxIUqNIkSVTntyYMaTClRBbcnwJ06FMlgdrPqTpcqLOgjxn+vw5MChOkz9vrjS6dGhTAEQxOj3JlOpUlFd7In1a9WjXi0qtQiUaFuvYpFmFntVZVmvUtmrfpj0qd6vYul875iQ7F+xetHbN5q042G9gt3wPx41q8O9Txo3X3oVcOKbjxJVH9hWbuehmwZcJf+Ya2rNHyAzhSj2NGuhckq0tl4ztFSRtvbNv697Nu7fv3ilZ/w6umjbx0ZSPd8Z8/Hdk5QEBACH5BAEHAAIALFoAdQASAAYAgQDm/wAAAAAAAAAAAAgUAAMIHEiwoMGDCBMqXMiwocOBAQEAIfkEAQcAAgAsWgBIADYAMwCBAOb/AAAAAAAAAAAACNIABQgcOBCAwYMHCSpcyLChw4UIIz6cSJFiRIQVM1q8yJGjxo8CO4rECFLjyJMlN5KseDFlw5YZYbpUKFNlwpk0Dc68ibOgTpc8ewoICpIoTqNCd/5MKhQp05I1nxaVKDVl1KpAO2I1qXUry65ep44M6/AkALIvUaLlunJtWapu37aNK5euSrsTnVpdChWu0rNZ5+4FPFgv279PDefl21PxQ8d9Bfv0WPXqZMuN/eakvNUsZKaeGZMNTRiv6dOoU38lXdora9FYX7fu/HqtbNuvAwIAIfkEAQcAAgAsfgB1ABIABgCBAOb/AAAAAAAAAAAACBQAAwgcSLCgwYMIEypcyLChw4EBAQAh+QQBBwACACx+AEgAkAAzAIEA5v8AAAAAAAAAAAAI/wAFCBxIUCCAgwgRFlzIsKHDhxAjSpxIsaLDhBgtatzIsaNHjRgTfhxJsqRJgiFTZjzJsqVLhipjAnhJs6ZJmSpt6txJUaFFnzyDChUAtOfBoUh3Fp24NKlTkiFBrnxKtWPUn1Oraq14lWvWrWAhNpU6M6zZh2Oxlj3LtmBar2vbyn0rt+5GunbzMj2qt+9dvn4D740ruHBDvIYFI07sdzFjvY4f240seS7gyokpYz6reXPYzp63gg5dtStZ0jxNq0Wt9Ctc1kE7q4ZNU7Zr2i5ti8RtM+bF27xz5zwMPDhL38R3GxeKk/BypM2fU40uvbr169izawfbfPb2kt2LfxL3GF75+JvlL5+Hmt75evLtAwIAIfkEAQcAAgAs/AB1ABIABgCBAOb/AAAAAAAAAAAACBQAAwgcSLCgwYMIEypcyLChw4EBAQAh+QQBBwACACz8ADkAHgBCAIEA5v8AAAAAAAAAAAAIuAABCBRAsKDBgwgRCgSQsKHDggsfSlQ4cKJFAREvTsyo8SHHjg0/gqTIcGTIiiZJpkwociVGlC4Jtlw5M2VNkzdH5gS5s2NPjT8vBrU4dCPMmEUlJvV41OVSh09PlowpsylNqzax4tSqkytPrz7BAhUrlCxRs0anUo3KEq1St0zVIoULla5UqhDttpXrVK9KvC/5XhWclfBWw10RA17MuHHdhZAjQ04ruTJYy5gVB84cmTLnnp8lBwQAIfkEAQcAAgAsCAF1ABIABgCBAOb/AAAAAAAAAAAACBQAAwgcSLCgwYMIEypcyLChw4EBAQAh+QQBBwACACwIAUgAOQAzAIEA5v8AAAAAAAAAAAAI5gAFCBxIUCCAgwgRFlzIsKHDhwMTSoRIsSJFiQktaqyIsaPHjSAjehypMCRIkihNWiy5EaPKhyw1unzZMObKiTQJzmyJM6fBnjKB5twZNKPPozoPIl0qwCbTl06fmowq9aTSqjSpMkVJEmtSrh29igRLFOnIolLP3gSQ9uPapWV5sjUrVC7cumjpzs169ajWvH77QhU8lLDcv1b3how7WHFixIcNX8SrkjFEy1Mpw9TcWOtOyIs1f5Zc2CjD0Y63kl0IuvLqgq0zg2VNWqzt27hz695Mtnbb3qm9Avf9dHhwrMZ1Gw8IACH5BAEHAAIALC8BdQASAAYAgQDm/wAAAAAAAAAAAAgUAAMIHEiwoMGDCBMqXMiwocOBAQEAIfkEARwAAgAsLwE5ACEAOQCBAOb/AAAAAAAAAAAACMgAAQgcKKCgwYMIEyYcSFChw4cFGQqESHGhxIoYI17MWFEiAI4dN4J86HEkxJImHaJMaZEhS4UrXxqMKVMATZk3X9702PCkyJk8P1LcGTSkS41BiyJcmTRpy55NlR50mpGpVKNQrw4VmbPqRKQ9TWY9mnJs2JFRhZaNqpMty7Rtm8alilPrWp41bdoVuxdtX5B05/58+5djYL9yCSe+exjwV71k+artitHsYJ9kG5PkWngp58VPHwMF7Tky2L+UN5N2vNqwW4UBAQAh+QQBAwACACwnAAAARAHAAIEA5v8AAAAAAAAAAAAI/wAFCBxIUCCAgwgTKlzIsGHBhxAjSpxIsaLFixgzatzIsaNHiA1DihwpsiLJkyM/qlzJsqXLlzBXopxJE6HJmjhj6tzJs6dPnjiDpqQolObPo0iTKkVatKnCm06HLp1KtapVolGdQs3q8KrXr2CPcm26dezTsGjTqvVoVmjZtgfXyp1L9yHcnFjv2qzLt29YvYADh/RLuHBMwYgTG17MmG3ix3obS578FrJlrZQzazZ4uXPUzaAnex5dNLTpxaRT1zzN2q/q1ydby6YLu/bg2bjT2t59Nrdvr7yDA/hN3Kpw3sWTLz1uVrnz38z3Pp/eOnpc6thNWx+evbvm7d7Di/+2Lr48avLm0/cFr779XPbu46OFL7/+Vfr28y9Hr79/0te+keRfYwDmJuCA56UWoFQIElYgbgc26KBqC5Yk4YQKGsjghXU9OFuEHHZIoYYWhihihhBuaOJaHsoG4oosjphiiTDGiOKHKtb4l4zjBaYjVS0SKNiPUwXJGGJE7nejZEgm+R+PTA7pJFNQCunjlGJVeaSUWPpkZIKAdfnTl4Y1KSZQWoIZ2ZloLmllmGzuRGZhZsYJ05wY3jbRZ3ZuhKdrORbEZ58Z/bleoAQNSuhFhvL1IkiYLcpommUiOpCikuZF2neWckZWphY1eqKeEmEKakSi0tapAKaeaheldK7/2qqricKaZ1d7RkorpG5uSSOquu4qqK2A/spracIeO9qhn370aLKsEvvVrIWuemqqVVGL0bPJbnqrsS5xK6y3xYork7WgksusuSqx6ypkPS70JLjdPhZvb2Oimym8UTI0L6nQegpnrQmte120sbWrr6R1CnywqgU7TG+1E+/aMMLSQSzdTOdWTKuZAAN5cMgZZ7twkiDjatzIKns67clEpuwvcCzPTPDLHos58KUti5wwxg+bnHOXO0tcss8Rykvz0FgWDXTE96HEM9QrMz2l0yEXKbXEOGdtJ9Y9a/2z0lFb7STYNledNL5Cex3nwO7mOzbbSIf99ZpPk622VHq3/23323jH7eXWT3f9N5tww+xn0MpS/V6wMQeuuEZHv5r2482eLbnZHVU+7OVyabti4pxz9GjfoUP+I+luh6si6jYie/Xmrbd0Ot2xu9U03lPDfifhvuumuo5oB+/63I6nnjnKvBvN+GHA466W6CbKbLzthE9tcFBEc1k7Sxx/vj1es1+Z9/O//6y9o8PXePH14E9e6fKUfd9x8ei/JHj97fsK//3NK9zgSuc/3W3GfgpTjPgG+D/QUC9WoIOeAm/GQOlVp39qSp4E35e/4zXwgBic3wcd4xnEhRCCI+zcss70wG95Tn8r1NkJXdhB7PUqfQjkH/0KGEEcxrBNObwX9/8ysz8SqktO8kOhAYWYQtNJa3cEVFIQkXhDwEVRKUWk4hEJlcW69RCLTyzfFL3YxA3+cFFdFNsYzVjCdCWRSlf04Bm5+MYsxdGGW+xTGqV4ODjm8W53tOMafdjGfdVRboOEYRVNGEhE9lGQc9TjISv4xX9FEpCyA+IS/VZIhs3QWZ/UZCfRGEoV7pCPo6TjKRWZSU525lqldOIqLZlKSc4Sj5sk42Vgecv49dKRtcRkLtlIvr0F04qt1EkLe4KtyP0ygclU4yWROUxCFtOVu3TjM0G5TVG+MmAEi+bnxCm8RX4shMs05jfB6TyjaKqa5fzjuNAZS2ke02L07CY2LcP/zt7B059DHNU08dnLdO6TX/2knkF1yc9+ns+dudInQxHKToXWE5XrrGg+yTmfMHqyoBcFozkd2s6xcGqkJL0YDzNKUmCZj4nZbGmpuATThsrUpU5baUxvarmcZpClPAUoXE4qz5uq9Kc7DapQ20LUgcr0qCJ0akuhqsR7PpWm/SqqUnH6TxradKuTkmjurArWcXa1XFIt61IhWlOKqjWiHPWqW9/K1YC21V50fadds5rWty50rEDNq1n3+qa+qvWv0/MoWBEbT8OWlbEdRalfJylQstJ1j1G17GQbyT7JHpayGnPsYkGLOa3mFbNVDaxg1/rC0DRTqaiVK15X27gyJyL1q7QN5yObqtnPcrayqqVtbNG6HcLmFpLFDe5xvZncuS6Xkp0JCAAh+QQBAwACACwnAAAARAHAAIEA5v8AAAAAAAAAAAAI/wAFCBxIUGCAgwgTKlzIsGHBhxAjSpxIsaLFixgzatzIsaNHiA1DihwpsiLJkyM/qlzJsqXLlzBXopxJE6HJmjhj6tzJs6dPnjiDpqQolObPo0iTKkVatKnCm06HLp1KtapVolGdQs3q8KrXr2CPcm26dezTsGjTqvVoVmjZtgfXyp1L9yHcnFjv2qzLt29YvYADh/RLuHBMwYgTG17MmG3ix3obS578FrJlrZQzazZ4uXPUzaAnex5dNLTpxaRT1zzN2q/q1ydby6YLu/bg2bjT2u6MEYDv38B95x7OMbjx4xt3Y7Z4PDjx572bS0+uvPRF6b+ha6eIvTn16iUjdv8fD3y7eYjk008vCP4sevXdz8sfCL9+dvbt9763j3y+fP712ZVfXOIBaJx//xmYnoADSqSgcwia9yB5DObn4ITCRbgdhvHh12CBGGq4IYfrETQggftNKKJ2JJY40IkBXBjiis+16J2H1dFno300grbjgTgqp+OP6vW4GZHlBbnbkEiOZ6RmTWZoomoyRkmhSiQ96ZOVFY5WpZUdfpSlljxxqSRvIIIZpmPhkamTmVOm9qWaN4oplZswwfkilWnSWSebt+GZZ5RdejannxDa2aagLunJmZx9zkjVmIx+VeSZlx36oFWUVnrVpXGSpqmCnN7paVWg7glpihyWuuipVKX/+qiokapYVaewTiWrAK+NaqCrgeaq64KYWuYrgEAJJuxOu/Za66Y7Ibbsm8SG6uWzpEar7LSDXmmtodg6udRY3CLVLJ+swjcVueX+dO6qD/06LlftulutqrSmu+tP7NZb5r2zXqsvwGLR6++/3uIrcLzIzpvVwQiL+y2aAyfMlMEQx/Ruvgzzty7GGb+08cIFyatUvyE3SrCzFUucFKUuaqRfyiWvjG7HPDocaMwZzUwzk2sGDG7LQRfcJs8Y+fyzACMPjXOAOnfF9J8yo7i0QE1T/LS6UTMEdJIcKf1z1pmGWzS/UiF9kdg0k22s2dh9fDTVPVt9tduQHRt31wt9/31f2HYvjfdjeqvdE8x0Jx342DbDW7PHfLtnOFRXEzS4YnBPru3c/QEeY+VYN87x4zmfnHbiay/etugkW97wS5+FvndxiYZ8ubSZo66odVPPvhGQKd++LdG+txR775pPBLztrL+t/OsuzVSRyxotfzfdoxOf/He4Eu+R9YJj3/rW+2KJ0vRnX1f79Z0rHNj3UMMudXTFZwQ+6LIXChj8XMvvdfXpY8768Je/YsGFf+XbnXvot71IEbBj+mtLoWTktwFGzz3BKiDyLCg0/dzPX8nD3bcoKLsGek4/GexdBQEgkZ1xsF4hHJ77SLjB9sGkbx0M3N8M50KwMc+GIBleCv+HRD4pfcd9SlMazz74PBYq6WDUm5gEc/i5/RTRiZ5DYuCUSDcm0nCGIAygCIeowRWySYtVVNUVt/Y7IwoNimKMTLHmZMaOSO+NpKuTF0E0wTDWD43HQyMdS/jCykgNh66b3R6t+EQ/8lCOUkxjHrFowgj+j1cLJGTnFgnBRsIwjnex5CAT+TfuScWDBLtgQti4rCgCcjmCdOAkAXVKFCVQJpms4bRcScVAUnGUX6Nlm1BpMf9x0Yew4iUmQ9lL1elykqVMXWwetUJO2jGX1nyS8ILySkmS0o01jKZF7rjMahbSfKucZSub16/uBROa4DTkJYmpTFym85tYzNU28bL/TDI+E5/iZFskC3dOBXqzj4za52qaeVBNrtFD8iQoMo3pTDAmlJ0Yc6dD4ZlPauYFkVesZNXu2cJckkmhRmEoMDUZUFP18yA7DGCySKq+jmoTow9TqSwBCs7uLSSmf/QJSGsqKJSSU6P/rGMkk6gQoIqUJUMVoE2NZNTzzXGnUTxqU6VUz80J9ItaUub+rpouc9pUqwlxqu5m+lU+4kmskIxlWVk6QLQiRK1ARBtNpVpUUI71pXt9ZzjjyVCmBkCcT7VnWxnpJri+75dY1R05VYXYtXq1om5trF8h6U/gPXKacapsXoVqUu4QlkaO/atFO8nTqeq0iXgV57AmWtJL/2rGnw+diAhX+7jcWnKxnrXsUbKJW9TMz7SjXSrI8MhYpf4Ws/9MbLdkG5HiGsa6zq0u4SBa06weF7anpU1pKUPdgXYXnC3FXJwYWDTsbvS6451MeeWKvommd7celap3bYvc+c4lqlAKL2T1i96ejo+jXaVdctcC4NPcN77nPeuBW5vgNi5YLQ02zYMDC8CJZi+kMu2IdCcF4SMZmL8K3rDWENxel/qWLxmWb52QCmIP34zF9aMxXV0rlxhLpkQ6pnBdbyzkHLuYo4XxcWOAfGTtnfjDO65wjxZrlfEEmb1GdlyRRzwfKqOqO1eOMM9YVmMuy8fLsQJzky28XygPtv+YgkLzbKUTZgJn2c0m85Scl2LlNXe4zRPOc6X2rJQ+v+ojVTWLRLO5IkInxdDutfOYiWxWM5/H0eZS86ER2GItV1q4RsL0cDUd6foC2mk4trR5BKrqVDenzqbuNJ6hN2hntnrLr/az/XCat9xd+EmsBvWf6wPr/so60LRmFKFF/eIgblrEvN6uk38daugySGW/LjZ474xsyJ1q2dYWs4ABq2QsT9rTUQ4xsMO93pbE8NkpPjaqcU3tKbNbje4WrrYl+lz1llnYNAJ3Q+NNWwPe29jcnven6x1wXRvOPr5EdLT97WqGN9rhuoM4LFWSaJRVnNEiCvLDib1xiReTzB//L2i14Z1dev8m4pxO+IpdrnJ7s3zHi/YNzKF9ckqnO6huEnnGSU6WfPcc3W+WMuiO6V9ylxjbp575wkG+NKaPe988j3rZpk31n1mdx9189MTxS/OCPxDf+JQns4ct863/2+JX+7raD25yrTvv7V2nmdw/+t2IyVvqP7/1xVGst26WmuNjl2HKzT6tSEuMd/Y6+qy9fTDHhwnyW0r8Y7le82/3HW6G/zy1JN/t0lVe9DUOPeGZpXnVLr7pubL87DDfk44vt+yw96Mqy51p0is88ABvV+7HiXo+tz6urx83HME+Ut6P2veAT7q6Q3Z4pw98zn93e/KZn7LqV9/vbb/7//bPbn1TcjjN0Nc+7pWfMe8Xv9DHZybnGa/394syLLbP6fyHf/rV69b+vWd3vbZ/7Acx7ud/2Bd+A4h3ndd/zkdfXpF/Oyd9QOd1AGheYCGBJTd1Dcg+/faAmZd+4rd+3EdAKqZrYieCCzh+5JdZqrd2IhN/B+RreRc8T2ZVGSiDU0SAJYg/J3hz8KeC0saA9PdAP/h9rCeEFEeCLeiChfV0AZh9I8iBRWiCNwhalqKDikaDHRg+EpZSOaiEZEeFSNIuExhzO/KBikeCaVguZ5h1RKKGm0eEZeiGG4h4TSKHrseGNmKGKDhdcWhwS0iGgcgtWFd3hfiCyMeHLeKHQJWoMYQiiGMIfGDiiEiIiD+ih4tIiJloh48IiJ2oXINIiY4iLIeIhn0oiWvIiW1oiH8Yg3moinO4fa3YeK8IdYn4hLPIiCRiiReIi6GoiPJHh7loirdodHUoipNIgXTiiwiYhMkojDPIg7W4LKcIh8Goi9HHZsnWhLB4S9oFI9fHdqbnjaCodNI4YdxIeeb4janEd1kREAAh+QQBAwACACxIABIABQGuAIEA5v8AAAAAAAAAAAAI/wAFCBxIUGCAgwgTKly4sKDDhxAjSpxIsaLFixgzatzokKHHjyAPUgxJMiHHkyhTqlzJcmXJlx9HwgzZsqbNmzhzRpzJE6HMngx1Ch1KtOhEoDx/IjVptKnTpy2XwlQqNQDUq1izUq3qcetSrWDDZuVK0itSsWjTEiVL8yhbtXDjRmUb0y1ZuXjzaqRbVyJdvYAD7+Qb1C5XwYgTE17MN7FjsIwjH35MGarky2crazaKufPMzaCHeh5dNrTpm6RTdz3NmqXqxhkByJ7duvXs27hzD379OTbu2qxzC/8NkXdS37eBnx7OHMBu4yAHNp9OW3lo6thlm/UsPTtz69e9T//f3rm7eN3gN59vTh6z+fXV01eGP7z95ff05WumL9y+ZPzw6Tcff8T5NZpDBGYnYF4JJmeYewU1SN2CeEmo3YP3RWjhdxTGtaF/VQG4IYco9dWhRh9iuJiII/aXkoknYpSigRkK0CJ2KsEYo0UzPhcZizc6WOJqO8poIYhSARnkhUMWVuRFPRYHoY1LkniSjk9KFOVD5QnUoGVEZtnShCoSpqSCT2EpJkpk0viflwmC6eSaK7XpI2Nn4mjTinQih15FXVJJIGpm9mmki4BO+eWehRrKY30WBbreWsdxKZKjjyKK5Fdwikdpb5ZahWlFVpYJm6DefTqVlKKOOlGpbv7/2GmqolXa0aWuaglpojVOWiuot7aaK0Sw3sknqmgK1dNuw+qqqal/zZqsTsuy2mxExbL6JrJ6KmtrQT5d+1C2oW7rq7fAgouruASRG6y556mqEJBbNeuuur3G+2tD0gp5p727bpoZt3bm1Ne9AvCbK8IDScokggVSSyTCCrvKsLZvdYptxAZPHDDGwo56cbkZC7qxvx07SfG8w478LssJf6vWwR+THDKmLtvVsMxp0fyszQD/fCWu1crl85//tlzz0EzFHJ2G3c7lpMJIQ32yxUuDHC5BW5fW7rSuEUk1x187R+zDho6sY9dtlV2wS2LDXHXZV4uctc1b73yzjufm/ximQbjObV7dON/98tTrAj5nv28zXbHiABIOsdmFC601zHkr/jjB44W9uNORn0355FhbjjfmqH/e94ttTx4fs1bbbfrhCtf+N+fsea4mtz+RLrvglzdtu+r6wv30uGQH63vlwJ8uPMx6Z457zk6vOn3yose3u4Bqt7355qvzaj2tpBa4vX7dH/899Ix3jlHR5FP05/nypd/X+p+7jn2sJeX5+qvmu12H7Ccz+lEPfmBzlvYESCECpqt67EPe7IJ3NPfJL4D5a6Dh8FW06Mltf467HfV69zsQcrCAHkOZ8fi2wY1Ij04OtJ4Hm9a8EBJvgi5MXJ9i+BLaBS6BytNcCv8bx7qbzfCFwOFh/05IQyDi64gfjJrnjKVD5SjRa1BsVfysJUSVObFJVDRiEluYRa95LXx6y2KePnURJNbmikRLXQWlyLU4ejF36GpjFceIwzLakW3HQyPkurg1ItbEjUGsHxkJKcc/RlCQoGPiGn+lRzG+cZEQRNzzbrjFOu4tiiPMCCKfiD5MmrGRTfPf/qQ3NjxKzJKJTA8cW8VKERbvcDOkF2f2GCrumfJ2teTkF4dXSEz6DZakVGQfGfnJZoLvlpLsoi6LMkpP+nKZmaymDNs3Ogyd7H+VqaZOwBnL7JnQk8H0oTBVmDQJkvMx4szJO60JQGziT53PtGcEQwf/mnjiZJ5prGcNo4nOgUEJbQVNJXj8eZOB0tNtxmQipw4VRgEx1CYODShEsYlPntWzovq5aE0yOsiNktR5CPRU8PTXzXDykijNY6ErKVgySMoUoIgR6ZhWacuZorSm0Eyo9E6aF52yJKY9XVm+VFokcBr1UPNrnUBb6DCm7sipLz3qrrA4VRxWtZMDROhTD4ooriqQqooKalhbOtZMRfV4F/RpR+/CzVAuR6xZrdNWpXpWr6bVqjHCKjL1Wla+fhOtSwWrBls6uJScy6yH9Wtiv3hNyXHksYY1p2ThBdgTzROn5WMqZDXr0K9StpSMJShZYbXNvpb2r4pdEGg3F1fW//bQrYjlbGwr600/1ay1kX3tZOm41nr59mfAJe05TUvcxRoXqr+9bWiVqtvTKvO5q43uEqebW1ldj6ML3Wfs3Om+ida2u3iqa0StQ9vxspRE5u2qcKvb3BO1l27KLSxQsrtZ70IyS7P1iG3h6lgL0pSu3yWqc001YPrxd77+VeuaAsyQBjNwI4b0I4L/+yQKL8TCGcSwgX+6YQmLycMKAfF9UTTiuU4mwee8KkLVqWLxiliuEm0Uh8Uk0rcm98bUjXBnHdVjDP6YxTgWqo5NTKciC6mDBU6yhl+84yw5eYEPPEmGmRktGLPTUFdmEpTZ1OIcn6rKTwoz5cas5TIr+f/MTB6WP0c7UjdPOUTqBW+f5pzZOkuZy0Adsrj4TOB/2hnQJRb0tQjt4CgHOb1eBq2rGH3hnf45m0tWdLMoHWJLP/pYaMYUp1es1Uszd8u5GrWNPY1eUMc51XnVMEwPjWk4a1pczGEzRml9aloHLTe69vOnM71bXA8n2KzuL6RDXTpge1TYrSa2dX+NG2SXeti2Lva1cv3sZEN42VVar0W7Ld/8QCvQ4Y5xjKztWnPzz9XpVrd9yd3uAJ070fGW9Lorfdkj3ZvK+f4yj/kN5Dj9G8+R9reoCY7kRb1b2vmeNMOPyx+B7TfPN5J4p/stIYunNOCpHfjGCz6ogycJ4y2N0jipSV5xk08U5Pqe98gbbvCHZzvgKl81xx0exmOpRNvsarOiobPyB4s76NytL9F1Dt1LI53lbl46pJ8eGKmThuo5tTp3sF51rQeK60X1+pTAjhexj53scTF7jdCedrV7l+1wcfvb4d4zufuc7mix+93xHha9N4rvYvH7qQDfd8GXjPCQMTyCEa+VzgQEACH5BAEDAAIALGAAJADSAI0AgQDm/wAAAAAAAAAAAAj/AAUIHDgwgMGDCBMqPEiwocOHECNKnEixosWLGDMWXMixo8GIHkMy1EiypMmTKFMKFMnyI8SWHlXKnEmz5kWYIkHiXGizp8+fKXfGfCk0IdCjSJMSLapQJ1OXSqNK7fm06dKnU7NqDVoVoVOsW8OKtdjV61WmY9OqdVi2Ldq1cKO6nYszrl2kdPPmvMuXql63FAEIHty38MPBiBMTPvt3r0TFhiMPVExZ8NfGjiNClhy5MuXLmIc+Tsy5s2fSjENzDIy6dN/Trdmqzgxxs2u+sBGDnu0wt+3bdn3Dlh26t/DFwIMfr0wcs/Hlye8uZ97QucDpvqOPxf575WrvRSdz/z+tXex43dW/CwAr4Lzn8mHdW07PEzxM8fKpY+wIP2P+5kbZ1xJ++XVXEX/9XfQffVattxOBBaK3n3oJsuYegGY5WNd149mEYIUzvcdggBrexyF3HlIIYkoiEvShUBBCV9OHK7Ko30b1lTjgidilmGONKLWIY4Mw8jidjw0CeZKQAmZYZHsdzqiikiQxqaOTDxpJnkxPUlmSlS9mCWV2XIrpZZU3NjnSlY4dN1OXZ/qXJptQrYlhjFaaBGecJiE3JIl2jhgAnnPqaSaffc7nonqBLpqhm2VuiOiSiv6ZYaJkqkTjRAZOStaUGkGqKai1xebpTaRiJCpXP3Jq6qkHMv+6I0G5IZlQnvSdCqasLD2H60kd/YqjrnOG2WtDtUq5kLDgEfuZoGs+ySywHHmWJLKVerlrjtIWGqlC1pL4HKLbEinmtIYuW9m1tGZLZbmAnqufnyWJhO6J5BbLq4lj2kYvSfZ6e5i7SsKLpaQt/qtRwM9WpDCQBkcrb8MPx9pqv682WPGKEdc5sb8Ef3qxwfjl27ClEiM8b8gWs0syvnx2POhEHybMMkWbYiyhpSXDKlHOGK5pMwDpuqzvozf7DDS0UA1dtLha/qtx0rAa26hmKxNNc0iEak3tzHHKzLNFTm8t2r0/Q3Wm2E0qmDXOXEdNNdxgr320uce2SzHVbQr/jGrd2t4db95d95z22X6LbLKBVsetN8he70Yi2k4tnvG+s5btaM2JA6x24Cer6bHKe0cuOtKhjwr4u4IfzK/mKE/e+cKfs55644RrSXfOnaJ0NcStp8xvjLtP2fvXlu98euyiEW8276+ymrzUmOed7EO06ezj9O7i3veW2DvuPE2/18g2nYiDHzTU2ivLvenor7961xWza/hd5dtE/fzYwi///6VSn6Cw5r+15K8m+7NQ8S61vAD+yn4w48sBaZJAVxVwc+yjG/2iZ8GNjWWCIepeBgMoPxA2S26ps5AHxWJCleyvhS9MFXE2qDyHcVAtLbQR/CA4sB3mhYYx5B8O/9mXQ7LdcGw9ZNwPUahEBsaFXUW0YQ3v5MDL0QWIInQiXKBYOx2ukIcyY8+qgBRFFSpqaUm04lyweMEElbGDZ5Rh/5q4RiYesT9vHI2E0OgrNQLGjlMEXhvh2DA+ztGPbWGjyTDVIkM+DpFlUWTM5lbFQsrxkTXUiyQnFUU6XrJwTKvKJhHVSUiOMI2ZXKLOKIfHLhKyhK5EZRAjCcgVugaMr8rNngjoyUTWkpKcwWUNdXkoPfaSlqucXWmE+S9iSsqMqbziLwd5G2a6y5nDI+QsuzLKVmpRd4ekzC4ruU1RTnNF1oQfNmcFzXKKUTikjGXXsomm26lyjFSaYLhyV//PY3LznHzS57rY+aXg/TOZKSSjPFFIz1AZ1JwIPR46F4rQhsrJntKM6B0rJFBxErSfpoQoPpX0PcVYVFUPfWemzlTSxJzUbRito0YDWaOWIualRozpH2dqS4V+E4NC9GJIVXq9U/EQifpL6Vt4CsyJ/hSpCFRqeABaNSKKL6o69SVTqUlSqzYPq/4UKTyV5lVHMnKoSx2pz5CTvRBmFZlqhRVbr0pBqXZrpT4zXFtlEsa0Rkii3tyrMaMEVLj+daPlwaksjxRKoh6Wq9pRbB9R1Fi/PrapwJFsOHtU2alulbP5/Gg7GVvYg162p9HRLCZByzzHHpaln9QmaVtr2cuFwvZiDr1QZ+9qWy+ZVbYyKq1YT3vbo+b0PLD07GkxW83YDpaywnXtX4t7Spgid7ezqW5ep5LdxmzXgN3V5HfTEl7xjpeF5c3oebeSXvWuNyvtlel74Rtfrc6Xu/VF5n2lkl/97lcp/T3ofwEcYPYMOCkFNvCBj5LgpS6YwQ0e54OVVZaAAAAh+QQBAwACACx1ADAAqwByAIEA5v8AAAAAAAAAAAAI/wAFCBw4MIDBgwgTHiTIsKHDhxAjSpxIsaLFhgozalz4cOPGiyBDihxJEqLHkxwdolRYsqXLlzBXnjQpMyXMmzhzqqypkSZPnUCD3uTZsyNRoUiThiSa0WdNpVCjOmVqcOpKqVizUk1oFWXWr1C3iv0JtmzMsWhnml1bMq3bomzjgnxLF6Hcuxbr6sXLV6Leun0D7/x7VbDhnH8PKz4LeLFjkokfS567d7JlipEvazY6NiSAz6BDf87LVbJoAANBQ0br+bRo0nZNvxaoemTa1q5rYy79+HTq0bZZg8wdGrbNxb5pA3/JFDdx41VlF1eOmvHT4cSXT2QpXbdul82xZ/8/LfZwcgHfrau9ON51ecPn0zOX6bz95/eC42tX37Si/umDhWeZfNCRRdF/BAqE32QJ7kaVRQjuR9CC0q1mIISzEdTgRwx5hZyEBXrIXoa/VRcgbwWtZx6IFQmIIYAldhXdhCrCx6KD1wlwnEPPtQiXVY41uN1RCs4IUY84osjZjoEJ6ReROhr5EJJD9hcRd4o5eSWUTDJEZYf0UXdel3xpKaNHKQYw0Zc0FoZebmkGeWOVOZJZ4nkYhfmma3F+aOJSXErJI5xLroeknXeZSZmViO6JJ5huHipok3MGx+ikXhJ6IppiZthoXIpexGGUakokKacRyTcmpmuFmqeBjZ7/OuqREq5aapmVbgkrq3d6WuOgf3Zq4qdZuQppnbwKq5uIDT2q4XLEYmVsm8jeSiufRaLaLImZDpssWNOmWe2amjLbbYPLfvtVuNmOa6qvVpILY7fiKglurmeOGiu8WMqLLrQ/lsUuqe6myq+91/7rbbwC41tobASre66E/U48r671WttwsKLCVfGB3Eas8bPYOpgxqA5vmtLH/lKMsLIpr/yytCm/6uK7F3/MZpUrchyini1zrLOmsPVs4c0G52zvzk+OjNfAFCb9qrxSRXtt1YKaKzWkVEdl9ZQ1t7Sj1ldzjTPWTouHts2/lk1q12FJvDVYSLu9r89BfQ2sWXWD/70w3ErpvS3ecV/ot7N46Y14uwYtnuSDODsel+IhZyx501EPfvlalF9seeU+dhY56JsxLfLm+QJ9OOmama4Q6g/3TTLsvRF9bOOsY75V0AOjTaasGtHONuRJC18WyzAvvJHx1O4+uud9Ie/owRkxn7HsvULP+beun2Q948QnnDvd3NvefPXjp+6m+NrzXX7Jw7+efuxQst/7Ylp/LzL2yW8W+qzCOprzije/zeSvgPGr3+ra57/rLQ2BtwvfAu+nmAMyUFeZsxgFD2NBqAmHgBecDNksJkAJAkt/gRnh7MJ2Pv5NL4SSUWH2SuhC0zmmhhBsoQJPmMPE7VBzLHSg4bN4CEPB4LCICRwiEO2DQq/9qj00/KEGmbjBpHTQfD9T4hSpSDgfait5HhQdCLkYRK08cTxR1OIKyVhGrFwRfovK4BrZeMMzZieNOWogeGYWuA/qUWx8tKIf/1hC94mRkIU83iARCSiIfeU2jEwk+QgDwEgihZJusaQTMXlITQqFk4v0pE5A2UlRjpKUAzQlUFCZSlUihpUudKWlYJlHWQ6Flmq0JR5xKT1dzpKXbfPlLlcSEAAh+QQBAwACACyQAEUAcgBLAIEA5v8AAAAAAAAAAAAI/wAFCBwYoKDBgwUHKlzIsKHDhxAjSnyIMADBhAsrVpzIsaPHjxQRXrSYUeNBkChTqmS4UaBBliYHAphJc6XNmzJpzgxJUqHJnjp34hyaMigAnjA15tRJtOlHo0hLKnVKVSVUhy+ltqzK1ePVhll9xuxKduLXpFsZGl0rtKxTtkxdjm0I96zboXXb/nyYN+5don1Hpl1o969hgTXlTqUb9LDjpYJFOiz82G1iAT/DUuZY8XLliJczYxSweWLntp8hhha91PPH00dTg9YrGi7IsGpRy1a4OrPt16Nzx95NmLZvtreDFx9OHLLin7894l7enPpzk9E7Tuetu3lv6MiB9/8UXp37cNEBsnMuaHR7+e/Yw0tnH9R9dfga1Zumr9O+d+PgraXdaF/5lxp+sJWWVGvGleccZrXJJ5FmjSnmIGIAxiegUwl2ZxiCCOl3U4fMOQbiQSLaROKBGS5WmoFPVXjYiRT6tSBeMn7Y4lYvKreSglydKJxrEJ6EYYkXznbeXAwiyaOHSU62o4+FPYlklFIuaaR5VRII5Xzj4QiAf/gNmaOFR47o4000kdmimTaiSdqXA4aJU5trpikniUTCiNJgXsnoppaRpSehnEQB2lGBec5J6HWGbiiWnWpuCRKjlOpZZIBA3kUknCNJhCd6kXZqGZ1H9ibqTKTyZ2pZny7dp6qSrZZ65mE1XtYek1nWmuJduba162J8sdrqr24FO9ywii7n66G4eukXs5KpZiypyJalbJN70XostIZtm+q1zZr3rKSpbVdmjGN+i+5n6r7J7rmvkhWvln4KR++t6VYbalHkRviubIDm26u79SbrL6LzIswvvNWWu2q72IIL8ZYSe1vxwP1ivHCgFKPXV7b28spYXfuOHCuwJsNJ7XEqP8wysVnClXLMHV+a180q58yuzQ7HfOVfBnPJVq21YrkS0kwXrTRaTbf6dEpRMz31n1UnfbV4WaO3NdcmBQQAIfkEAQMAAgAsmQBIAGMAQgCBAOb/AAAAAAAAAAAACP8ABQgcGKCgQYMDEypcyLChw4cQHR6ciFAhxYoRM2rcyPHixIUeA3AcSbKkwJAYCRZcCKClyZcwW8oEAPKjxZUKZcLcSXKmy5sHa4rM+ZOn0Yg+aQJFiZNhyqNQByYVynSo06ZRs05dylQi1qxQtyakiDRpUbBhzc5UadWhWqVo076F+5Th27hR5xatK9XnS754Ieo8+TWhWJKAA7vdW7jvWpOJFdtlHJQo3I1kCbeV3HCwgMyGz2oEHZmzAM+gHSO2+bmxadWa63p+LRk1a9i0a1OWLTp3XNuVQ1/2/Xt34dnE0QLnPTy5VuObT/d2Lpctc+rF6d4WiBz70eXHp2f/LZ0XOkvxUclXjx2+OVj13ykvdh8Xfkz5ndG/d11ee3Tcktn3EnDzvSagSQTmRx9aB5aU4GQL7vffc/5dp9iDG2HInXmW6eZfT/gJZ117HrIF4ocdshddd3jJZJ+L24mo4nkRUvhiS6ml2FpwAF6II3805ijjjhZypuGQQuImJIvZmajgiBNKVyGJph2pZIxX8rhhjcr1ZpCVT86o42vdfRliWVOuqF+TQIEJIZQ0ehcklmESSaWcjiVZ55JrEgejlg+BpyaXARbWoKBxYlfXoRwO6dyiQO4ZI5N+/ggomnCOid2fjKaZqJycRvqmmMLdlRx5enlqmanEoapXpqWqKfWoqKnCiqdRh6nY4K3zlekRr/E9NlZVxEYJ7LDFJivqsco2e2xEVQUEACH5BAEDAAIALJwASwBaADwAgQDm/wAAAAAAAAAAAAj/AAUIHBigoEGDAxMqXMiwocOHEA9KRKhwIkWIGDNqjGjx4MKOATaKHLkR5EWCBRcCWEmypUuMJwXGFLASwMubOFGGrJhSYc2cQF2a7Bm0KM6hO40qbYl0qdOREx3WnMryaU6qU6M2xPrTKk6uK7UyBGvT602yYgdiJTnT7NiwElVSZUvUrVS4Hn3OhVrX7lsAaQV2zSi2rd+agWlWJRxXZl+/gvHOHAyzsQDDdhFbVru4ctLBmK1qzpuQMsfPi0M/HT2582nOZS8/dsv6sWmGiW9Drp0UtufWsSHDzu0a9+bIwYUrBnx8ucOJa/Uy722Wt9zkCaHvLY13t2TbxXUawIzOfbr36cA/SiTvmfZ36s55HmT/uvr76+rnb29vHz147Bfpptxd/sF3W4DhDbjVfdLl55uCGVnXoHwCQrhggfhRmKCFfxEHYEEVciidhyICJWF5JV7FIIopnrXigy26dCKMMZI0I3I1yvgijjnauGN8PYp0I5BBajRkiEVeR2KSRv6IJJPDNfcklMstSeVDR254JXJWbtmhlFpumSV2XkZJGkZT5pgYgWU6diZEada45oVtyvYmlmEGOedfdRoUEAAh+QQBAwACACwwADkAIwFOAIEA5v8AAAAAAAAAAAAI/wAFCBxIsKDBgwgTKlzIsKHDhxAjSpzoMIBFihgPWtwYIKPHjyBDihxJsuTGkhI5XkTJsqXLlzBZnoypUGVHmjhz6tzZciOAnzwFzhTwE0DQo0iTKhXgE2jQoUWXSp1KlWRTo09XEnVatavXrwuvHoXKFazZs13FZr25FSvat3CRquVJ1m3cu3hhzt1ZN6/fvyYtRl07cDDgw4gn7tXZN7Hjx2EFl2Ws1TDky5gX52yMufNjzTg567WpVSTp0iFPs/XsEXRk0ikrc1Vt+nRg2FZts/7ouqZuiJxpp/5dG/dI4bsz9k6I/GFw4hGbFxzqHDpB6hWtJ28t2S5C6ddRa/+UDcAmc/HnjRvE3hD8QPYM3W/HuFyodvurv5M3rz+/b/XTofcaf+P5F9998ynW3YEAhmdggGwVReB6Ajp4VVEYZmjZgN1pqGFsEXroYXUNpoVgb3WJiCGJCam44X8XurhidhzJOCNw5NlI4oRfycfUgv0VZuNk/7Uo444dDukdjEm6CKKQQyLJEVo+opjjkTQa6SSNH2b5WpcQvWjTi+kxaBCZZ4kJpIVrmimQmiHe+BCcYLr5X50OwVmfg3ZCmRedRI5JZJlvBnrlkgwBKudrDOLZkJ5tMiopQWiapSiFNQ4aZKFLpqipQoYJimhEl1KkaKWJ/sTjQahWVSqrGWL/BKef0Ykn6kevSnTqp6mWp1KvceVakKNzGhrnkxDuCSyErYJqLLF5qvrrQs1OJSylsZpqLK04+idarQ/+GC5vkU4k4bTYjvrWtcXNyimybX3bLaEoKUuttFMOy2uaz+6rXLny2nnusRTBh19P5eqKL3vVfsXucAG42xa8A0PbHnlnzoYuiA1fnO/E4Hbc0sMFqqaaxCIjVHG2ChKc7nsbh+yvlNySmDJKJGNq8mkoz3yvrxGzTDGRocbc7c3pBfylzy7lnOzOt0JYs7ZAIy31uz/rXCHMQasLotIFZuz1SySfrOTU4qJtM75W84m1s50ajWnbWrvc59s7lc3z2Xgf/9z30WwzTW+zkI6LH91P2z2p2jTpTZqSbvU89p2BTy6w4Jx2bK/HYM+NL+NN9xt3piMuPTrojVZOruKPCm16cZ0z+/nfMF0rqsVcS05fd5sPjnlbmidcMLrBdx07zqLXrWLqp9PO5ewgxWg5qclDfPxzXeddvYO496c7uFcZ3HL35m6/+vUYH/47ruarv6jH33cb/tYyv8/+6IizyTqm3PYeku1N4ti2nMek7OlregWSGLz4xx22EKhSYPNfRgBoQPkBLH2Ae1/bNCO+u7ntXw4k3qciKDzk4a99nLvg/kz3og2qcHfh6qCXxEXCFYorf8U6oQ6/9kICpgdMMiyg0/8S6LqX0Wh+H4uf7xAoKxQGcYkMbBkH6SdEFDKvUsVDorzQZ0ORUBCGaHtif6ZouCrusH5YZJqoHjhAkBXJh/9zIhWheDUpllBK0vMg16IWNr+VrElsPOO84DhBK4JPPAo8YgAbeDt/ic9s6hrKI1WioUB6jol+xKHKDGlB/yQyhV3LHySbNcnHjVArpZSeJWWHybQRsomChCHD2igl8hXNlKWzI+lsaSxPuWWV9bqjR4ZYN1WWcHn4aSQCb6lMF+KSl6Pz5R4xeBtNwiqWityl6jaZy1EyjZmUFJEsw5lLLdUNSuDsYgOtKbZL8lCbVfsUMmlIzrbpaJh8K+SW/qjUThCijmrmjFaUDgjLeRZUnPgcqD4Nmrh/+vOV1FNXxyDXTqoxtHz7PGhGLYpQfjoUjBANkzy/mc+PcvOiCcpNEtcHrpGxNKUw5VA/V+fSVsb0pkmjpkzmCFCc+hSExytOSdj50/kAczRlVJhNi/rTo75EjCJdKlNx6lS/EHWqrKnqn16KVZhqFS9X7WpmRChVa3FVrEYla2LCitbPqBUxbG1rYlZV0XWdVa5ZlRtB4RJXvAKGrnu1a1n96hnAGlGwhG2rYU26lL4mFi+LDalSHGuWgAAAIfkEAQMAAgAsLQA5ACYBTgCBAOb/AAAAAAAAAAAACP8ABQgcSLCgwYMIEypcyLChw4cQI0qc6BCARYoYD1rcCCCjx48gQ4ocSbLkwI0mI3K8mLKly5cwY5JEKTPhyo41c+rcydMkTQEBgu68GbRogJ5IkypdKuBn0aErjQplSrWq1ZFOp+YkKvWq169gG2Y9qpOr0bBo04YdC5WjVLJq48pNyrZs1K5z8+qVWXfr3bN7AwueyRKo1ppmnw5ezJhiX8R/FTeeTFnhY76RD1fevPlyzMSaOYtm7BkmaLimbxYWqXp1yNY4R38sjRC2xNO2CasumRtra9kgaWv8rTJzgN6sifverfsm8NmFJTNEXtE49Ymwf0LPnpx7QenPxUb/D30ye+zbf8tz7H4do/nzHt8bBB9+oXD5jtMLdP7aPHvl211HX302jYdaQfhhp19TKwVo4FtvDTTgfg0KBCFeBE3IIHyGXaiVhu1RlaBBnmlnoYeh0cdfhxJeOB95FK53IoqSgVhhhx6+eCBBJuLo4owFMvfViAgaSKJrPkKo45EysjhjhN/BuOFYNMJlY5NVLlkbklkCuaWQXhHJo5FFcthlhqGtWOOPaO6oXouAWbbgm09KqR6UU5Ipp1taCWinXU3CKVlfav6ZJwB4nqbhnRjSmeR0c8YoqKEbJXrjojFW2ieAXjK14qRwEXoppcapp6mS9lmEp6Orfnkqk6BC/4oohoW6Wearmd4IZ1Wf1hmqnrXKeuqgxmG6oaVYGsoksrtSRGxsre75Vq05psVspzoay2icpz1klql6eqsqreFG9Gys1c1qFLVshnWtkwdFGySywyqbq7rgQmvvmOqei625m+obp6zTjoqiWu9qKO+X9I47cKp8/hqxtrc6nC/F4gn8UVGKksohZBMH3OxyI3ebbr3HlVpcxBfvK+vIGHFcrMdImbwhzP1pfO/Cw4Wcss/osbyzyxDjPJHMPhvbI8gos0p0xiWrnDHKVD5tc5DulZvR1a5G6pLNwuX7nqhAr1ywwBi3/HDPWescnNRBfotZ2Tf/2/PYBquddoxno/8LEdds5+e2g/16LPdnUod9L95uA06wVIrv2bTgL9vd9uR7JrS3gnSXqNyZDRdua+YzRh63w5s7irXlgmO+erxPB42550KCTi7d4gpseteit105vITzrHqUo//Xu6R292Y7t3CnC+fud6P+NH0qan259KPX6npz2DstcdVre6+31QZCz+T2DVGfpvWtd8/78+77lDiwBvNMNvq/I2107vgvpP6O5oNY/w4Fv+PJr3P0SxaqAgcvxxWtdF7Lnd/alrDY8S5a7JJY6k4WP7JN8IENbJ7kyhdB5/lqOxUs3srQl8FttQRsCfwg6UKIOwGSUGick2HQUmg8DNYvYBucWgf/Y3hCE9JwgOdLoPC+FLWPcRBfQ1MhA8f3vQetD4c9vF0T9/e+TjmQgchaIhhF1j4oHmpzPYKhAquHxZzNjojAs2HjRPi6MDbKiP7iHK7OSD4OqRF8STRjFpk3x8HJsYlILJPfDicsOGIMkHy7Y/R0Nz+00Yx1U6yYAe9nsSeGjov8ot0eG1lIUMKqiMeSZCAL+EZLShF6S4tiHp81Sjl+EpP5MhojD+lF9o2RkGLUXiV1qEhcFnOSPIwi/4aoQFKCUpQ/BCCSAglNJ4bSij8bIBrjd8o2UVF8x2TjT1rZI3Fis45XbOExT9dMTTrTV1/cpgG7iUhm6lJrKyInl9J5/04mJu9zkozlNds50HcmKZ59tN8+q7hJfDq0Sfo0Ez9deT1XKg1JGQxiOW+XSD12sqD/RKAh+bVKuyksoNEkHKgu6sdoanShtOSmGz+ay5C28pkYzRvxNIfSNVoQpEliaUmD+tONErKjsqPpve4pUpy2lKCg9KFPpciQM8WsSj9dqSplmVUQIg2SA+UZxrCaop9a1SNnPRpZN0YjdorRdxCcaiDFui+y7iiIab3qwdC6Vr7uFZlbfRsl5apJulLVV9XyprPaSiDE1fCAPA0fVw/b2MqW8a3xmSYq5xpYy3q2opjdmmYfdcHOfva0f6NjSsDqVtOi9rW2dG13iBlW2X7C9raFta1gaftN3PpWiPN8CWtLK9nfGneyIOMtco/L3NwWlzf9HGFwm3vcXtUtJ1eCTWip61nrCrQl2W3NdrlbWe+OFrxSes94yUsg6yrXsUYNIntl497N9sS6653vc+pLWrroyr76Pa5dvZLXAPt2wFcpsIFvi2CrKLg+AQEAIfkEAQMAAgAsLQA2ACYBTgCBAOb/AAAAAAAAAAAACP8ABQgcSLCgwYMIEypcyLChw4cQI0qcSBGARYoYD1rcCCCjx48gQ4ocSbLkwI0mI3K8mLKly5cwY5JEKTPhyo41c+rcyRNkgJ8nWeb8STTAzZ5IkypdKoBoUJxDixpdybSq1asknQqkGbXoUaxgw4plqFUA15pSp3Icy7bt2LJnZab96rau3aRwhaKVSveu378w80Ld65Uq4MOIswLdqlcuX8OJI0ueKHjnXMiTM2tOWFnn5bWbQ4sW2Lkr0b6jU0cuTfg0Zp0344KM3Xg2bdWUF5ut/ZD2YISfZfsuOXzmbeOxcUtkrfK4wuC1i4+ULpJ6SOvKyeqW3ds558egCWL/r+6bd8XyvzOOz26Q+UT06aEDKPt0/Xv05MvnR83+oHuJ8LUH3kb0MabfdfgheKBtyfX33HbmQRRgQfIVuNuC3wUgYFpFGcQdaboNxKFU9UVY1ogdFvSheN5hNWFTEKYnom4oplUiVJ9tiOKNGeo4oocmhghijTwCR2ONGqoY4Y0rLvXif0POiGSMXOVIIZJF+ickjEQqKWOUV3Z54YonYuklQ/Y5mSCXT/U45JRZWkkQnAbKJqd2SY4p1J1GpnjhhvxtGOeWaTrm56B52vlToGG6Fp6NBuLpHp8PJgoZpT5aGt+ir2mpaZWEtsgTpCw+GiOgnWZKF6lNvnlqo5x+/+kpoo5K+uqcsbbKZp17htogXiR6CaqmqIaXoaPDQomrn4qqpauUpSkraJ+1OsSqRaS6NeWqt2ZrbbB/uurskmEiyqin0d6K57GxPnTtfOBqiyS3xIq7HLjJ5krusuamSm236i5kIbTtfssstvG2te2lAB9qcLqFGSswlQhH/Gy5vML76b7rRhqRhe9idLFPA/Za70gQI8uxuDfJd+/GGmeJkbR9ZtrmebKW5DKY4aLcsMo5wzquxkC/fKNgI7vZs7tbhoxza/riGDDJJ+/cUIXgzVwy0b6eO+3SHlmNZ6FUF81z0hnTRa/ZV+NbcbW5Wfx21/7O6nHZUTM9NNpxs/9Ns0Zrrp33wzFiSvjQ3uopcaU34z203mR/ZPXfQC4o+OOHP0X5v5gv+y52m7ctd9BcWuh12FtL2fjLO94ttsGaT6032wQfjOHZK4tOO+eV8z374LuCDRGdPb8ueuwnsw587UiLGrqtnbObp8yKja763cpz2LjxHV/4vNCnl/5jxtcLr7X1E6tVvu+H07s6z0a7nvrHhcveft3Mu21q8qijX+mw7/OZ/ya1Jb1tb37Dqx//Eug/6X3OZAE83+48BUDsVc9vUxsY7OTXwA16j2KkU1XupHfABUpweRgrnq90hsCUFYyBJZzg2FbSvBCCb4S842AEKcI93EltehZ0nPv/OAg3AxIRhaJrGQizxz7PNWyHfUPi+iB4pgsCz4Xqo1/VEAg5GuovfuYLotKUCDORzS16Phwj/rSIwS2aMH2XC1/t8vVGxonxjnZTXA3NyDU0Bo9MSwzJ5J6IxwzFcY1OzKL46qhGWY2shnvEmfGUFUkhMsyNUDTkJWXIuWZR73+XzOQNfxg6oA0yYtD7JJpM1sYSqnKUdCTbBCs5w/2JMpF0vKWUyNjGIuZQcQBi5RUJCcz09TJqupplIJMYykKOsna6HBIvh4lKYy6zO6SkpivJZ83OySeZSHygDYVnOkTyp4aePKI3C5g5Z3KpWa1U5ysVksu01YaS+htZOkul/6tzgnCfsWxmFBkpzXu28GfXdEg9FQfQINlOnwYFYjHp2Sl0RjSG2uThF+EY0Xiq8KE4/KhFN0XQRVZOcvkMaf7KeL/FoZSly/LnADOY0vQQCKHaq2KpfifRJkKTmwOlZTflqMVPKnOmCxRn5bCYOOHkrqkqFdo8oSfUSnEyI1U9qkfhmdAPurF1O9Vp9hI31vFh1Uy6k2L/IGm/RQ4xrWIqX1kddta4anRKEp2rBtGl1rqytY6n5ClY5cpGs750sHcl3glzCleiMvCvUAzs4RAbPL2y00Ev6aHjbLIvzWL2s2vt62EvC84Ogva0ofWjSMjqTs+i9rUt9elkRcsyRIzC9radtG1qrzpH3eL2t7V1qRVNK0LhAve4uPTtaBUJPcciF7auFaAvrUrb5/42uqvNWmyjal0HfVNUL90Pd7vLnu/+Krt5xZlsyYsb8zrXgx95L3u9mzB+jleQ9ZXvfMtb36kaqpzG3e9rWTtRpEA1wAI+LV4va2C0Jri7C04vsOz6YORGGCyKxW1AAAAh+QQBAwACACwwADYAIwFOAIEA5v8AAAAAAAAAAAAI/wAFCBxIsKDBgwgTKlzIsKHDhxAjSpwYMYBFihgPWtwYIKPHjyBDihxJsuTGkhI5XkTJsqXLlzBZnoypUGVHmjhz6txZEoDPmTx9AhgIlKfRo0iTDhRaVKdQoiuVSp1KFSXTqDufCmxatavXrwyv3gzqE+pYsGjTohV7VKsArmrjym37E6vTslvtzt3LNyZbo27h9h1MOORfskPzni3MuDHFw1nxvtXruLLlhJDvJp68+LLnzwIy5wxMGbRpxqJxku4M06bgjK5Lw4592mNqh7FZI1xtMLdI3ySBjxRee+LthsQX8i6YfLZrk7SDRy9uvK5u5NPDSuba/OHr7gu/Z//HLdsm9YjHe5cfT3B5TfYJxT+vuH4+RPmvzx9Mz7y++d3byWbWf9hdB957BsIXnn8C6lcQfwThpxJmAV434IToCaXhhhVKxOGH1uX3IIgcmsXQgUrlxhWES5EIIoEtbgaUixvCqByN7j2Eo1gitrejjA1yZmNVKurFokA/ajike0kOSeGOJma4o5MAQqnYiQpKVWRnR4aWZIhGdojkj0tK5iGYXJrpEIc99hgjlRphKJVb6qUJQJtBxhilj5udqWSYfUpZZqANsRmkm2PeKSeWHFFFZ3924mnhiEDaiZGhlj6GpkGPFlrjoXkmCmediPqlZoSASqqjmHxe+mmCk+7/9yqn1vn5pKt/jtWpnl2RuOebgO56Y660VurnkKXGKFqXvMpK6KrEJnprryD+Kmqwp2oXbatXCrpotxBhWmyy0laJ62HCevlsUr6CC6yd6T65LKvQ2pSjt41emy9IzFJa7G+hjnSvuuSGW6u/7q5Z4cD1ysljwNoW3OzEHklsG736tjSvsVKaxbDCiu77cKwNk2wuwiBZnNHA/Roc8r8Je1ppvB2DW6Jio1ap8rScYZSzwBgTDDHORVqrrtHaikWzy3veLOS3Mu98cs8U/SwSywfft2VUKwadtHVLQ9v0hhfuW3JPXpNn9ktYv0zf1kZ/rBCmLcNMtbOYHlj3sEhP/z0yTG2rSimOXXNcXch7c3t3sXlnmTjPpbr1N9tBQ1g44YD2HbVFj5e7+OCv6p311Wk7+67UMsc9OkKX01i45hFzvvrhsIP+4aCo213wRuJSbvi7YoP8eswld3408VWSiPvQqSOPYO8uBR5w2BmjrLLSs9vqPOMvQm287szzPqvvqrvd/OaZfu6y+CFfn+3F2wJPktzBq0/679Urjuvw9r89Oe3zGx+fcmc95oHPZABU38Y+ssDtqe1/2gNa/PJ3v9qdj4Cmi1kDVzY7+j1QgMeqTwhFtqmqRcWD64MaAyvXwey97YARVJYL0Rcf5v0Pgi/0HAZxyC8Wmk9+zoFhzf/4lLjjFOyGJZzIjEo3Qgw2q3BQNCCkhMg0nalQbeOy4fvUlbgl4u94LuMho6gIxNNNz4dlS0mqrligLCKQYkSc4Rh1mDkpiXFB6YtipNhIRjqurY2Ushrr1vhGz3HvhzkEI/+gdUcE9VFoe/wj5Or4tEIqMHQiBFkaBzmW14zMfV+kHt7kOEQ9HhJOXlwk0Sx5SjZGrkLy0dwnpahISvrpe350YyslabMWEkqQc8MkrOqHSq7JZpaszCXKbknKKl4SkVxMYp3KaMhV3m81qgxmrgb1tW06bIso3B8fnSe96zSOl5A8pNOAechN6m9YyLSbvITpxUkmE32Cy+AzPUn/z2P6sl2VPBcsbQlPNGVTnQY9ITiZCL+f8TOUMzznQ1v3IXeu0EUXxVFGq6VJB3LQm/dsGyNpJE87cvSjABUoRuGXUr55VKXsLGD6utlSMDKzoiw9qUprelOnacuCMB2nNss30pW+M4w6dZCpvoi2CTrTiUqN6iObWkSGSvWqCYTqKKFJTFpi9asyVQ3ZXqpMsJpVU0xlyTrPmNazunWoZO2hhoBa1rfa1aX9i94WfxrXu541nAFc1wW96lelAlaCuKJrYc2KzSxdVI2d0epiP9NY+zQVstOcrGZrqSKN7ZWTmd3sYpcmWbTW8J6iLQ5pCYtY0Ka2sKtFbWBP+1rYFf7IKxqt7WhvSy2j6vauScItSd0aEAAh+QQBlgACACy0AAAAGAAkAIEA5v8AAAAAAAAAAAAIcwABCBwooKDBgQQNFkQoUOFChg4FMAQQcWJFiA4tZsSoUGNHjgdBRnyIcKTJkCVPmvSocmPKli4Twvz48uTEmzhz6tzJs6fPn0CDslwpcuZQo0VhHlWatOXSmA1n0pQpVWJTlU+xXrW5laTQr2DDih0rNCAAIfkEATEAAgAsBgAAAHQBhACBAOb/AAAAAAAAAAAACP8ABQgcSLCgwYMIEypcyLChw4cQI0ocGKCiRYMWL07cyLGjx48gQ4ocSbKkyZEZK2JMebKly5cwY8qcSbNkygArM9bcybOnz59Af97MqTGo0aNIkyo1OrRg06VQo0qdSrXhU4osq2rdyrUr06xew4odS5bk1bJo06pdK/As27dw40J1K7eu3bsy6eLdy7cvR71+AwsOfLOw4aKDEytOe7gx2MWQI3N1TBmn5MuYo1Z2nLmz56CbG38eTXpm6MOlU6veCXi169c2H8OeTTtk69q4cy+8rbu3bwG8fwunHXy48c/FjysfnXy5c8zNn0tfHH26dcKyr2uXXH27d7WnDX//H882fGHy6NGa756+Pej1Ot3L3wo//vz7Uusjxs+/v///AAYo4IAEFmjggQgmqOCCDDbo4IMQRijhhBRWaOGFGGao4YYcdujhhyCGKOKIJJZo4okopqiiYvvxxN6KnrXIWnYw1iZjTS/WCJ1KQOWoI3c8CkXjj6/dSJOPRFIXpE9IJpmYkaYN6WRqUOYl5WIAZKnllE4tKZCWW24E5phhAnfll2SOGReZXBLUIptipgkmVvYlJOeccMHZppmWEaSnRHeWyVugWa6p5p58GvRnRIQCQGeVAjRqKJ57vnnoRJK2dWakhE5aZpuWUgpop5rWiVCmby2qEGpmidfqeaRB/5oQqwfp6RatqqaVK0K0itSrba4y5yVEv/p56a3B7lqWskRtKlGxH0G7Y5/PBqvosdnheilbytZX7XrfhobcsLPCN5CtYImLpqN5btsluBF5G29441K7m7nrCpruZucW2q6o75oXLr3znlbvQ/JySulT6irsU6OoXgtwre4eZFHEHqF6Z7l9bsxoxRgbO/GjYH1aaqOyBlwRurDSBDHIL3tM8cgFMXsyqSBpLCfH/aY56sQh92yym8n6S3QAKJN7b0YsN/lxzOyKDHXFQhttJ9XvBh1noFXTnGi+WCukqtYKD02yfUNfTGjKR6u9sLUyTR1113Jf7bXMPINNqdmnGv+Nt9588+l24HRKPDTZ3RY9980+lzow0tia2hDhDtVds9xhK/u3xUHKTLnIdFsNuOhtrxx24ZcDjbPhpJ9dVNqmN/41sSk1rbTYrT8dM+uY2x345jmFHvXnPQvPe+A32Tx718dnHra2i/MpM9tn227v5LlDZLnU2fvu986O9+21ka+f7tDg3afO8VN6ks283gh3TnqoxC9t/c+o4+6197I/1D74y0sd8m5Xvv2dL3b1cxivFFcm98HvgVaRX/Tol74IQu5tkmOIvq7Hu58BbyH/k52REsfB8JWtggxBX/Tstr6SXcqBJxye+Y5WvHd10CMqPBv+TMg/DwLQfy8E4Aj/n5et2s0whQhEIQR1KMDv7a2CIUxgAYPXxBUW7H5Py18PdffDygVRhLcjYYuSd0T7lTGGzbpeFJ2owS9KUYJU5J4VaXfBDVJvXVoUXwKFt0cITi+MRJQcGQ1oQeW9r3RqdCMbQajIOcYRdokkJBLraLTqbLCNkqyiIat4SEhtMoaquqMCOxIynUXtRZ+cog05qbLTYFF7Y/Ik5qDmQxliEJMJDJko+zizzZmSiZg6oyppyEpEhuaVQASTLGf5slp28naHxGUXA4g9R3qRa5r8IjCdecCOzW9YoYQPMq+ppWUyE4Y3RCMP9ahEUK6NM+L7SClxBsldChOOq5SjtDhH/8lTOquK5jwnNmH5xFsyMpPuDBRlWJix1Y2uoGnkpgVrSEx9wm1VSfRnBg9aTmg+VKAIPSTLpGlNOSZNNPFs6ED5uEhESnSSFM1jDPeZk3FWs6MlNClIBbpFaqaTTIMKZA7XSdB6epSO8oSZRvMGOqLGr5/bJGeWAlpSkm4vnVTtWlDHZ0SDBnNiTvMpF6N3yQVGUqZPtSlJs6pSZvaUrTPdlBgzilapTvCfE20r6crKT4nVtZCRs6cyj/pJ/l21mIBZIwDYpryhivWm39xoRQeYU5L61alE5SXH1HrQv0Zza25lp0aHWFCcJvNzjhXlZwV31GHG8aV4xCw1NWtWzv/qz7NLBO0s3yolxTJ2hqk9ak+j2tfYFverh6skAcHZzknalqGPXS1sSVkx0n7Oc9OMaW4T6lyl2pGuZlUtYqWkwgaesXlL5WgjT9vMYiYVrIAkJHb7pz73PrS7qsOgYyOq19Eut5/mDWk206s/xbIXYul8LySHK9oAa26v3gUueOVYPaEKV73+zWl5nUhb7srWeNs1rEPVmbPqZiec3pTdB0dpyrlCdbwpRi1e6WTbDZO1uQMm7mo/eVgSKziyFLxrjBv5Ow4DcMWDTK5XGztjxn1XwxlVMkf+KNmxnbHHhcUwfymcz/k+2JZetvCLuTw7Jkt2s4H9ry9xrNMMM9j/xxiep4BBAhiatrKFZy5Vncnb5ImwDVJ7rqye/1sU8sGTn+IdSZbpzOeWTdLQjg5voyGd6KdaemmQfjShg0Tpi+q4JouO1qTxGmje7LPUF+7In1vbaE1D2T6djrRLgRLqV9nZggvF4aFdDRNUC5q1r35qriv6uLD+uKovGfZf+KVrlOI61cuWrKlb3U1lfxjTnu5JrVGy6400LNq3/jS3pb2pQAu729HFtqydZGx1i3vLiLpLuzEKa1L3Od5hmTee331nfMv73s2ujr79jZSB01vgACe4VgyOZ1EyXOFCyrNLEC5xiIvl4QeH9qB/bfF8J1zUFe93x8vz8WaDW+MjO6cKxpn6uJSTPOQmSfTKXR6Tbx/F2jQfi82/4uyck2Xn7+m5zy/O7KTgfOhdAXqP0I30yRS94Ex/TkAAACH5BAEHAAIALG8AAAAkACQAgQDm/wAAAAAAAAAAAAh1AAEIHEiwoEEBCBMaXMiwYUKFDSNGfIhQosWFFAVc3DgwI0eOHj9ipCjyYsiSE0miTPlwJUuILke2jAngJE2CNm8KzKmT502fNIF+zEi0qNGDRpMmRaq0qUqcTqNWLChVKtOqSnVq3cq1q9evYMOKHUu2LNiAACH5BAEDAAIALGwAAAAnAGwAgQDm/wAAAAAAAAAAAAj/AAEIFECwoMGDCAUqBIAwgEOFCCNKXDjwoMMAECVqLEiRocWHFTdq7NgQpEeREymWxBgSZUKVH1meRElS5MWMLmtuvNlSpE6NPGf6hLnTpEuCPyUGPSogacSgFy9yJLpSKkGoUQNMXQg0a0GsUbfirOrwq8msWpFSjWlVANi2Ts2GvXrWq1quSu26NXr3JV6DHRUu7XvQaWCBg5v2VPxXLMXEY+9GZtwR8mLDhy0LpXw5M9+ic10m7hoa5ei8pW1+Jt3W9GrUrVXLdJ0a9GSmtG/jtr14N+/NvknrDr5yOHGDp48DDmmcOM7mwaErl9x7umPg1qmfPMy9sfbn3bv74dUZXnzhw9fLT+aeXv1m9t/djyfq/r38+IHnm+e8v31+/Jip51+A5Q24Fn/wIdhZfX8laOB+DgIYnn/61UfheQyC999yGTJXnXIaZofhViJySGKJhDGGYorS7aZhhxZKCCN5M8aoYI0b4njfjTo22OOEMvb4oJBB6jikkUXiKBdaTDaJFmtORskklFJWWRZsVlpJZZZRbsllkyU+ueKSV465V21h6jWmmGayaZ2bK8KJopxpoikinXeqOR2e2fH5pp5zAlpnbIHaGdyXWXqJqKB0Ldollo7yGemjT00K5kEBAQAh+QQBAwACACxsAAAAJwBpAIEA5v8AAAAAAAAAAAAI/wADCBxIsKDBgwgFKETIsCFDhQIcSpwIcaLFhwsvaiRYcaPHjh41ggxpcSRJiSZPNkypMmHGlg5BQmQZc2ZEgTJtftSJ86XNmyJ5Bsg5c2fRnkB/GiU6UOlGp0NfGoTaVOhUqQWpIqUZFejVoxytZsUaFmxVs2O9pk2ptSxGtF25cv06N+3Ftm/vil35s+9MAIAD+x1M+GdgwYUTDz4MWLHjx5AjS55MubLly5gz+2XMubPnw4s/ixYderRpxoYb2zyN2u9AxH9Zw4Y6W6Hs2mAD0y0M++xrwLsJ90b6G0Dw0kwF4g5+drly1XChQnQegPpZotStIx0eV6j2rtwHF99vOx36de/QxW9P7/o5gMTN2fcdXzj++/rukft0TL9veP75bWbeVvhVJ195oEXWX2oJQrbgaq05GKAAt7HWX4WnXYjhaMWdZ5lu7nlYGYgGGkfgh8ARB9Nae8Gk3ooiXnacZjNmViNmN8rIomZk8ZijZT9WFiSEpzFoGoJHEpkkhawZORqSEUJ5m5S4bQjdZ05OaZtnWcpGpXxW3sdkZ102uaWYPMKGG2ZqHnhZm2hqBiePCNZJ55hfhknmmXo+yWefWP4J6J5jDsqloIY2mGighS6qqKOc5ZmopIZSOmhAACH5BAEHAAIALGwAGwAnAGkAgQDm/wAAAAAAAAAAAAj/AAMIHEiwoMGDCAUoRMiwIUOFAhxKnAhxosWHCy9qJFhxo8eOHjWCDGlxJEmJJk82TKkyYcaWDkFCZBlzZkSBMm1+1Inzpc2bInkGyDlzZ9GeQH8aJTpQ6UanQ18ahNpU6FSpBakipRkV6NWjHK1mxRoWbFWzY72mTam1LEa0Xbly/To37cW2b++KXfmz70wAgAP7HUz4Z2DBhRMPPgxYsePHkCNLnky5suXLmDP7Zcy5s+fDiz+LFh16tGnGhhvbPI3a70DEf1nDhjpboezaYAPTLQz77GvAuwn3RvobQPDSTAXiDn52uXLVcKFCdB6A+lmi1K0jHR5XqPau3AcX3287Hfp179DFb0/v+jmAxM3Z9x1fOP77+u6R+3RMv294/vltZt5W+FUnX3mgRdZfaglCtuBqrTkYoAC3sdZfhaddiOFoxZ1nmW7ueVgZiAYaR+CHwBEH01p7waTeiiJedpxmM2ZWI2Y3ysiiZmTxmKNlP1YWJISnMWgagkcSmSSFrBk5GpIRQnmblLhtCN1nTk5pm2dZykalfFbex2RnXTa5pZg8woYbZmoeeFmbaGoGJ48I1knnmF+GSeaZej7JZ59Y/gnonmMOyqWghjaYaKCFLqqoo5zlmaikhlI6aEAAIfkEAQMAAgAsbAAtACcAVwCBAOb/AAAAAAAAAAAACP8AAQgcSLCgwYMIBShEyLAhQ4UCHEqcCHGixYcLL2okWHGjx44eNYIMaXEkSYkQU6pcybKly5cwY8qcSXNlgJs4ayrEmbMlz5s6BfwM4HJoUKM+fx5VmpTnUqdNe9ZEKpMqRKs6sQplGnQr1JRaXRrUOtSg2IJkf5ptOZbrVbUFz3JUqXUtS7tvv5oEIHegTbcZ58psyxOvTsI4DddEfFMxTcWOZ0KO2zUi5ZSRu2aujPky574COQ9NO1rq39JA6aJOzXI167yoT7uePRok7dtUB+LezVr366yALQMwDVxvYOJTg/sOcHKl3+ONSToPDZ25dJXPhe/F2Pkg6IbTvbOELYk94WeviT2fL6v+M3vBT5Fvhlm3Pc368Iunz+8eLn/R/mUXX2myERiVgWC5VpSCqq22oHHo3fYgcrwRdaCFCe72mH3n7dXhdx8GdlJmI5p3V4kkosihcCpSd2KLLoYo44w0vlRhhbDdSFuOOjIYYY8O7gTkjkIO6aORs/GIJFdLrhYQACH5BAEDAAIALGwALQAnAFEAgQDm/wAAAAAAAAAAAAjyAAMIHEiwoMGDCAUoRMiwIUOFAhxKnAixosWLGDNq3Mixo8ePIEOKHEmypMmTKFOqXKkRgMuXI1/CzCjTZcyaLXGKrAmApc+fQDsa5HmRp0GNQ3VWNFoQaUGiFpkSDEq1qtWFT2seLZlU5laSXV9+vUq2bNWxP9H6VGu2rVuQPOPKnZtzrl26NO/qhbrUJtWBM4MC9itYIMSJCS0OdIq4qWLDGRurXfy2suWPUimrzAx5s1bHl0OLFsA5AMvSpz9PHc26Ml+Ie5UWla0wtsy6gWHbJty6d0rJiBkDbyh8eGLfyJMrX87c6u7ngaFD1y3ddkAAIfkEAYwAAgAsKgAAAC8BugCBAOb/AAAAAAAAAAAACP8ABQgcSLCgwYMIEypcyLChw4cQBQKYSNEgxYoRM2rcyLGjx48gQ4oc6fDiRIsmSapcybKly5cwQZoEgPJizJs4c+rcybPgzJoYewodSrSoUYI/faY8yrSp06cfkyJdCrWq1atYp9rMyrWr16NSv4odS5Zl2LJo06p9eHat27du28KdS9er3Lp48xKdybdvUL2AA6v0S5iq4MOIORZeTDOx48clGROGTLkyUMl3LWsWjNnv5s+gB2YOTZry6NKoEZ9OzVrv6taw576OTVvt7Nq4s97OzZvr7t7Aq/4OTpzp8OLIhx5Pzlzn8ubQB3fmG726y+nUrWsnif359u9Ku///BU8+o/it5dNDPD9evfv38OPLn0+/vv37+PPr38+/v///AAYo4IAEFmjggQgmqOCCDDbo4IMQRijhhBRWaOGFGGao4YYcdujhhyCGKOKIJJZo4okopqjiiiy26OKLMMYo44w01mjjjTjmqOOOPPbo449ABinkkEQWaeSRSCap5JJMNunkk1BGKeWUVFZp5ZVYZqnlllx26eWXYIYp5phklmnmmWimqeaabLbp5ptwxinnnHTWaeedeOap55589unnn4AGKuighBZq6KGIJqrooow26uijkEYq6aSUVmrppZhmqummnHZK6GI18dbeZY0p5B1YJ3mEmWjsocdqqbWN/xqerFrRaleqHa0qUavt2YqarwKsdqpRwDKka7DTJRRUscUxiyysYg2rLK5sGRbeq+Q56+xT0iK07a6uXgtuttQu9G1T3R50bmbL4spuX6R6Nqu1z77aa7lakVottKbiG6+/EdF6b6nnGgtwvwQf3G7C4dZK77H2PuyuxPxiO2/F3h4cqrnwqqowvgtLhzHCFqs7McMCd+zwZBcPHDG/KcNM77Qjb4zwsDHbXDDHNWeMssov22xwz/WKa/LPMjNM89KREV2y0Eab97HSUXOn8bgtU+xy00NDnS+4Wxd9NNMNaTs12VKPHHLVIwE7sLwre422z3Jj/WzYOdPN9d5j6/WtUd5iP2010WF37ffL76otmeAkH8723I0fDepGgEM8eN2B8wz55H1LXhjjkINut+FlT8152mRb3jbIZ/Pt9emPg/356Jo7/nXpTtO+Mtyo+626SIXH3rnOrd8euu2ku3218bUPb9bJ+9IM+OvFk0684klb33z0umPuvfA7rwe96xcfn/n5ojt/+/TdC/9958rnjj7y7a9ONe7SV882+5FTz/Lds9sd6+T3Pt5lDXuJS1f6zCcsoIFveel7m8pUZ8D54Y9nCZyZ7BqGOAgGzIPMixsGNWhBs2HvX+ihoAMtqD3PcXCDMcvgC3MFwgiSsIMnREhAAAA7\" alt=\"Arranque: animaci\u00f3n osc[AV]lab y luego phazerville con la cinta \u017e sobre la z\"><figcaption>Arranque v4.37 (igual en el ORN8).</figcaption></figure>" };
   // ---------- acciones
-  const BASE = [["encL", "girar: parámetro"], ["encR", "girar: valor"]];
+  const BASE = [["encL", "girar: valor"], ["up", "pág −"], ["down", "pág +"]];
   const CATS = [
     { id: "basico", name: "Básico", acts: [
-      { t: "Elegir un parámetro", mark: [["encL", "girar"]], screen: "compas",
-        steps: ["Gira la perilla izquierda: abajo a la derecha cambia el nombre del parámetro de la página.", "No cambia ningún valor: solo eliges qué vas a editar."] },
-      { t: "Cambiar el valor", mark: [["encR", "girar"]], screen: "compas",
-        steps: ["Gira la perilla derecha: cambia el valor del parámetro elegido.", "En los parámetros de acción (Guardar, Cargar, Ir al patrón) la pantalla dice «gira >»: gira a la derecha para hacerlo."] },
-      { t: "Cambiar de página", mark: [["btnA", "anterior"], ["btnB", "siguiente"], ["encL", "pulsar"]], screen: "compas",
-        steps: ["A: página anterior. B: página siguiente.", "Pulsar la perilla izquierda también pasa a la siguiente.", "El nombre de la página está arriba a la derecha."] },
-      { t: "Acción rápida", mark: [["encR", "pulsar"]], screen: "compas",
-        steps: ["Pulsa la perilla derecha:", "Compas: material nuevo.", "Euclid x4: mute de la pista elegida.", "Brains Seq: material nuevo del Compas interno."] },
-      { t: "Preset siguiente", mark: [["rayo", "pulsar"]], screen: "compas",
-        steps: ["Pulsa el rayo: carga el siguiente preset guardado de la app (salta los vacíos).", "En Compas el cambio entra en el siguiente compás, como al cargar desde la página Presets."] },
-      { t: "Guardar preset", mark: [["rayo", "mantener"]], screen: "compas",
-        steps: ["Mantén el rayo: guarda en el preset que está elegido en la página Presets (o el último que cargaste).", "Los presets van a la memoria interna del Tunefish (archivo XUZU.BIN) y también se guarda el estado de la app."] },
-      { t: "Ir a otra app", mark: [["encR", "mantener"]], screen: "menu",
-        steps: ["Mantén la perilla derecha: aparece el menú de apps.", "Gira y pulsa para entrar en Compas, Euclid x4, Brains Seq, Hemisphere o Quadrants."] },
-      { t: "Salvapantallas", mark: [], screen: "saver",
-        steps: ["A los pocos segundos sin tocar nada aparece el salvapantallas Partículas.", "Hay una columna por salida, de la A a la H. La barra sube y baja con el voltaje y el cuadro marca cada trigger.", "Arriba al centro, la ž."] }
+      { t: "Elegir un parámetro", mark: [["encL", "pulsar"]], screen: "compas",
+        steps: ["Pulsa la perilla izquierda: pasa al siguiente parámetro de la página (abajo a la derecha cambia el nombre).", "Al llegar al último vuelve al primero."] },
+      { t: "Cambiar el valor", mark: [["encL", "girar"]], screen: "compas",
+        steps: ["Gira la perilla izquierda: cambia el valor del parámetro elegido.", "En los parámetros de acción (Guardar, Cargar, Ir al patrón) la pantalla dice «gira >»: gira a la derecha para hacerlo."] },
+      { t: "Cambiar de página", mark: [["up", "anterior"], ["down", "siguiente"]], screen: "compas",
+        steps: ["▲: página anterior. ▼: página siguiente.", "El nombre de la página está arriba a la derecha."] },
+      { t: "Perilla derecha", mark: [["encR", "girar · pulsar"]], screen: "compas",
+        steps: ["Girar: Compas cambia la Soltura · Euclid x4 elige pista · Brains Seq elige slot.", "Pulsar: Compas material nuevo · Euclid x4 mute de la pista elegida."] },
+      { t: "Ir a otra app", mark: [["encR", "mantener y soltar"]], screen: "menu",
+        steps: ["Mantén la perilla derecha y suelta: aparece el menú de apps.", "Gira y pulsa para entrar en Compas, Euclid x4, Brains Seq, Hemisphere u otra app de Phazerville."] },
+      { t: "Presets", mark: [["cv4", "preset"], ["down", "a Presets"]], screen: "compas",
+        steps: ["Cada app tiene 16 presets en su página Presets: elige el número y gira a la derecha en Cargar o Guardar.", "CV4 elige preset 1–16 en las tres apps.", "El o_C viejo no tiene botón de preset: todo va por la página Presets o por CV4."] },
+      { t: "Autoguardado", mark: [], screen: "compas",
+        steps: ["Guarda solo 3 segundos después del último cambio: ajustes de las apps y la app abierta (al encender vuelve a la misma).", "En Hemisphere guarda también el preset en uso si «auto» está activo.", "No sale ningún mensaje en pantalla."] },
+      { t: "Salvapantallas", mark: [["up", "mantener"]], screen: "saver",
+        steps: ["Aparece solo a los pocos segundos sin tocar nada, o al mantener ▲.", "Partículas: una columna por salida, de la A a la D. La barra sube y baja con el voltaje y el cuadro marca cada trigger.", "Arriba al centro, la ž."] }
     ]},
     { id: "compas", name: "Compas", acts: [
-      { t: "Entradas y salidas", mark: [["tr1", "reloj"], ["tr2", "reset"], ["tr3", "remate"], ["tr4", "estilo"], ["outA", "A"], ["outB", "B"], ["outC", "C"], ["outD", "D"], ["outE", "bajo"], ["outF", "gate"], ["outG", "raíz"], ["outH", "reloj"]], screen: "compas", io: "compas",
-        steps: ["TR1 reloj (x4 o x2 del Pam), TR2 reset, TR3 remate, TR4 siguiente estilo.", "A–D como siempre. E–H son nuevas en el Tunefish."] },
-      { t: "Remate", mark: [["btnX", "remate"]], screen: "compas",
-        steps: ["Pulsa X: el Compas hace un remate al final del ciclo.", "Mantener B hace lo mismo, como antes."] },
-      { t: "Ráfaga (fill)", mark: [["btnY", "ráfaga"]], screen: "compas",
-        steps: ["Pulsa Y: dispara la ráfaga con los ajustes de la página Rafaga (pasos, golpes, curva, destino)."] },
-      { t: "Material nuevo", mark: [["encR", "pulsar"]], screen: "compas",
-        steps: ["Pulsa la perilla derecha: nuevo ritmo, melodía y armonía dentro del mismo estilo.", "Mantener la perilla izquierda hace lo mismo."] },
-      { t: "CV 5 a 8", mark: [["cv1", "CV1"], ["cv2", "CV2"], ["cv3", "CV3"], ["cv5", "CV5"], ["cv6", "CV6"], ["cv7", "CV7"], ["cv8", "CV8"], ["cv4", "preset"]], screen: "compasEH",
-        steps: ["Página Entradas: CV1, CV2, CV3 y ahora CV5 a CV8, cada una con su destino (Estilo, Armonía, Progresión, Densidad, Soltura, Intensidad, Loop…).", "Por defecto CV5–CV8 están en Nada.", "CV4 sigue eligiendo preset 1–16."] },
+      { t: "Entradas y salidas", mark: [["tr1", "reloj"], ["tr2", "reset"], ["tr3", "remate"], ["tr4", "estilo"], ["outA", "A"], ["outB", "B"], ["outC", "C"], ["outD", "D"]], screen: "compas", io: "compas",
+        steps: ["TR1 reloj (x4 o x2 del Pam), TR2 reset, TR3 remate, TR4 siguiente estilo.", "CV1–CV3 asignables en la página Entradas; CV4 elige preset."] },
+      { t: "Material nuevo", mark: [["encR", "pulsar"], ["encL", "mantener"]], screen: "compas",
+        steps: ["Pulsa la perilla derecha (o mantén la izquierda): nuevo ritmo, melodía y armonía dentro del mismo estilo."] },
+      { t: "Remate", mark: [["down", "mantener"]], screen: "compas",
+        steps: ["Mantén ▼: el Compas hace un remate al final del ciclo. También con un gate en TR3."] },
+      { t: "Soltura", mark: [["encR", "girar"]], screen: "compas",
+        steps: ["Gira la perilla derecha: cuánto se sueltan los loops (de fijo a libre) sin entrar a la página Loops."] },
       { t: "Páginas", mark: BASE, screen: "compas",
-        table: [["Ritmo", "estilo, perfil, densidad, adorno, empuje, remates, salida A, desplazar"], ["Armonia", "familia, progresión, rearmonizar, frase"], ["Loops", "loops de ritmo, melodía y armonía, soltura, congelar, velocidades"], ["Melodia", "estilo, notas, rango, octavas B y D, salidas B y D"], ["Rafaga", "disparo, pasos, golpes, rotación, largo, curva, probabilidad, destino"], ["MIDI", "MIDI USB, acordes, bajo, voicing, clock MIDI, reloj TR1"], ["Entradas", "CV1–CV3, CV5–CV8, reset TR2"], ["Presets", "preset, cargar, cargar ajustes, guardar"]] }
+        table: [["Ritmo", "estilo, perfil, densidad, adorno, empuje, remates, salida A, desplazar"], ["Armonia", "familia, progresión, rearmonizar, frase"], ["Loops", "loops de ritmo, melodía y armonía, soltura, congelar, velocidades"], ["Melodia", "estilo, notas, rango, octavas B y D, salidas B y D"], ["Rafaga", "disparo, pasos, golpes, rotación, largo, curva, probabilidad, destino"], ["MIDI", "MIDI USB, acordes, bajo, voicing, clock MIDI, reloj TR1"], ["Entradas", "CV1–CV3, reset TR2"], ["Presets", "preset, cargar, cargar ajustes, guardar"]] }
     ]},
     { id: "euclid", name: "Euclid x4", acts: [
-      { t: "8 salidas", mark: [["outA", "T1 trig"], ["outB", "T1 tono"], ["outC", "T2 trig"], ["outD", "T2 tono"], ["outE", "T3 trig"], ["outF", "T3 tono"], ["outG", "T4 trig"], ["outH", "T4 tono"], ["tr1", "reloj"]], screen: "euclidOut", io: "euclid",
-        steps: ["En el Tunefish el patch por defecto es «8 salidas»: cada pista tiene su trigger y su tono.", "Si eliges otro patch en la página Salidas (T1 V1 T2 V2, T1 T2 V1 V2 o Libre), A–D siguen ese patch y E–H siguen siendo T3 y T4."] },
-      { t: "Cambiar de pista", mark: [["btnX", "pista −"], ["btnY", "pista +"]], screen: "euclid",
-        steps: ["X: pista anterior. Y: pista siguiente.", "La pista elegida tiene el recuadro a la izquierda y los parámetros por pista dicen T1, T2…"] },
+      { t: "Entradas y salidas", mark: [["outA", "T1 trig"], ["outB", "T1 tono"], ["outC", "T3 trig"], ["outD", "T3 tono"], ["tr1", "reloj"]], screen: "euclidOut", io: "euclid",
+        steps: ["Patch por defecto «T1 V1 T2 V2»: A trigger y B tono de la voz 1 (T1), C trigger y D tono de la voz 2 (T3).", "Otros patches en la página Salidas: «T1 T2 V1 V2» o «Libre» (eliges qué sale por cada salida).", "Las 4 pistas suenan siempre por MIDI (canales 11–14)."] },
+      { t: "Cambiar de pista", mark: [["encR", "girar"]], screen: "euclid",
+        steps: ["Gira la perilla derecha: pista 1 a 4. La pista elegida tiene el recuadro a la izquierda."] },
       { t: "Mute", mark: [["encR", "pulsar"]], screen: "euclid",
         steps: ["Pulsa la perilla derecha: mute o unmute de la pista elegida. Aparece una «m» al lado del número."] },
       { t: "Nueva semilla", mark: [["encL", "mantener"]], screen: "euclid",
         steps: ["Mantén la perilla izquierda: nueva semilla de azar para la pista elegida."] },
-      { t: "Fill de un compás", mark: [["btnB", "mantener"]], screen: "euclid",
-        steps: ["Mantén B: fill de un compás en todas las pistas."] },
-      { t: "CV 5 a 8", mark: [["cv5", "CV5"], ["cv6", "CV6"], ["cv7", "CV7"], ["cv8", "CV8"]], screen: "euclidCV",
-        steps: ["Página nueva «CV 5-8» (después de Entradas CV): cada entrada tiene destino (Golpes, Rotación, Pasos, Largo, Probab., Azar, Ratio, Ráfaga, Tono, Mute, Fill, Patrón) y pista (T1–T4 o Todas).", "Por defecto están en Nada y en Todas."] }
+      { t: "Fill de un compás", mark: [["down", "mantener"]], screen: "euclid",
+        steps: ["Mantén ▼: fill de un compás en todas las pistas."] },
+      { t: "Páginas", mark: BASE, screen: "euclid",
+        table: [["Euclides", "golpes, pasos, rotación, largo por pista"], ["Azar", "probabilidad y azar"], ["Rafaga", "ráfagas"], ["Nota", "tono por pista"], ["Armonia", "sigue al Compas interno"], ["MIDI", "canales y reloj"], ["Salidas", "patch y salidas"], ["Entradas CV", "CV1–CV3 con destino y pista"], ["Reloj / TR", "reloj y TR2–TR4"], ["Patrones", "presets y patrones"]] }
     ]},
     { id: "brains", name: "Brains Seq", acts: [
-      { t: "Salidas E a H", mark: [["outA", "trig"], ["outB", "MODEL"], ["outC", "C"], ["outD", "D"], ["outE", "MORPH"], ["outF", "HARM"], ["outG", "TIMBRE"], ["outH", "V/OCT"]], screen: "brainsEH", io: "brains",
-        steps: ["E MORPH, F HARMONICS y G TIMBRE: un valor de 0 a 5 V por slot, en la página nueva «Salidas E-H».", "H: la nota del slot (V/OCT), con su octava.", "E, F y G se deslizan con la misma Transición que C y D."] },
-      { t: "Cambiar de slot", mark: [["btnX", "slot −"], ["btnY", "slot +"]], screen: "brains",
-        steps: ["X: slot anterior. Y: slot siguiente. El slot elegido tiene el recuadro a la izquierda."] },
-      { t: "Material nuevo", mark: [["encR", "pulsar"]], screen: "brains",
-        steps: ["Pulsa la perilla derecha: material nuevo para el Compas interno (el que dispara los slots de Compas)."] },
-      { t: "Loop fijo", mark: [["btnB", "mantener"]], screen: "brains",
-        steps: ["Mantén B: el loop queda fijo o libre (si es libre, lo abre TR3 como gate)."] },
-      { t: "Entradas", mark: [["tr1", "reloj"], ["tr2", "reset"], ["tr3", "loop"], ["cv1", "macro"], ["cv2", "transición"], ["cv4", "preset"]], screen: "brains",
-        steps: ["TR1 reloj, TR2 reset, TR3 loop (gate).", "CV1 macro, CV2 tiempo de transición, CV4 preset 1–16."] }
-    ]},
-    { id: "jf", name: "Just Friends", acts: [
-      { t: "Conectar", mark: [], screen: "jf",
-        steps: ["Cable de 3 hilos del conector I2C del Tunefish al conector ii de atrás del Just Friends: GND con GND, SDA con SDA, SCL con SCL.", "Dupont hembra-hembra de 20–30 cm, sueltos para poder cruzar pines.", "Arriba a la izquierda del applet dice «JF ok» si contesta, o «sinJF» si no (revisa cable, pull-ups y firmware 4.0 del JF)."] },
-      { t: "JF Synth", mark: [["tr1", "tocar"], ["tr2", "soltar"], ["cv1", "tono"], ["cv2", "nivel"]], screen: "jf",
-        steps: ["Applet de Hemisphere o Quadrants. El JF pasa a 6 voces.", "Modos: Nota, Acorde (1–6 voces), Arpegio y Compas (sigue al applet Compas: TR1 acorde, TR2 melodía en la voz 6).", "Primera prueba: parámetro Probr, pulsa y gira: suena una nota."] },
-      { t: "JF Geode", mark: [["tr1", "reloj"], ["tr2", "disparo"], ["cv1", "divs"], ["cv2", "repet"]], screen: "jf",
-        steps: ["TR1 manda el reloj al JF (16 pulsos por compás con el Pam x4).", "TR2 dispara ritmos con divisiones y repeticiones, por voz o en Auto.", "Cada: dispara solo cada N pulsos."] },
-      { t: "JF Ctrl", mark: [["tr1", "sal 1"], ["tr2", "sal 2"], ["cv1", "RUN"], ["cv2", "TIME"]], screen: "jf",
-        steps: ["El JF en modo normal. TR1 y TR2 disparan las salidas que elijas.", "CV1 hace de RUN sin cable, CV2 transpone TIME.", "Afinación de INTONE (Armónicos, Impares, Acorde, Quintas) y 432 Hz."] }
+      { t: "Entradas y salidas", mark: [["outA", "trig"], ["outB", "MODEL"], ["outC", "C"], ["outD", "D"], ["tr1", "reloj"], ["tr2", "reset"], ["tr3", "loop"], ["cv1", "macro"], ["cv2", "transición"], ["cv4", "preset"]], screen: "brains", io: "brains",
+        steps: ["TR1 reloj, TR2 reset, TR3 loop (gate).", "CV1 macro, CV2 tiempo de transición, CV4 preset 1–16.", "A trigger al Brains, B MODEL, C y D valores o nota."] },
+      { t: "Cambiar de slot", mark: [["encR", "girar"]], screen: "brains",
+        steps: ["Gira la perilla derecha: slot 1 a 4. El slot elegido tiene el recuadro a la izquierda."] },
+      { t: "Material nuevo", mark: [["encL", "mantener"]], screen: "brains",
+        steps: ["Mantén la perilla izquierda: material nuevo para el Compas interno (el que dispara los slots de Compas)."] },
+      { t: "Loop fijo", mark: [["down", "mantener"]], screen: "brains",
+        steps: ["Mantén ▼: el loop queda fijo o libre (si es libre, lo abre TR3 como gate)."] },
+      { t: "Páginas", mark: BASE, screen: "brains",
+        table: [["Slots", "fuente, modelo, salidas C y D, octava"], ["Presets", "16 presets"], ["Compas", "Compas interno"], ["Macro CV1", "qué mueve la macro"], ["Loop / reloj", "loop y reloj"], ["Calibrar", "calibración de las salidas para el Brains"]] }
     ]},
     { id: "cintas", name: "Poner cintas", acts: [
       { t: "Dónde va cada cinta", cintas: 1, mark: [], screen: "saver",
-        steps: ["Las cintas caen sobre el panel donde van (botón «Poner cintas» bajo el dibujo).", "Blancas: qué entra y qué sale. Turquesa: los botones y gestos nuevos.", "Marca cada una al pegarla; queda guardado en este navegador."] }
+        steps: ["Las cintas caen sobre el panel donde van (botón «Poner cintas» bajo el dibujo).", "Blancas: qué entra. Turquesa: los gestos de los botones y perillas.", "Marca cada una al pegarla; queda guardado en este navegador."] }
     ]},
     { id: "instalar", name: "Instalar", acts: [
-      { t: "Instalar el firmware", mark: [["usbDev", "USB-C"]], screen: "splash", cmd: FLASH,
-        steps: ["Conecta el Tunefish al Mac por el USB DEVICE (USB-C de abajo a la derecha).", "Abre la app Teensy Loader y carga el hex, o usa el comando de abajo.", "Si no arranca solo, pulsa el botón blanco de la Teensy (detrás del módulo).", "Al terminar se reinicia y abajo dice «Phažerville v4.26»."],
-        tip: "La calibración de fábrica no se borra. teensy_loader_cli se instala con brew install teensy_loader_cli." },
-      { t: "Primer arranque", mark: [["encL", "calibrar"], ["encR", "menú"]], screen: "splash",
-        steps: ["Al encender, la pantalla muestra osc[AV]lab y la versión.", "Perilla izquierda: calibración. Perilla derecha: menú principal.", "Si no tocas nada, entra en la última app."] }
+      { t: "Instalar el firmware", mark: [], screen: "splash", cmd: FLASH,
+        steps: ["Conecta el o_C al Mac por el USB de la Teensy (detrás del módulo).", "Deja el hex en la carpeta o_C de _LAB/Devices y pega el comando de abajo en la Terminal.", "Si no arranca solo, pulsa el botón de la Teensy.", "Al terminar se reinicia con la animación de arranque."],
+        tip: "La calibración no se borra. teensy_loader_cli se instala con brew install teensy_loader_cli." },
+      { t: "Arranque", mark: [["encL", "calibrar"], ["encR", "menú"]], screen: "splash", fig: "boot",
+        steps: ["Primero la animación osc[AV]lab, como en el Brainž.", "Después «phazerville» en grande y una cinta ž cae sobre la z: queda Phažerville.", "Luego entra en la última app que usabas (autoguardado).", "Perilla izquierda durante el arranque: calibración. Perilla derecha: menú principal."] }
     ]}
   ];
 
   const IO = {
-    compas: { cv: [["CV1", "Intensidad"], ["CV2", "Progresión"], ["CV3", "Loop congela"], ["CV4", "Preset 1–16"], ["CV5–8", "asignables (Nada)"]],
-      out: [["A", "acentos / bombo 4x4"], ["B", "melodía, bajo o arpegio"], ["C", "relleno y ráfaga"], ["D", "raíz, JF, gate melodía o acento"], ["E", "bajo (CV)"], ["F", "gate del bajo"], ["G", "raíz del acorde"], ["H", "reloj (cada TR1)"]] },
-    euclid: { cv: [["CV1", "Golpes T2"], ["CV2", "Rotación T3"], ["CV3", "Tono T3"], ["CV4", "Preset 1–16"], ["CV5–8", "asignables (Nada)"]],
-      out: [["A", "T1 trigger"], ["B", "T1 tono"], ["C", "T2 trigger"], ["D", "T2 tono"], ["E", "T3 trigger"], ["F", "T3 tono"], ["G", "T4 trigger"], ["H", "T4 tono"]] },
+    compas: { cv: [["CV1", "Intensidad"], ["CV2", "Progresión"], ["CV3", "Loop congela"], ["CV4", "Preset 1–16"]],
+      out: [["A", "acentos / bombo 4x4"], ["B", "melodía, bajo o arpegio"], ["C", "relleno y ráfaga"], ["D", "raíz, gate melodía o acento"]] },
+    euclid: { cv: [["CV1", "Golpes T2"], ["CV2", "Rotación T3"], ["CV3", "Tono T3"], ["CV4", "Preset 1–16"]],
+      out: [["A", "T1 trigger"], ["B", "T1 tono"], ["C", "T3 trigger"], ["D", "T3 tono"]] },
     brains: { cv: [["CV1", "Macro"], ["CV2", "Transición"], ["CV4", "Preset 1–16"]],
-      out: [["A", "trigger al Brains"], ["B", "MODEL"], ["C", "valor C o nota"], ["D", "valor D o nota"], ["E", "MORPH"], ["F", "HARMONICS"], ["G", "TIMBRE"], ["H", "V/OCT"]] }
+      out: [["A", "trigger al Brains"], ["B", "MODEL"], ["C", "valor C o nota"], ["D", "valor D o nota"]] }
   };
 
   // ---------- control: todo lo que hace cada uno
   const CTL = {
-    encL: { n: "Perilla izquierda", rows: [["Girar", "elegir parámetro de la página"], ["Pulsar", "página siguiente"], ["Mantener", "Compas y Brains: material nuevo · Euclid: nueva semilla de la pista"], ["Al encender", "calibración"]] },
-    encR: { n: "Perilla derecha", rows: [["Girar", "cambiar el valor"], ["Pulsar", "Compas: material nuevo · Euclid: mute de la pista · Brains: material nuevo"], ["Mantener", "menú de apps"]] },
-    btnA: { n: "Botón A", rows: [["Pulsar", "página anterior"]] },
-    btnB: { n: "Botón B", rows: [["Pulsar", "página siguiente"], ["Mantener", "Compas: remate · Euclid: fill de un compás · Brains: loop fijo / libre"]] },
-    btnX: { n: "Botón X", rows: [["Compas", "remate"], ["Euclid x4", "pista anterior"], ["Brains Seq", "slot anterior"]] },
-    btnY: { n: "Botón Y", rows: [["Compas", "ráfaga (fill)"], ["Euclid x4", "pista siguiente"], ["Brains Seq", "slot siguiente"]] },
-    rayo: { n: "Botón del rayo", rows: [["Pulsar", "cargar el siguiente preset guardado"], ["Mantener", "guardar en el preset elegido"]] },
+    encL: { n: "Perilla izquierda", rows: [["Girar", "cambiar el valor del parámetro"], ["Pulsar", "siguiente parámetro"], ["Mantener", "Compas y Brains: material nuevo · Euclid: nueva semilla de la pista"], ["Al encender", "calibración"]] },
+    encR: { n: "Perilla derecha", rows: [["Girar", "Compas: soltura · Euclid: pista · Brains: slot"], ["Pulsar", "Compas: material nuevo · Euclid: mute de la pista"], ["Mantener y soltar", "menú de apps"]] },
+    up: { n: "Botón ▲", rows: [["Pulsar", "página anterior"], ["Mantener", "salvapantallas"]] },
+    down: { n: "Botón ▼", rows: [["Pulsar", "página siguiente"], ["Mantener", "Compas: remate · Euclid: fill de un compás · Brains: loop fijo / libre"]] },
     tr1: { n: "TR 1", rows: [["Las tres apps", "reloj (x4 del Pam, o x2)"]] },
     tr2: { n: "TR 2", rows: [["Compas", "reset (Ciclo o Rejilla)"], ["Euclid x4", "asignable (Reset)"], ["Brains Seq", "reset"]] },
     tr3: { n: "TR 3", rows: [["Compas", "remate"], ["Euclid x4", "asignable (Fill)"], ["Brains Seq", "loop (gate)"]] },
     tr4: { n: "TR 4", rows: [["Compas", "siguiente estilo"], ["Euclid x4", "asignable (Mute T1)"]] },
-    cv4: { n: "CV 4", rows: [["Las tres apps", "elige preset 1–16"]] },
-    midiIn: { n: "MIDI IN (minijack)", rows: [["Ahora", "lo que trae Phazerville"]] },
-    midiOut: { n: "MIDI OUT (minijack)", rows: [["Ahora", "lo que trae Phazerville; las apps mandan su MIDI por USB"]] },
-    usbHost: { n: "USB HOST", rows: [["Ahora", "controladores MIDI USB (Phazerville)"], ["Más adelante", "Intech Grid / EN16"]] },
-    usbDev: { n: "USB DEVICE", rows: [["Instalar", "firmware desde el Mac"], ["MIDI", "MIDI USB de las apps hacia Live (canales en cada app)"]] }
+    cv4: { n: "CV 4", rows: [["Las tres apps", "elige preset 1–16"]] }
   };
-  ["cv1", "cv2", "cv3", "cv5", "cv6", "cv7", "cv8"].forEach((id) => {
+  ["cv1", "cv2", "cv3"].forEach((id) => {
     const n = id.slice(2);
     const ex = { "1": "Compas: Intensidad · Euclid: Golpes · Brains: Macro", "2": "Compas: Progresión · Euclid: Rotación · Brains: Transición", "3": "Compas: Loop congela · Euclid: Tono" }[n];
-    CTL[id] = { n: "CV " + n, rows: [["Asignable", "en la página Entradas de cada app" + (Number(n) >= 5 ? " (nueva en el Tunefish)" : "")], ["Por defecto", ex || "Nada"]] };
+    CTL[id] = { n: "CV " + n, rows: [["Asignable", "en la página Entradas de cada app"], ["Por defecto", ex]] };
   });
-  "ABCDEFGH".split("").forEach((L) => {
+  "ABCD".split("").forEach((L) => {
     CTL["out" + L] = { n: "Salida " + L, rows: [["Compas", IO.compas.out.find((r) => r[0] === L)[1]], ["Euclid x4", IO.euclid.out.find((r) => r[0] === L)[1]], ["Brains Seq", IO.brains.out.find((r) => r[0] === L)[1]]] };
   });
 
@@ -615,6 +558,7 @@ window.oscCintas = function (cfg) {
     if (a.cmd) h += cmdBlock(a.cmd, "cmd1");
     if (a.table) h += `<dl class="lay">${a.table.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;
     if (a.cintas) h += CZ.html();
+    if (a.fig) h += FIGS[a.fig];
     if (a.tip) h += `<p class="tip">${esc(a.tip)}</p>`;
     h += `</div><div class="oledwrap">${oled(S[a.screen])}<div class="oledcap">${esc(CAP[a.screen] || "")}</div></div>`;
     card.innerHTML = h;
