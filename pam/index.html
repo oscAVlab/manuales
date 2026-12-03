@@ -433,14 +433,14 @@ window.oscCintas = function (cfg) {
     layer = mk("g", { class: "cz-layer" }, cfg.svg);
     let k = 0;
     cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
-      const [x, y, txt] = r;
+      const [x, y, txt] = r, f = r[5] || fs;
       if (x == null) return;
-      const w = txt.length * fs * .64 + 8, h = fs + 4;
+      const w = txt.length * f * .64 + 8, h = f + 4;
       const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
       g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
       g.style.animationDelay = (k * 55) + "ms";
       mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
-      const t = mk("text", { x: x, y: y + fs * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": fs }, g);
+      const t = mk("text", { x: x, y: y + f * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": f }, g);
       t.textContent = txt;
       k++;
     }));
@@ -524,7 +524,7 @@ window.oscCintas = function (cfg) {
     jack(60, y, "OUT" + (i + 1)); jack(140, y, "OUT" + (i + 5));
     el("circle", { cx: 84, cy: y - 12, r: 3, fill: "#00B3A4" }); el("circle", { cx: 164, cy: y - 12, r: 3, fill: "#00B3A4" });
   }
-  const CZ = oscCintas({ id: "pam", svg, font: 8, buttons: [document.getElementById("czbtn")], groups: [{"name": "Blancas: jacks", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[60, 258, "CLOCK · MIDI", "debajo de CLOCK", "con SET → SRC = MIDI recibe clock, Start/Stop y Program Change (del ORN8 o de Live)"], [140, 258, "RUN ▸ SET", "debajo de RUN", "lo que hace se elige en SET → RUN: GATE, RESET, PRESET, MUTE, SEED o FREEZE"], [100, 318, "CV: PASA EL MÁX", "debajo de CV1 y CV2", "se asignan dentro del parámetro: gira más allá del máximo o del mínimo → CV1 / CV2; mantén para OFFST / ATTEN"]]}, {"name": "Turquesa: gestos", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[70, 192, "MANT: SET / VIEW", "debajo de PROGRAM", "mantener: en la pantalla de tempo abre SET; en cualquier menú vuelve a VIEW; sobre CV1/CV2 abre su CV"], [150, 168, "+ENC: FASE 1", "debajo de START/STOP", "con el encoder apretado: reinicia la fase de todas las salidas sin parar"]]}, {"name": "Turquesa claro: fuera del panel", "fill": "#A8E6DF", "ink": "#0D0D0C", "list": [[null, null, "USB MIDI · SIN 5V", "junto al mini-USB de atrás", "USB MIDI «Pamela'ž» solo con cable con interruptor apagado (sin 5 V); con 5 V entra a actualizar"], [null, null, "EXP1–4 EN SET", "en el expansor Pexp-1", "divisiones de cada gate del expansor, guardadas en cada preset (cuando tenga su firmware)"]]}],
+  const CZ = oscCintas({ id: "pam", svg, font: 8, buttons: [document.getElementById("czbtn")], groups: [{"name": "Cinta de firma", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[84.5, 21, "ž", "sobre la S de PAMELA'S (queda Pamela'ž)", "firma osc[AV]lab", 8]]}, {"name": "Blancas: jacks", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[60, 258, "CLOCK · MIDI", "debajo de CLOCK", "con SET → SRC = MIDI recibe clock, Start/Stop y Program Change (del ORN8 o de Live)"], [140, 258, "RUN ▸ SET", "debajo de RUN", "lo que hace se elige en SET → RUN: GATE, RESET, PRESET, MUTE, SEED o FREEZE"], [100, 318, "CV: PASA EL MÁX", "debajo de CV1 y CV2", "se asignan dentro del parámetro: gira más allá del máximo o del mínimo → CV1 / CV2; mantén para OFFST / ATTEN"]]}, {"name": "Turquesa: gestos", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[70, 192, "MANT: SET / VIEW", "debajo de PROGRAM", "mantener: en la pantalla de tempo abre SET; en cualquier menú vuelve a VIEW; sobre CV1/CV2 abre su CV"], [150, 168, "+ENC: FASE 1", "debajo de START/STOP", "con el encoder apretado: reinicia la fase de todas las salidas sin parar"]]}, {"name": "Turquesa claro: fuera del panel", "fill": "#A8E6DF", "ink": "#0D0D0C", "list": [[null, null, "USB MIDI · SIN 5V", "junto al mini-USB de atrás", "USB MIDI «Pamela'ž» solo con cable con interruptor apagado (sin 5 V); con 5 V entra a actualizar"], [null, null, "EXP1–4 EN SET", "en el expansor Pexp-1", "divisiones de cada gate del expansor, guardadas en cada preset (cuando tenga su firmware)"]]}],
     note: "Una cinta por línea, en negrita (etiquetadora de 9 o 12 mm). MANT = mantener · +ENC = con el encoder apretado." });
   const box = document.getElementById("pamcz");
   box.innerHTML = CZ.html();

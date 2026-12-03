@@ -251,6 +251,8 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
 
   // ---------- cintas para reetiquetar el panel
   const TAPES = {
+    firma: { name: "Cinta de firma", fill: "#f4f1e6", ink: "#151617", list: [
+      [181, 26, "ž", "sobre la S de BRAINS (queda brainž)", 0, 15]] },
     main: { name: "Cintas blancas: nombres nuevos", fill: "#f4f1e6", ink: "#151617", list: [
       [40, 100, "SHIFT", "sobre BANK", 62], [259, 100, "MODEL · BANK", "sobre MODEL", 66],
       [186, 390, "TRIG 1", "sobre LEVEL"], [259, 390, "TRIG 2", "sobre TRIG"],
@@ -269,15 +271,15 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     while (tapeLayer.firstChild) tapeLayer.removeChild(tapeLayer.firstChild);
     if (!tapesOn) return;
     let k = 0;
-    for (const key of ["main", "shift", "model"]) {
+    for (const key of ["firma", "main", "shift", "model"]) {
       const T = TAPES[key];
-      T.list.forEach(([x, y, txt, , minw]) => {
-        const w = Math.max(minw || 0, txt.length * 4.6 + 8), h = 11;
+      T.list.forEach(([x, y, txt, , minw, fz]) => {
+        const f = fz || 7, w = Math.max(minw || 0, txt.length * f * .66 + 8), h = f + 4;
         const g = el("g", { class: "tape" + (animate ? " drop" : "") }, tapeLayer);
         g.style.setProperty("--rot", (((k * 37) % 5) - 2) * 0.6 + "deg");
         g.style.animationDelay = (k * 70) + "ms";
         el("rect", { x: x - w / 2, y: y - h / 2 - 3, width: w, height: h, rx: 1, fill: T.fill, stroke: "rgba(0,0,0,.25)", "stroke-width": .4 }, g);
-        const t = el("text", { x: x, y: y + 1, "text-anchor": "middle", fill: T.ink, "font-family": "IBM Plex Sans, sans-serif", "font-weight": 600, "font-size": 7 }, g);
+        const t = el("text", { x: x, y: fz ? y - 3 + f * .36 : y + 1, "text-anchor": "middle", fill: T.ink, "font-family": "IBM Plex Sans, sans-serif", "font-weight": fz ? 700 : 600, "font-size": f }, g);
         t.textContent = txt;
         k++;
       });
@@ -395,7 +397,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     ]},
     { id: "cintas", name: "Cintas", acts: [
       { t: "Reetiquetar el panel", tapes: 1, mark: [], screen: "normal", list: 1,
-        steps: ["Mira el panel: las cintas caen sobre los nombres que cambian.", "Blancas: nombres nuevos (LEVEL pasa a ser TRIG 1, TRIG pasa a ser TRIG 2, BANK es SHIFT).", "Amarillas: lo que hace cada perilla con SHIFT.", "Azules: lo que hacen FM y TIMBRE amt con MODEL mantenido."] }
+        steps: ["Mira el panel: las cintas caen sobre los nombres que cambian.", "Blancas: nombres nuevos (LEVEL pasa a ser TRIG 1, TRIG pasa a ser TRIG 2, BANK es SHIFT).", "Amarillas: lo que hace cada perilla con SHIFT.", "Azules: lo que hacen FM y TIMBRE amt con MODEL mantenido.", "Firma: una ž sobre la S de BRAINS, que queda brainž."] }
     ]},
     { id: "shift", name: "SHIFT", acts: [
       { t: "Ataque", mark: [["btnL", "mantener"], ["timbre", "ataque"]], screen: "shift", steps: ["Mantén IZQ y gira TIMBRE: ataque del LPG (0 = el golpe original de Plaits)."] },
@@ -618,12 +620,12 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     if (a.table) h += `<dl class="lay">${a.table.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;
     if (a.list) {
       h += '<div class="tapelist">';
-      for (const key of ["main", "shift", "model"]) {
+      for (const key of ["firma", "main", "shift", "model"]) {
         const T = TAPES[key];
         h += `<div><h3>${esc(T.name)}</h3><ul>${T.list.map((r) => `<li><span class="lbl" style="background:${T.fill};color:${T.ink}">${esc(r[2])}</span><span class="where">${esc(r[3])}</span></li>`).join("")}</ul></div>`;
       }
       h += '</div><p class="tip">Para una impresora de etiquetas de 9 o 12 mm: una cinta por línea, en negrita. La flecha ⇧ significa SHIFT; si tu impresora no la tiene, usa "SH".</p>';
-      h += cmdBlock(["main", "shift", "model"].map((key) => TAPES[key].list.map((r) => r[2]).join("\n")).join("\n"), "tapetxt");
+      h += cmdBlock(["firma", "main", "shift", "model"].map((key) => TAPES[key].list.map((r) => r[2]).join("\n")).join("\n"), "tapetxt");
     }
     if (a.tip) h += `<p class="tip">${esc(a.tip)}</p>`;
     h += `</div><div class="oledwrap">${oled(S[a.screen])}<div class="oledcap">${esc(capFor(a.screen))}</div></div>`;
