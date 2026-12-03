@@ -122,6 +122,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     <div class="panelbox">
       <svg id="panel" viewBox="0 0 300 640" role="img" aria-label="Panel del o_C T4.1"></svg>
       <p class="panelnote">Las salidas doradas A–H y las entradas CV 1–8 cambian de función según la app.</p>
+      <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="false">Poner cintas</button></div>
     </div>
     <div class="side">
       <div class="acts" id="acts"></div>
@@ -131,6 +132,120 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
 
   <footer>El o_C viejo (Teensy 3.2) sigue con la perilla izquierda como antes: estos cambios son solo del Tunefish. Código: oscAVlab/oc-xuzu, carpeta software/src/xuzu. Firma ž en el salvapantallas y en el nombre del firmware.</footer>
 </div>
+
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r;
+      if (x == null) return;
+      const w = txt.length * fs * .64 + 8, h = fs + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + fs * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": fs }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
 
 <script>
 (function () {
@@ -268,6 +383,9 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
       c.g.parentNode.appendChild(c.g);       // encima del resto
     });
   }
+
+  // ---------- cintas
+  const CZ = oscCintas({ id: "t41", svg, buttons: [document.getElementById("czbtn")], groups: [{"name": "Blancas: entradas y salidas", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[276, 368, "RELOJ", "debajo de TR 1", "reloj (x4 del Pam) en todas las apps"], [276, 416, "RESET", "debajo de TR 2", "reset (Compas, Brains Seq; asignable en Euclid)"], [276, 476, "REMATE", "debajo de TR 3", "Compas remate · Brains Seq loop (gate) · Euclid fill"], [276, 524, "ESTILO", "debajo de TR 4", "Compas siguiente estilo · Euclid mute T1"], [214, 368, "PRESET", "debajo de CV 4", "elige preset 1–16 en Compas, Euclid x4 y Brains Seq"]]}, {"name": "Turquesa: botones nuevos del Tunefish", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[30, 142, "REM · ◄", "encima de X", "Compas remate · Euclid pista anterior · Brains slot anterior"], [226, 142, "RÁF · ►", "encima de Y", "Compas ráfaga · Euclid pista siguiente · Brains slot siguiente"], [220, 66, "MANT: REM·FILL", "encima de B", "mantener: Compas remate · Euclid fill de un compás · Brains loop fijo / libre"], [127, 266, "PRESET / GUARDA", "debajo del rayo", "pulsar = siguiente preset guardado · mantener = guardar"], [46, 284, "MANT: NUEVO", "debajo de la perilla izquierda", "mantener: material nuevo (Compas, Brains) · nueva semilla (Euclid)"], [196, 284, "MANT: MENÚ", "debajo de la perilla derecha", "mantener: menú de apps"]]}], note: "Una cinta por línea, en negrita (etiquetadora de 9 mm: el panel es de 12 HP). ◄ / ► = anterior / siguiente (pista, slot o setup). MANT = mantener." });
 
   // ---------- pantalla (128 x 64 como la real; letra de 6x8)
   function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -411,6 +529,10 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
       { t: "JF Ctrl", mark: [["tr1", "sal 1"], ["tr2", "sal 2"], ["cv1", "RUN"], ["cv2", "TIME"]], screen: "jf",
         steps: ["El JF en modo normal. TR1 y TR2 disparan las salidas que elijas.", "CV1 hace de RUN sin cable, CV2 transpone TIME.", "Afinación de INTONE (Armónicos, Impares, Acorde, Quintas) y 432 Hz."] }
     ]},
+    { id: "cintas", name: "Poner cintas", acts: [
+      { t: "Dónde va cada cinta", cintas: 1, mark: [], screen: "saver",
+        steps: ["Las cintas caen sobre el panel donde van (botón «Poner cintas» bajo el dibujo).", "Blancas: qué entra y qué sale. Turquesa: los botones y gestos nuevos.", "Marca cada una al pegarla; queda guardado en este navegador."] }
+    ]},
     { id: "instalar", name: "Instalar", acts: [
       { t: "Instalar el firmware", mark: [["usbDev", "USB-C"]], screen: "splash", cmd: FLASH,
         steps: ["Conecta el Tunefish al Mac por el USB DEVICE (USB-C de abajo a la derecha).", "Abre la app Teensy Loader y carga el hex, o usa el comando de abajo.", "Si no arranca solo, pulsa el botón blanco de la Teensy (detrás del módulo).", "Al terminar se reinicia y abajo dice «Phažerville v4.26»."],
@@ -486,15 +608,18 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
     const a = c.acts[i];
     [...actsEl.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
     mark(a.mark);
+    if (a.cintas) CZ.set(true, true);
     let h = `<div><div class="kicker">${esc(c.name)}</div><h2>${esc(a.t)}</h2>`;
     if (a.steps) h += `<ol>${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (a.io) h += ioBlock(a.io);
     if (a.cmd) h += cmdBlock(a.cmd, "cmd1");
     if (a.table) h += `<dl class="lay">${a.table.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;
+    if (a.cintas) h += CZ.html();
     if (a.tip) h += `<p class="tip">${esc(a.tip)}</p>`;
     h += `</div><div class="oledwrap">${oled(S[a.screen])}<div class="oledcap">${esc(CAP[a.screen] || "")}</div></div>`;
     card.innerHTML = h;
     card.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b)));
+    if (a.cintas) CZ.bind(card);
   }
   function cmdBlock(t, id) { return `<div class="cmd"><pre id="${id}">${esc(t)}</pre><button type="button" data-copy="${id}">Copiar</button></div>`; }
   function copy(btn) {
@@ -514,5 +639,6 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
   selectCat("basico");
 })();
 </script>
+
 </body>
 </html>

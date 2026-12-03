@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Manual Pamela'ž</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: manual de una columna con índice lateral en escritorio; pantallas OLED rojas del Pam como figuras. */
+:root{
+  --paper:#F4F1EA; --panel:#FBFAF6; --ink:#0D0D0C; --ink-soft:#26241F; --mute:#6E6A61; --line:#DCD7CB;
+  --turq:#00B3A4; --turq-deep:#007A6F; --turq-soft:#D6F1ED;
+  --oled-bg:#120606; --oled:#ff3b2f; --warn:#9a5a00; --warn-bg:#fff2dc;
+  --display:"Space Grotesk",system-ui,sans-serif; --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111110; --panel:#1A1917; --ink:#F1EEE6; --ink-soft:#D9D5CB; --mute:#9C978C; --line:#2E2C28;
+  --turq:#2FD0C1; --turq-deep:#5FE0D3; --turq-soft:#123A36; --warn:#F5B454; --warn-bg:#2A2112; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111110; --panel:#1A1917; --ink:#F1EEE6; --ink-soft:#D9D5CB; --mute:#9C978C; --line:#2E2C28;
+  --turq:#2FD0C1; --turq-deep:#5FE0D3; --turq-soft:#123A36; --warn:#F5B454; --warn-bg:#2A2112; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;gap:24px} nav.toc{position:static!important}}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:grid;gap:4px;font-size:14px}
+nav.toc a{color:var(--mute);text-decoration:none;padding:3px 0}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--turq-deep)}
+nav.toc strong{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+@media (max-width:860px){nav.toc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));border-bottom:1px solid var(--line);padding-bottom:16px}}
+main{display:grid;gap:56px;min-width:0}
+header.hero{display:grid;gap:14px}
+.mark{font-family:var(--mono);font-size:13px;color:var(--turq-deep);letter-spacing:.06em}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(38px,6vw,60px);line-height:1;margin:0;letter-spacing:-.01em}
+h1 .z{color:var(--turq)}
+h2{font-family:var(--display);font-weight:600;font-size:26px;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:18px;margin:8px 0 0}
+p{margin:0;max-width:68ch}
+.lead{font-size:17px;color:var(--ink-soft);max-width:62ch}
+section{display:grid;gap:14px;scroll-margin-top:24px}
+code,.k{font-family:var(--mono);font-size:13.5px}
+.k{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:0 6px;white-space:nowrap}
+ul,ol{margin:0;padding-left:22px;display:grid;gap:6px;max-width:68ch}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--mono);font-weight:500;white-space:nowrap;color:var(--turq-deep)}
+.oled{background:var(--oled-bg);color:var(--oled);font-family:var(--mono);border-radius:6px;padding:12px 16px;width:min(100%,340px);
+  box-shadow:inset 0 0 0 1px #3a1010;line-height:1.25;text-shadow:0 0 6px rgba(255,59,47,.45)}
+.oled .big{font-size:26px;font-weight:500;letter-spacing:.02em}
+.oled .sm{font-size:12px;opacity:.9}
+.oled .row{display:flex;justify-content:space-between;gap:12px}
+.figs{display:flex;flex-wrap:wrap;gap:16px}
+.figs figure{margin:0;display:grid;gap:6px}
+.figs figcaption{font-size:13px;color:var(--mute)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ctrl div{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--panel);display:grid;gap:4px}
+.ctrl b{font-family:var(--display);font-weight:600}
+.note{background:var(--warn-bg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px;max-width:72ch}
+.note strong{color:var(--warn)}
+.tip{background:var(--turq-soft);border-left:3px solid var(--turq);padding:12px 14px;border-radius:0 6px 6px 0;display:grid;gap:6px;max-width:72ch}
+pre{margin:0;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:13px;padding:12px 14px;border-radius:6px;overflow-x:auto;white-space:pre}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) pre{background:#000;color:#e8e4da}}
+:root[data-theme="dark"] pre{background:#000;color:#e8e4da}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--panel)}
+.ver{font-size:13px;color:var(--mute)}
+a{color:var(--turq-deep)}
+.chips.pick button{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--panel);color:var(--ink);cursor:pointer}
+.chips.pick button[aria-pressed="true"]{background:var(--turq);border-color:var(--turq);color:var(--paper)}
+.chips.pick button:focus-visible,.pad button:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+.grid16{display:grid;grid-template-columns:repeat(var(--n,16),minmax(0,1fr));gap:4px;max-width:560px}
+.grid16 i{aspect-ratio:1;border-radius:4px;border:1px solid var(--line);background:var(--panel);max-width:100%}
+.grid16 i.on{background:var(--turq)}
+.grid16 i.acc{box-shadow:0 0 0 2px var(--ink) inset}
+.grid16 i.beat{border-color:var(--mute)}
+.sim{display:grid;gap:12px;max-width:420px}
+.sim .oled{width:100%;min-height:96px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad button{font-family:var(--display);font-weight:600;font-size:14px;padding:10px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.pad button:active{background:var(--turq-soft)}
+.tasks{display:grid;gap:4px;font-size:14px}
+.oled .inv{background:var(--oled);color:var(--oled-bg);text-shadow:none;padding:0 4px;border-radius:2px}
+.tasks label{display:flex;gap:8px;align-items:center}
+
+.cz-pam{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:28px;align-items:start}
+.cz-pam svg{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
+@media (max-width:640px){.cz-pam{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Índice">
+  <strong>Pamela'ž</strong>
+  <a href="#controles">Controles</a>
+  <a href="#inicio">Pantalla de tempo</a>
+  <a href="#salidas">Salidas OUT1–8</a>
+  <a href="#formas">Formas y ratios</a>
+  <a href="#ritmos">Ritmos</a>
+  <a href="#set">Menú SET</a>
+  <a href="#presets">Presets</a>
+  <a href="#live">Con Live (MIDI)</a>
+  <a href="#cv">Entradas CV</a>
+  <a href="#practica">Practicar</a>
+  <a href="#expansor">Expansor Pexp-1</a>
+  <a href="#cintas">Poner cintas</a>
+  <a href="#actualizar">Actualizar</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="mark">osc[AV]lab · firmware v0.5.4 · ALM Pamela's NEW Workout</span>
+  <h1>Pamela'<span class="z">ž</span></h1>
+  <p class="lead">Firmware propio para el Pam, basado en Newfangled. Tiene ocho salidas de reloj, LFO y CV aleatorio, con euclídeos, Turing Machine, ritmos techno, acid y electro, 64 presets, MIDI desde Live y divisiones del expansor guardadas en cada preset.</p>
+  <p class="ver">Al encender aparece la animación osc[AV]lab y después la ž con la versión en la esquina. <b>Vuelve exactamente a como lo dejaste</b>: 3 segundos después de cada cambio se autoguarda el estado (tempo, SET, salidas y preset en curso), sin tocar tus 64 presets. Lo marcado como <em>sin probar</em> aún no se ha comprobado en tu módulo.</p>
+</header>
+
+<section id="controles">
+  <h2>Controles</h2>
+  <p>Todo se maneja con el encoder (Program) y el botón Start/Stop. Un click corto cuenta al soltar. Mantener es apretar medio segundo.</p>
+  <div class="ctrl">
+    <div><b>Girar</b><span>En VIEW cambia de página: tempo → OUT1 … OUT8 → tempo. En SELECT elige parámetro. En EDIT cambia el valor.</span></div>
+    <div><b>Click</b><span>VIEW → SELECT → EDIT. En EDIT el valor sale en negativo, como en ALM. Otro click vuelve de EDIT a SELECT.</span></div>
+    <div><b>Mantener encoder</b><span>Vuelve directo a VIEW desde cualquier menú. En la pantalla de tempo abre <b>SET</b>.</span></div>
+    <div><b>Start/Stop</b><span>Arranca y para. En modo MIDI no hace nada: manda Live.</span></div>
+    <div><b>Encoder + Start</b><span>Reinicia la fase de todas las salidas sin parar.</span></div>
+  </div>
+  <p>Arriba a la derecha se ve el modo: <code>VIEW</code>, <code>SELECT</code>, <code>EDIT</code> o <code>HOLD=CV</code> (el parámetro tiene CV1 o CV2: mantén el encoder para ajustar esa CV). El triángulo indica que está sonando y las dos barras que está parado. La ž pequeña arriba al centro siempre está.</p>
+</section>
+
+<section id="inicio">
+  <h2>Pantalla de tempo</h2>
+  <div class="figs">
+    <figure><div class="oled"><div class="row"><span class="sm">▶</span><span class="sm">ž</span><span class="sm">VIEW</span></div><div class="big">134 <span class="sm">BPM</span></div><div class="sm">MIDI LOCK</div></div><figcaption>Siguiendo a Live por MIDI</figcaption></figure>
+    <figure><div class="oled"><div class="row"><span class="sm">❚❚</span><span class="sm">ž</span><span class="sm">EDIT</span></div><div class="big">120 <span class="sm">BPM</span></div><div class="sm">TURN BPM / CLICK DONE</div></div><figcaption>Reloj interno, editando tempo</figcaption></figure>
+  </div>
+  <p>Con reloj interno (<code>SRC INT</code>), haz click y gira para cambiar el tempo, de 10 a 300 BPM. Con reloj externo o MIDI la cifra es el tempo medido, promediado sobre una negra.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Estado</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td>EXT WAIT / MIDI WAIT</td><td>Esperando pulsos de reloj.</td></tr>
+      <tr><td>EXT LOCK / MIDI LOCK</td><td>Enganchado al tempo de fuera y sonando.</td></tr>
+      <tr><td>EXT LOST / MIDI LOST</td><td>Se cortó el reloj. Las salidas quedan a 0 hasta que vuelva.</td></tr>
+      <tr><td>MIDI STOP</td><td>Llega clock pero Live está parado, o se perdió el Start. Para y vuelve a dar play en Live.</td></tr>
+      <tr><td>EXT ARMED / MIDI ARMED</td><td>Listo para sonar en cuanto lleguen pulsos.</td></tr>
+      <tr><td>RUN LOW</td><td>Con RUN en GATE, la entrada Run está baja.</td></tr>
+      <tr><td>TIMING FAULT</td><td>El Pam no llegó a tiempo en algún momento. Se borra al apagar.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="salidas">
+  <h2>Salidas OUT1–OUT8</h2>
+  <p>En cada OUT, click para entrar en SELECT y gira para recorrer los parámetros en este orden. Girando hacia la izquierda desde RAT llegas antes a CLEAR, COPY y MUTE.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Parámetro</th><th>Qué hace</th><th>Rango</th></tr></thead>
+    <tbody>
+      <tr><td>RAT</td><td>Velocidad respecto al tempo: divide o multiplica.</td><td>/512 … X48, más ratios de tresillo y polirritmo</td></tr>
+      <tr><td>SHAPE</td><td>Forma de la salida (ver abajo).</td><td>10 formas</td></tr>
+      <tr><td>WIDTH</td><td>Ancho del pulso, o simetría en LFOs.</td><td>1–99 %</td></tr>
+      <tr><td>PHASE</td><td>Desplaza la salida dentro de su ciclo.</td><td>0–99 %</td></tr>
+      <tr><td>LEVEL</td><td>Amplitud.</td><td>0–100 %</td></tr>
+      <tr><td>OFFS</td><td>Desplazamiento de voltaje.</td><td>0–100 %</td></tr>
+      <tr><td>CV SETUP</td><td>Vista de todas las CV de la salida. Lo normal es asignarlas dentro de cada parámetro (ver <a href="#cv">Entradas CV</a>).</td><td></td></tr>
+      <tr><td>CV MON</td><td>Muestra lo que llega por CV1/CV2.</td><td></td></tr>
+      <tr><td>STEPS</td><td>Pasos del patrón euclídeo. En TURING y TM GT se llama LEN.</td><td>1–32</td></tr>
+      <tr><td>HITS</td><td>Golpes repartidos en los pasos. En RITMO elige el patrón.</td><td>0–STEPS</td></tr>
+      <tr><td>ROT</td><td>Rota el patrón.</td><td>0–STEPS-1</td></tr>
+      <tr><td>PROB</td><td>Probabilidad de que suene cada golpe. En TURING es LOCK: 100 = bucle fijo, 50 = aleatorio, 0 = bucle invertido.</td><td>0–100 %</td></tr>
+      <tr><td>LOOP</td><td>Repite la misma secuencia aleatoria. Cada vez que lo enciendes sale una melodía nueva, y se guarda con el preset.</td><td>OFF / ON</td></tr>
+      <tr><td>SWING</td><td>Alarga un ciclo y acorta el siguiente.</td><td>0–50 %</td></tr>
+      <tr><td>RATCH</td><td>Repeticiones dentro de cada gate.</td><td>1–8</td></tr>
+      <tr><td>SLW</td><td>Glide en salidas aleatorias.</td><td>0–2000 ms</td></tr>
+      <tr><td>SCL</td><td>Escala para cuantizar RAND y TURING.</td><td>OFF, CHROM, MAJOR, MINOR, DORIAN, MAJPNT, MINPNT</td></tr>
+      <tr><td>ROOT</td><td>Tónica de la escala.</td><td>C … B</td></tr>
+      <tr><td>OCTS</td><td>Rango en octavas.</td><td>1–4</td></tr>
+      <tr><td>BEATS</td><td>Reinicia esta salida cada N negras del reloj principal. Con RAND es un loop de N negras: al pasar de OFF a un número sale una melodía nueva.</td><td>OFF, 1–128</td></tr>
+      <tr><td>LOGIC</td><td>Combina esta gate con la de otra salida.</td><td>OFF, AND, OR, XOR</td></tr>
+      <tr><td>WITH</td><td>La otra salida para LOGIC.</td><td>OUT1–8</td></tr>
+      <tr><td>MUTE</td><td>Silencia la salida sin pararla. Click = ON/OFF. Se ve una M arriba.</td><td></td></tr>
+      <tr><td>COPY TO</td><td>Copia la configuración a otra salida, con confirmación.</td><td></td></tr>
+      <tr><td>CLEAR OUT</td><td>Deja la salida vacía y en silencio, con confirmación.</td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="formas">
+  <h2>Formas y ratios</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Forma</th><th>Uso típico</th></tr></thead>
+    <tbody>
+      <tr><td>GATE</td><td>Reloj, triggers, euclídeos, ratchets.</td></tr>
+      <tr><td>TRI · RISE · FALL · SINE</td><td>LFOs. WIDTH cambia la simetría.</td></tr>
+      <tr><td>RAND</td><td>CV aleatorio en escalones, cuantizable con SCL, ROOT y OCTS, con glide en SLW.</td></tr>
+      <tr><td>ENV</td><td>Envolvente por ciclo.</td></tr>
+      <tr><td>TURING</td><td>Turing Machine: CV en escalones desde un registro de 8 bits. LEN da la longitud y LOCK lo deja fijo o lo hace variar.</td></tr>
+      <tr><td>TM GT</td><td>Gates de la Turing Machine, combinables con el euclídeo.</td></tr>
+      <tr><td>RITMO</td><td>Patrones de la biblioteca. Los acentos salen al 100 % y el resto al 60 %.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Ratios disponibles</h3>
+  <div class="chips"><span>/512</span><span>/256</span><span>/128</span><span>/64</span><span>/32</span><span>/16</span><span>/8</span><span>/4</span><span>/3</span><span>/2</span><span>X1</span><span>X2</span><span>X3</span><span>X4</span><span>X5</span><span>X6</span><span>X7</span><span>X8</span><span>X12</span><span>X16</span><span>X24</span><span>X32</span><span>X48</span><span>X2/3</span><span>X3/2</span><span>X4/3</span><span>X3/4</span><span>X6/5</span><span>X12/5</span><span>X24/5</span></div>
+</section>
+
+<section id="ritmos">
+  <h2>Ritmos</h2>
+  <p>Con SHAPE en <code>RITMO</code>, el campo HITS muestra el nombre del patrón y ROT lo rota. Cada paso dura un ciclo de la salida: con RAT X2 y el reloj a negras, cada paso es una corchea. Con X4, una semicorchea.</p>
+  <p>Toca un patrón para verlo. Los pasos rellenos son golpes y los marcados con anillo son acentos.</p>
+  <div class="chips pick" id="rlist" role="list"></div>
+  <div class="grid16" id="rgrid" aria-live="polite"></div>
+  <p class="ver" id="rinfo"></p>
+</section>
+
+<section id="set">
+  <h2>Menú SET</h2>
+  <p>En la pantalla de tempo, <b>mantén el encoder</b>. Gira para elegir y haz click para editar.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Ajuste</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>SRC</td><td><code>INT</code> reloj propio, <code>EXT</code> pulsos en el jack CLOCK, <code>MIDI</code> MIDI por el jack CLOCK y por USB.</td></tr>
+      <tr><td>PPQN</td><td>Pulsos por negra del reloj EXT: 1, 2, 4, 8, 12, 16, 24 o 48. Para el clock del Neutron (ASSIGN a semicorcheas) usa 4.</td></tr>
+      <tr><td>RUN</td><td>Entrada Run: <code>OFF</code>; <code>GATE</code> suena solo mientras está alta; <code>RESET</code> vuelve al 1 con cada flanco; <code>PRESET</code> carga el siguiente preset sin parar; <code>MUTE</code> cada flanco alterna entre tus mutes y todo sonando (drops); <code>SEED</code> cada flanco tira una semilla nueva en las 8 salidas sin perder el tiempo; <code>FREEZE</code> mientras está alta cada salida repite su último compás (4 tiempos), al soltar vuelve el azar.</td></tr>
+      <tr><td>CV MON</td><td>Monitor de CV1 y CV2.</td></tr>
+      <tr><td>SWAP</td><td>Intercambia CV1 y CV2.</td></tr>
+      <tr><td>C1 0V · C1 +5 · C2 0V · C2 +5</td><td>Calibración: mete 0 V o +5 V en la entrada y haz click para capturar.</td></tr>
+      <tr><td>PRESETS</td><td>Abre la página de presets (MEM).</td></tr>
+      <tr><td>MIDI CH</td><td>Canal que escucha los Program Change: ALL o 1–16. Recomendado: <b>10</b>. No uses ALL con el ORN8, que usa el 7.</td></tr>
+      <tr><td>EXP1 … EXP4</td><td>División de cada gate del expansor Pexp-1 (ver <a href="#expansor">Expansor</a>).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="presets">
+  <h2>Presets</h2>
+  <div class="figs">
+    <figure><div class="oled"><div class="row"><span class="sm">❚❚ MEM</span><span class="sm">SELECT</span></div><div class="row"><span></span><span class="sm">LOADED</span></div><div class="big">SLOT 12</div></div><figcaption>Página MEM tras un Program Change</figcaption></figure>
+  </div>
+  <p>En <b>SET → PRESETS</b> verás la página MEM. Gira entre <code>SLOT</code>, <code>SAVE</code> y <code>LOAD</code>. En SLOT, click y gira para elegir del <b>1 al 64</b>. En SAVE o LOAD, click para ejecutar. Guardar y cargar desde este menú solo funciona <b>con el Pam parado</b>; si no, dice <code>STOP FIRST</code>.</p>
+  <p>Un preset guarda las 8 salidas completas, con sus CV, mutes y divisiones del expansor. Al cargarlo se conservan el tempo, la fuente de reloj, PPQN, RUN y calibración.</p>
+  <div class="tip"><strong>Tus programas de ALM están a salvo</strong><p>Los presets de Pamela'ž se guardan en otra zona de la memoria. Los 26 programas A–Z de ALM siguen ahí intactos y vuelven si reinstalas el firmware de fábrica con <code>Restaurar.command</code>. Si se corta la luz mientras guardas, el preset anterior o el nuevo quedan bien: nunca se pierde.</p></div>
+  <p>Sin parar, un preset se puede cambiar de dos formas: por la entrada Run (con RUN en PRESET, va al siguiente guardado) o por <b>Program Change</b> desde Live.</p>
+</section>
+
+<section id="live">
+  <h2>Con Live (MIDI)</h2>
+  <p>Sin Live, el Pam es el reloj maestro. Con Live, el Pam le sigue: recibe clock, Start, Stop, Continue y Program Change.</p>
+  <h3>Por el ORN8 (lo que usas ahora)</h3>
+  <ol>
+    <li>En el ORN8, setup <b>"Live maestro"</b>, con la app MIDI osc[AV]lab en pantalla.</li>
+    <li>Salida MIDI TRS del ORN8 → <b>cable de patch mono</b> → jack <b>CLOCK</b> del Pam. Si esa salida también va a los synths, usa un splitter TRS y, en la pata del Pam, un <b>cable Y estéreo → 2 mono</b> conectando solo la L.</li>
+    <li>En el Pam: <b>SET → SRC = MIDI</b>, <b>MIDI CH = 10</b>.</li>
+    <li>En Live (Preferencias → Link/Tempo/MIDI), en la salida del ORN8: <b>Sync</b> activado, <b>MIDI Clock Type = Pattern</b>, Sync Delay 0 ms, Hardware Resync = Stop and Start.</li>
+  </ol>
+  <p>La polaridad se detecta sola. Si ves MIDI STOP con Live sonando, para y vuelve a dar play.</p>
+  <h3>Program Change</h3>
+  <p>Pista MIDI en Live con salida al ORN8, <b>canal 10</b>. En las propiedades del clip, <b>Pgm 1–64</b> carga el preset 1–64 del Pam sin parar. Live cuenta desde 1 y el MIDI desde 0: Pgm 1 = PC 0 = preset 1. Para un show, pon un clip con su Pgm al inicio de cada escena. Para verlo, deja abierta la página MEM: el número salta solo y pone LOADED. Si el slot está vacío no pasa nada.</p>
+  <h3>Por USB <span class="ver">(sin probar)</span></h3>
+  <p>El Pam aparece en Live como <b>"Pamela'ž"</b> y recibe lo mismo que por el jack. Necesita un <b>cable USB con interruptor de alimentación</b> en posición apagada: si al Pam le llegan los 5 V del USB, entra en modo actualización y los 5 V se juntan con los del rack. Con el interruptor encendido sirve para actualizar fuera del rack.</p>
+  <h3>Por DIN</h3>
+  <p>Una salida MIDI DIN (MOTU, Cycles…) no funciona directa en el jack CLOCK, porque es un lazo de corriente sin masa común. Hace falta el receptor óptico H11L1 (<a href="https://claude.ai/artifact/N1q4iUu8FuKag2Qqk6m9ab">esquema</a>).</p>
+</section>
+
+<section id="cv">
+  <h2>Entradas CV</h2>
+  <p>Diez parámetros de cada salida admiten CV: RAT, SHAPE, WIDTH, PHASE, LEVEL, OFFS, HITS, ROT, PROB y SWING. Se asigna como en ALM, dentro del propio parámetro:</p>
+  <ol>
+    <li>Entra al parámetro (click, gira hasta él, click). Por ejemplo LEVEL.</li>
+    <li>Gira pasado el borde del rango: a la derecha después de 100, o a la izquierda después de 0. Aparecen <b>CV1</b> y <b>CV2</b>.</li>
+    <li>Con CV1 o CV2 en pantalla, <b>mantén el encoder</b>. Entras a la CV de ese parámetro:
+      <ul>
+        <li><b>OFFST</b>: suma un valor fijo, de −100 % a +100 % del rango.</li>
+        <li><b>ATTEN</b>: cuánto mueve la CV, de −100 % a +100 %. En negativo invierte.</li>
+        <li><b>VALUE</b>: el valor que está sonando, en vivo.</li>
+      </ul></li>
+    <li>Gira para elegir OFFST, ATTEN o VALUE, click para editar y click para terminar. <b>Mantén</b> para volver al parámetro (sigues dentro de él, con CV1 o CV2 en pantalla).</li>
+    <li>Para quitar la CV, gira de vuelta hacia el lado por el que entraste: vuelves al valor que tenía el parámetro.</li>
+  </ol>
+  <p>Una misma entrada puede ir a todos los parámetros que quieras, en cada salida. Calibra en SET con 0 V y +5 V para que las entradas sean precisas.</p>
+</section>
+
+<section id="practica">
+  <h2>Practicar</h2>
+  <p>Un Pam de mentira para probar los gestos de la salida OUT1 antes de tocar el módulo. Usa los botones o el teclado: flechas para girar, Enter para click, espacio mantenido para mantener.</p>
+  <div class="sim">
+    <div class="oled" id="sim" aria-live="polite"><div class="row"><span class="sm" id="s1"></span><span class="sm" id="s2"></span></div><div class="row"><span></span><span class="sm" id="s3"></span></div><div class="big" id="s4"></div></div>
+    <div class="pad">
+      <button type="button" id="bl" aria-label="Girar a la izquierda">↺ Girar</button>
+      <button type="button" id="br" aria-label="Girar a la derecha">Girar ↻</button>
+      <button type="button" id="bc">Click</button>
+      <button type="button" id="bh">Mantener</button>
+    </div>
+    <p class="ver" id="hint"></p>
+    <div class="tasks"><strong>Retos</strong>
+      <label><input type="checkbox" id="t1" disabled> Pon LEVEL a CV1</label>
+      <label><input type="checkbox" id="t2" disabled> Ajusta ATTEN de esa CV a −50 %</label>
+      <label><input type="checkbox" id="t3" disabled> Enciende LOOP y caza otra melodía</label>
+    </div>
+  </div>
+</section>
+
+<section id="expansor">
+  <h2>Expansor Pexp-1 <span class="ver">(pendiente del USBasp)</span></h2>
+  <p>En <b>SET → EXP1…EXP4</b> eliges la división de cada gate del expansor, guardada en cada preset. Por ejemplo, x4 · x4 · x2 · /16, donde /16 da un pulso cada 4 compases para resetear.</p>
+  <div class="chips"><span>X12</span><span>X8</span><span>X6</span><span>X4</span><span>X3</span><span>X2</span><span>X1</span><span>/2</span><span>/3</span><span>/4</span><span>/6</span><span>/8</span><span>/12</span><span>/16</span><span>/32</span><span>/64</span></div>
+  <p>Funciona cuando el chip del expansor tenga el firmware nuevo, que se instala con el USBasp. El Pam le manda las divisiones al parar, y al volver a tocar todas arrancan desde el 1. Hasta entonces el expansor sigue con las de fábrica: x4, x2, x1 y /4. El MIDI clock y el DIN sync del expansor funcionan igual.</p>
+</section>
+
+<section id="cintas">
+  <h2>Poner cintas</h2>
+  <p>Qué etiquetar en el panel para ver las funciones nuevas mientras tocas. Cada cinta cae donde va; abajo está el texto exacto para la etiquetadora y puedes marcar las que ya pegaste. El dibujo es un esquema: ubica cada cinta junto al control que dice.</p>
+  <div class="cz-pam">
+    <div><svg id="pampanel" viewBox="0 0 200 560" role="img" aria-label="Panel del Pam (esquema) con las cintas"></svg>
+      <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="true">Quitar cintas</button></div></div>
+    <div id="pamcz"></div>
+  </div>
+</section>
+
+<section id="actualizar">
+  <h2>Actualizar el firmware</h2>
+  <ol>
+    <li>Guarda el zip nuevo en <code>~/_LAB/Devices/Pamz</code>.</li>
+    <li>Saca el Pam del rack y quita el cable del expansor. Conéctalo <b>solo por USB</b>. La pantalla queda negra, es normal.</li>
+    <li>Comprueba con <code>dfu-util -l</code> que aparece <code>0483:df11</code>. Si no aparece, reconecta el cable o reinicia el Mac.</li>
+    <li>Corre (cambia la versión por la del zip):</li>
+  </ol>
+<pre>cd "$HOME/_LAB/Devices/Pamz" && rm -rf /tmp/pamz && unzip -oq Pamelaz-oscAVlab-v0.5.4.zip -d /tmp/pamz && rsync -a /tmp/pamz/pamelas-osc-av-lab/ ./ && zsh mac/Instalar.command bin/pam-oscavlab-v0.5.4.bin</pre>
+  <p>Para volver al firmware de ALM con tus programas, con el Pam en el mismo modo USB: <code>zsh mac/Restaurar.command</code>. Tu copia completa de fábrica (flash + memoria con los programas A–Z) está en <code>Pamz/backup/2026-12-02_1949</code> y en GitHub.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+const R=[["4X4",4,[0],[0]],["OFFBEAT",4,[2],[2]],["HATS16",4,[0,1,2,3],[2]],["TRESILLO",8,[0,3,6],[0]],["BACKBEAT",16,[4,12],[4,12]],
+["ROLLING",16,[1,2,3,5,6,7,9,10,11,13,14,15],[2,6,10,14]],["GALLOP",16,[0,2,3,4,6,7,8,10,11,12,14,15],[0,4,8,12]],["TECHBASS",16,[2,3,6,10,11,14],[2,10]],
+["SHUFFLE",12,[0,2,3,5,6,8,9,11],[0,6]],["ELECTRO1",16,[0,6,10],[0]],["ELECTRO2",16,[0,3,6,10,13],[0,10]],["ELECHATS",16,[0,2,4,6,8,10,12,14,15],[2,6,10,14]],
+["BREAK",16,[0,2,10,11],[0,10]],["BRKSNARE",16,[4,7,9,12,15],[4,12]],["ACID1",16,[0,2,3,6,8,10,11,14],[3,11]],["ACID2",16,[0,1,4,6,7,9,12,14],[0,7,12]],
+["ACID3",16,[0,3,4,7,8,10,13,14],[4,13]],["SLIDE",16,[0,2,4,5,8,10,12,13],[5,13]],["CLAVE 32",16,[0,3,6,10,12],[0]],["RUMBACLV",16,[0,3,7,10,12],[0]],
+["CINQUILL",8,[0,2,3,5,6],[0]],["BOSSA",16,[0,3,6,10,13],[0]],["SKIP",16,[0,3,8,11,14],[0,8]],["HALFTIME",16,[0,8],[8]]];
+const list=document.getElementById('rlist'),grid=document.getElementById('rgrid'),info=document.getElementById('rinfo');
+function show(i){const [n,len,h,a]=R[i];grid.style.setProperty('--n',len);grid.innerHTML='';
+ for(let k=0;k<len;k++){const c=document.createElement('i');if(h.includes(k))c.className='on';if(a.includes(k))c.classList.add('acc');if(len%4===0&&k%4===0)c.classList.add('beat');c.title='paso '+(k+1);grid.appendChild(c);}
+ info.textContent=n+' · '+len+' pasos · HITS '+i+' en el Pam';
+ [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));}
+R.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r[0];b.onclick=()=>show(i);list.appendChild(b);});show(14);
+
+// Pam de práctica (OUT1)
+const F=[["RAT",0,22,"r"],["SHAPE",0,9,"s"],["WIDTH",1,99,"%"],["PHASE",0,99,"%"],["LEVEL",0,100,"%"],["OFFS",0,100,"%"],["CV SETUP"],["CV MON"],["STEPS",1,32,""],["HITS",0,16,""],["ROT",0,15,""],["PROB",0,100,"%"],["LOOP",0,1,"o"],["SWING",0,50,"%"],["RATCH",1,8,""]];
+const RN=["/512","/256","/128","/64","/32","/16","/8","/4","/3","/2","X1","X2","X3","X4","X5","X6","X7","X8","X12","X16","X24","X32","X48"];
+const SN=["GATE","TRI","RISE","FALL","RAND","SINE","ENV","TURING","TM GT","RITMO"];
+const v=[13,4,50,0,80,0,0,0,16,16,0,100,0,0,1];const route={};let mode='view',f=0,cvf=1,cvEdit=false,seed=17,done={};
+const $=id=>document.getElementById(id);
+function rt(i){return route[i]||(route[i]={src:0,att:100,ofs:0});}
+function routable(i){return [0,1,2,3,4,5,9,10,11,13].includes(i);}
+function val(i){const d=F[i];if(d[3]==="r")return RN[v[i]];if(d[3]==="s")return SN[v[i]];if(d[3]==="o")return v[i]?"ON":"OFF";return v[i]+d[3];}
+function draw(){
+ let t1="OUT 1",t2="",t3="",big="";const r=routable(f)?rt(f):null;
+ if(mode==='view'){t2="VIEW";big="OUT 1";$('hint').textContent="Click para elegir parámetro.";}
+ else if(mode==='select'){t2="SELECT";big=F[f][0]+(F[f].length>1?" "+val(f):"");if(r&&r.src)t3="CV"+r.src;$('hint').textContent="Gira para recorrer los parámetros. Click para editar.";}
+ else if(mode==='edit'){if(r&&r.src){t2="HOLD=CV";big="CV"+r.src;t3="CV"+r.src;$('hint').textContent="Mantén para ajustar la CV. Gira de vuelta para recuperar el valor.";}
+   else{t2="EDIT";big=F[f][0]+" <span class=inv>"+val(f)+"</span>";$('hint').textContent=routable(f)?"Gira pasado el máximo o el mínimo para elegir CV1 o CV2.":"Gira para cambiar. Click para terminar.";}}
+ else if(mode==='cv'){t2=cvEdit?"EDIT":"CV SET";const nm=["","ATTEN","OFFST","VALUE"][cvf];
+   if(cvf===3){t2="VALUE";big=F[f][0]+" "+Math.max(0,Math.min(F[f][2],Math.round(v[f]*(1+r.att/200)+r.ofs/2)))+"";}else big=nm+" "+(cvEdit?"<span class=inv>":"")+(cvf===1?r.att:r.ofs)+"%"+(cvEdit?"</span>":"");
+   t3="CV"+r.src;$('hint').textContent="Gira entre OFFST, ATTEN y VALUE. Click para editar. Mantén para volver.";}
+ if(F[12]&&v[12])t3=t3||("SEED "+seed);
+ $('s1').textContent=t1;$('s2').textContent=t2;$('s3').textContent=t3;$('s4').innerHTML=big;
+ $('t1').checked=!!done.t1;$('t2').checked=!!done.t2;$('t3').checked=!!done.t3;}
+function turn(d){
+ if(mode==='view'){return;}
+ if(mode==='select'){f=(f+d+F.length)%F.length;}
+ else if(mode==='edit'){const r=routable(f)?rt(f):null;
+   if(r&&r.src){const n=r.src+(r.left?-d:d);if(n>=0&&n<=2)r.src=n;}
+   else{const n=v[f]+d;if(n>=F[f][1]&&n<=F[f][2]){const was=v[f];v[f]=n;if(f===12&&n===1&&was===0){seed=(seed*37+11)%250+1;if(done.loop)done.t3=true;done.loop=true;}}
+     else if(r){r.src=1;r.left=d<0;}}
+   if(f===4&&rt(4).src)done.t1=true;}
+ else if(mode==='cv'){const r=rt(f);if(cvEdit){if(cvf===1)r.att=Math.max(-100,Math.min(100,r.att+d*10));else if(cvf===2)r.ofs=Math.max(-100,Math.min(100,r.ofs+d*10));if(f===4&&r.att===-50)done.t2=true;}
+   else cvf=((cvf-1+d+3)%3)+1;}
+ draw();}
+function click(){if(mode==='view'){mode='select';}else if(mode==='select'){if(F[f].length>1)mode='edit';}else if(mode==='edit'){mode='select';}else if(mode==='cv'){if(cvf<3)cvEdit=!cvEdit;}draw();}
+function hold(){if(mode==='edit'&&routable(f)&&rt(f).src){mode='cv';cvf=2;cvEdit=false;}else if(mode==='cv'){mode='edit';cvEdit=false;}else mode='view';draw();}
+$('bl').onclick=()=>turn(-1);$('br').onclick=()=>turn(1);$('bc').onclick=click;$('bh').onclick=hold;
+const box=$('sim');box.tabIndex=0;
+box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){turn(-1);e.preventDefault();}else if(e.key==='ArrowRight'){turn(1);e.preventDefault();}else if(e.key==='Enter'){click();e.preventDefault();}else if(e.key===' '){hold();e.preventDefault();}});
+draw();
+})();
+</script>
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r;
+      if (x == null) return;
+      const w = txt.length * fs * .64 + 8, h = fs + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + fs * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": fs }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("pampanel");
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const tx = (x, y, s, z, f) => { const t = el("text", { x, y, "text-anchor": "middle", fill: f || "#ECE8DF", "font-family": "Space Grotesk, system-ui, sans-serif", "font-weight": 600, "font-size": z || 9 }); t.textContent = s; };
+  const jack = (x, y, l) => { el("circle", { cx: x, cy: y, r: 11, fill: "#0b0b0a", stroke: "#8a867c", "stroke-width": 2 }); el("circle", { cx: x, cy: y, r: 4.5, fill: "#000" }); tx(x, y - 16, l, 8.5); };
+  el("rect", { x: 2, y: 2, width: 196, height: 556, rx: 6, fill: "#1A1917", stroke: "#3a372f" });
+  tx(100, 24, "PAMELA'S NEW WORKOUT", 9.5);
+  el("rect", { x: 30, y: 38, width: 140, height: 58, rx: 3, fill: "#120606", stroke: "#3a1010" });
+  tx(100, 62, "134 BPM", 14, "#ff3b2f"); tx(100, 82, "ž", 10, "#ff3b2f");
+  el("circle", { cx: 70, cy: 140, r: 26, fill: "#26241F", stroke: "#4a463c", "stroke-width": 2 });
+  el("line", { x1: 70, y1: 118, x2: 70, y2: 130, stroke: "#F4F1EA", "stroke-width": 3, "stroke-linecap": "round" });
+  tx(70, 180, "PROGRAM", 8.5);
+  el("circle", { cx: 150, cy: 140, r: 12, fill: "#3a372f", stroke: "#5a564c" });
+  tx(150, 122, "START/STOP", 7.5);
+  jack(60, 232, "CLOCK"); jack(140, 232, "RUN");
+  jack(60, 292, "CV1"); jack(140, 292, "CV2");
+  for (let i = 0; i < 4; i++) {
+    const y = 370 + i * 50;
+    jack(60, y, "OUT" + (i + 1)); jack(140, y, "OUT" + (i + 5));
+    el("circle", { cx: 84, cy: y - 12, r: 3, fill: "#00B3A4" }); el("circle", { cx: 164, cy: y - 12, r: 3, fill: "#00B3A4" });
+  }
+  const CZ = oscCintas({ id: "pam", svg, font: 8, buttons: [document.getElementById("czbtn")], groups: [{"name": "Blancas: jacks", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[60, 258, "CLOCK · MIDI", "debajo de CLOCK", "con SET → SRC = MIDI recibe clock, Start/Stop y Program Change (del ORN8 o de Live)"], [140, 258, "RUN ▸ SET", "debajo de RUN", "lo que hace se elige en SET → RUN: GATE, RESET, PRESET, MUTE, SEED o FREEZE"], [100, 318, "CV: PASA EL MÁX", "debajo de CV1 y CV2", "se asignan dentro del parámetro: gira más allá del máximo o del mínimo → CV1 / CV2; mantén para OFFST / ATTEN"]]}, {"name": "Turquesa: gestos", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[70, 192, "MANT: SET / VIEW", "debajo de PROGRAM", "mantener: en la pantalla de tempo abre SET; en cualquier menú vuelve a VIEW; sobre CV1/CV2 abre su CV"], [150, 168, "+ENC: FASE 1", "debajo de START/STOP", "con el encoder apretado: reinicia la fase de todas las salidas sin parar"]]}, {"name": "Turquesa claro: fuera del panel", "fill": "#A8E6DF", "ink": "#0D0D0C", "list": [[null, null, "USB MIDI · SIN 5V", "junto al mini-USB de atrás", "USB MIDI «Pamela'ž» solo con cable con interruptor apagado (sin 5 V); con 5 V entra a actualizar"], [null, null, "EXP1–4 EN SET", "en el expansor Pexp-1", "divisiones de cada gate del expansor, guardadas en cada preset (cuando tenga su firmware)"]]}],
+    note: "Una cinta por línea, en negrita (etiquetadora de 9 o 12 mm). MANT = mantener · +ENC = con el encoder apretado." });
+  const box = document.getElementById("pamcz");
+  box.innerHTML = CZ.html();
+  CZ.bind(box);
+  CZ.set(true, false);
+})();
+</script>
+
+
+</body>
+</html>
