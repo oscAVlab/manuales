@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EUCL - ž FM-1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Manual EUCL - ž: panel del FM-1, temas, acciones y ficha */
+:root {
+  --panel: #141516; --panel-2: #1d1f21; --ink: #e9ece9; --ink-dim: #9aa3a0; --line: #2c3033;
+  --red: #d2443f; --turq: #00B3A4; --glow: #ffcf4a; --bg: #0d0e0f; --oled: #8fd8ff; --oled-bg: #05080b;
+  --f-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); letter-spacing: .02em; margin: 0; }
+h1 .av { color: var(--turq); }
+.ver { font-family: var(--f-display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.lead { color: var(--ink-dim); max-width: 68ch; margin: 0 0 18px; }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.cats button { font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; background: var(--panel-2); color: var(--ink-dim); border: 1px solid var(--line); padding: 9px 12px; border-radius: 4px; cursor: pointer; }
+.cats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats button:focus-visible, .acts button:focus-visible, .ctl:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panelbox { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 820px) { .panelbox { position: static; } }
+.panelbox svg { width: 100%; max-width: 330px; max-height: calc(100vh - 70px); height: auto; display: block; margin: 0 auto; }
+@media (max-width: 820px) { .panelbox svg { max-height: none; max-width: 300px; } }
+.panelnote { color: var(--ink-dim); font-size: 12.5px; margin: 8px 4px 0; text-align: center; }
+.ctl { cursor: pointer; }
+.ctl .hl { fill: none; stroke: var(--glow); stroke-width: 3; opacity: 0; }
+.ctl.on .hl { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-width: 6; opacity: .55; } }
+.led.blink { animation: blink .8s steps(1) infinite; }
+@keyframes blink { 50% { fill: #cfd3cc; } }
+@media (prefers-reduced-motion: reduce) { .ctl.on .hl, .led.blink { animation: none; } }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button { font: 500 14px/1.25 var(--f-body); text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 8px 11px; border-radius: 4px; cursor: pointer; }
+.acts button:hover { border-color: var(--ink-dim); }
+.acts button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+.card .kicker { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--turq); margin-bottom: 8px; }
+.card ol, .card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.card p { margin: 8px 0 0; }
+.card .tip { color: var(--ink-dim); font-size: 13.5px; }
+.card b { color: #fff; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: var(--oled-bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: var(--oled); }
+.cmd button { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; cursor: pointer; }
+.lay { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; }
+.lay dt { font: 600 12px/1.6 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.lay dd { margin: 0; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12.5px; color: var(--ink-dim); }
+.leyenda span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: var(--c); }
+footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+<style>
+/* FM-1 apaisado: panel grande a la izquierda (fijo), temas y ficha a la derecha; debajo de 980 px se apila. */
+.grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } .panelbox { position: static; } }
+.panelbox svg { max-width: none; max-height: calc(100vh - 110px); }
+@media (max-width: 980px) { .panelbox svg { max-height: none; max-width: 100%; } }
+.ctl .hl { stroke-width: 2.5; }
+.scr-t { font-family: ui-monospace, Menlo, monospace; }
+.tag { pointer-events: none; }
+.card .destacado { border-left: 3px solid var(--turq); padding-left: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>EUCL - ž <span class="av">FM-1</span></h1>
+    <span class="ver">Manual · módulo fm1-dock v0.3 · osc[AV]lab</span>
+  </header>
+  <p class="lead">El secuenciador EUCL dentro del M-VAVE FM-1. Elige un tema y una acción: el panel marca qué perilla, botón o tecla usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del dibujo para ver qué hace.</p>
+  <nav class="cats" id="cats" aria-label="Temas"></nav>
+  <div class="grid">
+    <div class="panelbox">
+      <svg id="panel" viewBox="0 0 640 410" role="img" aria-label="Panel del M-VAVE FM-1 con EUCL - ž"></svg>
+      <p class="panelnote">Cada botón abre su sección; si lo vuelves a pulsar, va a su segunda página. Las teclas de colores tienen función en EUCL - ž.</p>
+      <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="false">Poner cintas</button></div>
+    </div>
+    <div class="side">
+      <div class="acts" id="acts"></div>
+      <section class="card" id="card" aria-live="polite"></section>
+    </div>
+  </div>
+  <footer><span>osc[AV]lab · EUCL - ž para M-VAVE FM-1 (fm1-dock)</span><span>ž</span></footer>
+</div>
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r, f = r[5] || fs;
+      if (x == null) return;
+      const w = txt.length * f * .64 + 8, h = f + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + f * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": f }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const FONT = "Chakra Petch, sans-serif", LBL = "#d9dbde";
+  const txt = (x, y, s, o = {}, p) => { const t = el("text", Object.assign({ x, y, fill: LBL, "font-family": FONT, "font-weight": 600, "font-size": 10, "text-anchor": "middle" }, o), p); t.textContent = s; return t; };
+
+  // ---------- cuerpo del FM-1 (dibujado; posiciones del FM-1 real) ----------
+  el("rect", { x: 3, y: 3, width: 634, height: 404, rx: 18, fill: "#1b1c1e" });
+  el("rect", { x: 7, y: 7, width: 626, height: 396, rx: 16, fill: "#55595e", stroke: "#6b7076" });
+  el("rect", { x: 25, y: 194, width: 130, height: 32, rx: 5, fill: "#3b3e42" });
+  el("rect", { x: 448, y: 111, width: 180, height: 80, rx: 6, fill: "#3b3e42" });
+  el("rect", { x: 17, y: 281, width: 606, height: 118, rx: 12, fill: "#2b2c2f" });
+
+  const C = {};
+  function ctl(id, label, draw, hl) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    draw(g);
+    el(hl[0], Object.assign({ class: "hl" }, hl[1]), g);
+    C[id] = { g, label };
+    return g;
+  }
+  function knob(id, x, y, r, label, ly) {
+    txt(x, ly, label, { "font-size": 8.5 });
+    ctl(id, label, (g) => {
+      el("circle", { cx: x, cy: y, r: r, fill: "#2a2c2f", stroke: "#18191b", "stroke-width": 3 }, g);
+      el("circle", { cx: x, cy: y, r: r * 0.72, fill: "#3c3f44" }, g);
+      el("line", { x1: x, y1: y - r * 0.68, x2: x, y2: y - r * 0.25, stroke: "#eef0f2", "stroke-width": 2.2, "stroke-linecap": "round" }, g);
+    }, ["circle", { cx: x, cy: y, r: r + 4 }]);
+  }
+  function btn(id, x, y, label, w = 25, h = 31) {
+    ctl(id, label, (g) => {
+      el("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 3, fill: "#4a4e53", stroke: "#2c2e31" }, g);
+      txt(x, y + 3, label, { "font-size": 7.5, fill: "#c9ccd0", class: "tag" }, g);
+    }, ["rect", { x: x - w / 2 - 3, y: y - h / 2 - 3, width: w + 6, height: h + 6, rx: 5 }]);
+  }
+  knob("master", 56, 68, 23, "MASTER", 40);
+  knob("select", 125, 68, 23, "SELECT", 40);
+  knob("presets", 56, 148, 23, "PRESETS", 120);
+  knob("algorithm", 125, 148, 23, "ALGORITHM", 120);
+  btn("octdn", 59, 210, "OCT−", 44, 22);
+  btn("octup", 121, 210, "OCT+", 44, 22);
+  [["k1", 469, "KNOB1"], ["k2", 515, "KNOB2"], ["k3", 560, "KNOB3"], ["k4", 606, "KNOB4"]].forEach(([id, x, l]) => knob(id, x, 62, 19, l, 36));
+  const B1 = [["fx", "FX"], ["scl", "SCL"], ["env", "ENV"], ["lfo", "LFO"], ["edit", "EDIT"], ["glo", "GLO"]];
+  const B2 = [["home", "HOME"], ["save", "SAVE"], ["arp", "ARP"], ["seq", "SEQ"], ["play", "PLAY"], ["rec", "REC"]];
+  const BX = [465, 494, 523, 552, 581, 610];
+  B1.forEach(([id, l], i) => btn(id, BX[i], 132, l));
+  B2.forEach(([id, l], i) => btn(id, BX[i], 170, l));
+  el("rect", { x: 567, y: 152, width: 58, height: 36, rx: 4, fill: "none", stroke: "#4f8f5a", "stroke-width": 1 });
+  // LEDs de PLAY y REC
+  const ledPlay = el("circle", { cx: 581, cy: 158, r: 2, fill: "#2f3a31" }), ledRec = el("circle", { cx: 610, cy: 158, r: 2, fill: "#3a2f2f" });
+
+  // ---------- pantalla (240 x 240, 1:1 con la del FM-1) ----------
+  el("rect", { x: 176, y: 12, width: 258, height: 258, rx: 10, fill: "#151618" });
+  const SX = 185, SY = 20;
+  el("rect", { x: SX, y: SY, width: 240, height: 240, fill: "#000" });
+  const scr = el("g", { transform: `translate(${SX} ${SY})` });
+  const TURQ = "#00B3A4", GREY = "#6e6e6e", DIM = "#2d2d2d";
+  const TCOL = ["#e0a33a", "#a6a04a", "#3f9468", "#a6f23a", "#00b3a4", "#c878dc"];
+  const st = (x, y, s, fill, o = {}) => txt(x, y, s, Object.assign({ fill, "font-family": "ui-monospace, Menlo, monospace", "font-weight": 600, "font-size": 11, "text-anchor": "start", class: "scr-t" }, o), scr);
+
+  const TR = [
+    { n: "KICK", st: 16, p: 4, r: 0 }, { n: "CLAP", st: 16, p: 2, r: 4 }, { n: "HAT", st: 16, p: 8, r: 2 }, { n: "PERC", st: 13, p: 5, r: 1 },
+    { n: "BASS" }, { n: "ACID" }];
+  function euclid(steps, pulses, rot) {
+    const a = []; for (let i = 0; i < steps; i++) a.push(((i * pulses) % steps) < pulses ? 1 : 0);
+    return a.map((_, i) => a[(i - rot + steps) % steps]);
+  }
+  const DEF = { tr: 0, page: "SEQ", k: [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]] };
+  function pantalla(s) {
+    s = Object.assign({}, DEF, s || {});
+    while (scr.firstChild) scr.firstChild.remove();
+    // cabecera
+    st(4, 15, "EUCL - ž", TURQ);
+    if (s.rec) el("rect", { x: 84, y: 8, width: 8, height: 8, fill: "#e63c32" }, scr);
+    st(236, 15, (s.ext ? "EXT" : "128 BPM") + " 34%", s.run ? "#fff" : GREY, { "text-anchor": "end" });
+    // anillos T1-T4
+    for (let t = 0; t < 4; t++) {
+      const T = TR[t], cx = 30 + 60 * t, cy = 56, r = 25, pat = euclid(T.st, T.p, T.r);
+      const mute = (s.mute || []).includes(t);
+      pat.forEach((on, i) => {
+        const ph = i / T.st * Math.PI * 2, x = cx + r * Math.sin(ph), y = cy - r * Math.cos(ph);
+        el("rect", on ? { x: x - 2, y: y - 2, width: 4, height: 4, fill: mute ? DIM : TCOL[t] } : { x: x - 1, y: y - 1, width: 2, height: 2, fill: "#4a4a4a" }, scr);
+      });
+      st(cx - 4, cy + 4, String(t + 1) + (t === 0 && s.brk ? "B" : ""), t === s.tr ? "#fff" : GREY, { "font-size": 10 });
+    }
+    // T5 y T6
+    el("rect", { x: 0, y: 94, width: 4, height: 22, fill: (s.mute || []).includes(4) ? DIM : TCOL[4] }, scr);
+    st(8, 109, "5 " + (s.style || "TECHNO") + " BASS", s.tr === 4 ? "#fff" : GREY);
+    st(204, 109, "C2", TCOL[4]);
+    el("rect", { x: 0, y: 122, width: 4, height: 22, fill: (s.mute || []).includes(5) ? DIM : TCOL[5] }, scr);
+    st(8, 137, "6 TURING", s.tr === 5 ? "#fff" : GREY);
+    [1, 0, 1, 1, 0, 1, 0, 0].forEach((b, k) => el("rect", { x: 84 + k * 7, y: 128, width: 5, height: 10, fill: b ? TCOL[5] : DIM }, scr));
+    st(204, 137, "G3", TCOL[5]);
+    // parámetros
+    const head = s.title || ("T" + (s.tr + 1) + " " + TR[s.tr].n + (s.tr === 0 && s.brk ? " BRK" : "") + " / " + s.page);
+    st(120, 166, head, s.titleCol || TCOL[s.tr], { "text-anchor": "middle" });
+    s.k.forEach((kv, i) => {
+      if (!kv) return;
+      const x = (i & 1) * 120 + 60, y = 188 + (i >> 1) * 32;
+      st(x, y, kv[0], s.recK && s.recK[i] ? "#e63c32" : GREY, { "text-anchor": "middle", "font-size": 10 });
+      st(x, y + 14, kv[1], "#fff", { "text-anchor": "middle" });
+    });
+    if (s.toast) {
+      el("rect", { x: 20, y: 150, width: 200, height: 26, fill: "#000", stroke: TURQ }, scr);
+      st(120, 167, s.toast, TURQ, { "text-anchor": "middle" });
+    }
+    ledPlay.setAttribute("fill", s.run ? "#5de07a" : "#2f3a31");
+    ledRec.setAttribute("fill", s.rec ? "#ff4b3e" : "#3a2f2f");
+  }
+
+  // ---------- teclado: 16 blancas (F3…G5) y 11 negras ----------
+  const WN = ["F3", "G3", "A3", "B3", "C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5", "F5", "G5"];
+  const BN = [["F#3", 64.5], ["G#3", 101], ["A#3", 137.5], ["C#4", 210.5], ["D#4", 247], ["F#4", 320], ["G#4", 356.5], ["A#4", 393], ["C#5", 466], ["D#5", 502.5], ["F#5", 575.5]];
+  const ORDEN = ["F3", "F#3", "G3", "G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4", "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5"];
+  const KF = {};   // función de cada tecla
+  ORDEN.forEach((n, i) => {
+    if (i === 0) KF[n] = { c: "#e0a33a", f: "T1 (kick): un toque cambia entre OPEN y BREAK; mantenerla mutea." };
+    else if (i <= 5) KF[n] = { c: "#3f9468", f: "Mute de T" + (i + 1) + "." };
+    else if (i >= 7 && i <= 18) KF[n] = { c: TURQ, f: "Transporte de T5 y T6: tónica " + ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][i - 7] + "." };
+    else if (i >= 19 && i <= 24) KF[n] = { c: "#c9a6f0", f: "Toca T" + (i - 18) + " a mano." };
+    else KF[n] = { c: null, f: "Sin función en EUCL - ž." };
+  });
+  const keyDraw = (n, x, y, w, h) => ctl("key" + n, "Tecla " + n, (g) => {
+    el("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: w / 2, fill: "#5b4b50", stroke: "#3b2f33" }, g);
+    el("line", { x1: x, y1: y - h / 2 + 9, x2: x, y2: y + h / 2 - 9, stroke: KF[n].c || "#9c8a8f", "stroke-width": KF[n].c ? 3 : 1.5, "stroke-linecap": "round", opacity: KF[n].c ? 1 : .6 }, g);
+  }, ["rect", { x: x - w / 2 - 3, y: y - h / 2 - 3, width: w + 6, height: h + 6, rx: w / 2 + 3 }]);
+  WN.forEach((n, i) => keyDraw(n, 46 + 36.5 * i, 367, 31, 52));
+  BN.forEach(([n, x]) => keyDraw(n, x, 312, 31, 46));
+  txt(46, 397, "F3", { "font-size": 7, fill: "#8d8f93" }); txt(192, 397, "C4", { "font-size": 7, fill: "#8d8f93" }); txt(447.5, 397, "C5", { "font-size": 7, fill: "#8d8f93" });
+
+  // ---------- cintas ----------
+  const CZ = oscCintas({ id: "fm1-euclz", svg, font: 5.5, buttons: [document.getElementById("czbtn")], groups: [
+    { name: "Blancas: qué abre cada botón en EUCL - ž", fill: "#F4F1EA", ink: "#0D0D0C", list: [
+      [465, 93, "MEZCLA", "encima de FX", "MEZCLA (nivel, pan, drive, tipo de filtro); otra vez: MIDI"],
+      [494, 104, "REINICIO", "encima de SCL", "reinicia la frase de todas las pistas"],
+      [523, 93, "FILTRO", "encima de ENV", "página FILTRO; otra vez cambia el tipo OFF → LP → HP → BP"],
+      [552, 104, "LFO/MOT", "encima de LFO", "MOTION y luego LFO 1, 2, 3 y 4"],
+      [581, 93, "SONIDO", "encima de EDIT", "motor y perillas del sonido; otra vez: SONIDO 2"],
+      [610, 104, "GLOBAL", "encima de GLO", "BPM, swing y transporte"],
+      [523, 197, "NUEVO", "debajo de ARP", "material nuevo para Compás (T5) y Turing (T6)"],
+      [610, 197, "M.REC", "debajo de REC", "arma el motion rec (punto rojo en pantalla)"],
+      [125, 100, "PISTA", "debajo de SELECT", "elige la pista T1 a T6"],
+      [125, 180, "PÁGINA", "debajo de ALGORITHM", "recorre todas las páginas"],
+      [56, 180, "BPM", "debajo de PRESETS", "tempo interno 40 a 250"],
+    ]},
+    { name: "Turquesa: teclas", fill: "#00B3A4", ink: "#0D0D0C", list: [
+      [62, 246, "F3: KICK BRK/OPEN", "a la izquierda, encima de la primera tecla", "toque = BREAK / OPEN · mantener = mute del kick"],
+      [96, 260, "F#3–A#3: MUTE T2–T6", "a la izquierda, debajo de la anterior", "cada tecla mutea una pista"],
+      [301, 276, "C4–B4: TRANSPORTE T5·T6", "en el borde de abajo de la pantalla", "la tecla elige la tónica de Compás y Turing"],
+      [502, 252, "C5–F5: TOCAR T1–T6", "a la derecha, encima de esas teclas", "dispara cada pista a mano"],
+    ]},
+  ], note: "Una cinta por línea, en negrita (etiquetadora de 6 o 9 mm; los botones son chicos). Turquesa = teclas." });
+
+  // ---------- estados ----------
+  function pintar(hl = {}, s) {
+    for (const id in C) C[id].g.classList.toggle("on", id in hl);
+    pantalla(s);
+  }
+
+  // ---------- contenido ----------
+  const T = (o) => o;
+  const DIR = '"$HOME/_LAB/Devices/FM-1"';
+  const CMD_INSTALL = [
+    'mkdir -p ' + DIR + ' && cd ' + DIR,
+    'gh run download -R oscAVlab/fm1-eucl -n euclz-dock -D ' + DIR,
+    '[ -d fm1-dock ] || git clone https://github.com/joakimeriksson/fm1-dock.git',
+    '[ -d .venv-dock ] || (python3 -m venv .venv-dock && .venv-dock/bin/pip install python-rtmidi mido)',
+    '.venv-dock/bin/python fm1-dock/tools/dock.py deploy ' + DIR.slice(0, -1) + '/euclz.dock"',
+  ].join("\n");
+  const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
+  const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
+  const CATS = [
+    { id: "basico", n: "Básico", acts: [
+      T({ t: "Instalar o actualizar", k: "Básico", hl: { home: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
+        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "Copia el comando: baja <b>euclz.dock</b> a tu carpeta del FM-1 y lo manda al FM-1.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
+        cmd: CMD_INSTALL,
+        tip: "Si el FM-1 dice que no hay sitio, en la página de fm1-dock haz clic en el medidor de espacio y quita la versión vieja (EUCL-FM) antes." }),
+      T({ t: "Abrir EUCL - ž", k: "Básico", hl: { home: 1, presets: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
+        steps: ["Mantén <b>HOME</b>: aparece la lista de módulos.", "Elige <b>EUCL-Z</b> (en pantalla se llama EUCL - ž).", "Arranca con la animación osc[AV]lab; cualquier control la salta."] }),
+      T({ t: "Play / Stop", k: "Básico", hl: { play: 1 }, s: { run: 1 },
+        steps: ["<b>PLAY</b> arranca y para (el LED de PLAY se enciende).", "Con clock externo (Live o el ORN8) el start y el stop los manda el otro equipo."] }),
+      T({ t: "Elegir pista", k: "Básico", hl: { select: 1 }, s: { tr: 4, page: "SEQ", k: [["ESTILO", "TECHNO"], ["DENSID", "55"], ["ADORNO", "30"], ["LINEA", "BAJO"]] },
+        steps: ["Gira <b>SELECT</b>: T1 a T6.", "La pista elegida queda en blanco en la pantalla y su nombre sale arriba de las perillas.", "T1–T4 = Euclid · T5 = Compás · T6 = Turing."] }),
+      T({ t: "Páginas y perillas", k: "Básico", hl: { algorithm: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: {},
+        steps: ["<b>KNOB1–4</b> mueven los 4 parámetros que ves abajo en la pantalla (en el mismo orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha).", "<b>ALGORITHM</b> recorre todas las páginas: SEQ, SEQ 2, SONIDO, SONIDO 2, FILTRO, MEZCLA, MIDI, GLOBAL, MOTION y LFO.", "Más rápido: cada botón abre su página directo (mira «Botones»)."] }),
+      T({ t: "Tempo (BPM)", k: "Básico", hl: { presets: 1 }, s: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], null] },
+        steps: ["Gira <b>PRESETS</b>: 40 a 250 BPM, desde cualquier página.", "El swing está en <b>GLO</b>."] }),
+      T({ t: "Guardar", k: "Básico", hl: { save: 1 }, s: { toast: "GUARDADO" },
+        steps: ["Para con PLAY y pulsa <b>SAVE</b>.", "Si no, se guarda solo 2 s después del último cambio."], tip: "Andando, SAVE dice «PARA PARA GUARDAR»." }),
+    ]},
+    { id: "sonido", n: "Sonido y filtro", acts: [
+      T({ t: "Encender el filtro", k: "Filtro", hl: { select: 1, env: 1, k1: 1, k2: 1 }, s: Object.assign({ tr: 0, toast: "" }, FILT("LP", [["CORTE", "62"], ["RESON", "40"], ["ENV", "30"], ["F.DECAY", "40"]])),
+        destacado: 1,
+        steps: ["Con <b>SELECT</b> elige la pista.", "Pulsa <b>ENV</b>: se abre la página FILTRO. Arriba dice el tipo; al empezar está en <b>OFF</b>.", "Pulsa <b>ENV otra vez</b> para encenderlo: cada pulsación cambia el tipo, OFF → <b>LP</b> → HP → BP.", "Gira <b>KNOB1 (CORTE)</b> hacia la izquierda: ahora sí se oye el filtro (empieza abierto, en 127).", "<b>KNOB2</b> resonancia · <b>KNOB3</b> cuánto lo abre la envolvente · <b>KNOB4</b> lo que tarda en cerrarse."],
+        tip: "Cada pista tiene su filtro, y el kick tiene uno distinto en OPEN y en BREAK. El tipo también se cambia en MEZCLA (FX), con KNOB4." }),
+      T({ t: "Elegir el motor (sonido)", k: "Sonido", hl: { edit: 1, k1: 1 }, s: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] },
+        steps: ["Pulsa <b>EDIT</b>: página SONIDO.", "<b>KNOB1 = MOTOR</b>: 47 por pista. Los 8 livianos (KICK, SNARE, CLAP, HAT, PERC, BASS, LEAD, ACID) y los 39 de brainž.", "KNOB2–4 son las primeras perillas de ese motor. Al cambiar de motor, arranca con sus valores de fábrica."] }),
+      T({ t: "SONIDO 2 (más perillas)", k: "Sonido", hl: { edit: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { page: "SONIDO 2", k: [["DECAY", "60"], ["CLICK", "40"], ["C.TONO", "60"], ["RUMBLE", "0"]] },
+        steps: ["Pulsa <b>EDIT otra vez</b>: SONIDO 2, con las 4 perillas que faltan.", "Motores brainž: NOTA, HARMON, TIMBRE, MORPH, DECAY, COLOR y ATAQUE (como en el Brains)."] }),
+      T({ t: "Kick BREAK / OPEN", k: "Sonido", hl: { keyF3: 1 }, s: { tr: 0, brk: 1, toast: "KICK: BREAK" },
+        steps: ["Un toque en la tecla <b>F3</b> (la primera): el kick cambia entre <b>OPEN</b> y <b>BREAK</b> (corto y filtrado).", "En pantalla sale «1B» y «BRK» mientras está en BREAK.", "Los dos sonidos se editan aparte: cambia a BREAK y edita en SONIDO y FILTRO.", "<b>Mantener F3</b> mutea el kick (KICK MUTE / KICK ON)."] }),
+      T({ t: "Mezcla y drive", k: "Sonido", hl: { fx: 1 }, s: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] },
+        steps: ["Pulsa <b>FX</b>: MEZCLA de la pista.", "NIVEL · PAN · DRIVE · tipo de FILTRO."] }),
+      T({ t: "MIDI y clock de salida", k: "Sonido", hl: { fx: 1 }, s: { page: "MIDI", k: [["CANAL", "1"], ["NOTA", "C2"], ["MIDI OUT", "ON"], ["CLOCK OUT", "OFF"]] },
+        steps: ["Pulsa <b>FX otra vez</b>: página MIDI.", "Cada pista manda notas: T1–T4 por los canales 1–4, T5 por el 13 (Neutron) y T6 por el 9 (Brainž V2).", "<b>CLOCK OUT</b> manda clock por USB."] }),
+    ]},
+    { id: "secuencia", n: "Secuencia", acts: [
+      T({ t: "Euclid (T1–T4)", k: "SEQ", hl: { seq: 1, select: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { page: "SEQ", k: SEQK },
+        steps: ["Pulsa <b>SEQ</b> con una pista T1–T4.", "PASOS (1–32) · PULSOS · ROTAR · PROB (probabilidad).", "Cada pista con su largo: polimetría."] }),
+      T({ t: "SEQ 2: ráfagas y fantasmas", k: "SEQ 2", hl: { seq: 1 }, s: { page: "SEQ 2", k: [["RAFAGA", "1"], ["R.DIV", "1/32"], ["DIVISOR", "1"], ["RND", "0"]] },
+        steps: ["Pulsa <b>SEQ otra vez</b>.", "RAFAGA = golpes por paso · R.DIV = su velocidad · DIVISOR = divide el clock de la pista · RND = golpes fantasma al azar."] }),
+      T({ t: "Compás (T5)", k: "SEQ", hl: { seq: 1, select: 1 }, s: { tr: 4, page: "SEQ", k: [["ESTILO", "TECHNO"], ["DENSID", "55"], ["ADORNO", "30"], ["LINEA", "BAJO"]] },
+        steps: ["SELECT a <b>T5</b> y SEQ.", "ESTILO: Techno, Acid, Minimal, Dub, Electro, Bulerías, Soleá, Alegrías, Seguiriya, Tangos, Sevillanas, Sanjuanito, Pasillo, Bomba, Yumbo, Capishca, Bossa y Bolero.", "LINEA: BAJO o MELO. En Acid toca la línea 303 con slides y acentos.", "SEQ 2: SOLTURA, OCTAVA, NOTAS y EMPUJE."] }),
+      T({ t: "Turing (T6)", k: "SEQ", hl: { seq: 1, select: 1 }, s: { tr: 5, page: "SEQ", k: [["LARGO", "8"], ["CAMBIO", "30"], ["DENSID", "70"], ["RANGO", "12"]] },
+        steps: ["SELECT a <b>T6</b> y SEQ: LARGO, CAMBIO, DENSID y RANGO.", "SEQ 2: ESCALA (COMPAS = sigue los acordes de T5; o menor, dórica, penta, frigia), OCTAVA, GATE y SLIDE."] }),
+      T({ t: "Material nuevo", k: "ARP", hl: { arp: 1 }, s: { toast: "NUEVO MATERIAL" }, steps: ["<b>ARP</b> inventa otra frase para Compás (T5) y Turing (T6)."] }),
+      T({ t: "Reiniciar la frase", k: "SCL", hl: { scl: 1 }, s: { toast: "REINICIO" }, steps: ["<b>SCL</b> vuelve todas las pistas al paso 1."] }),
+    ]},
+    { id: "movimiento", n: "Motion y LFO", acts: [
+      T({ t: "Grabar movimientos (motion rec)", k: "Motion", hl: { rec: 1, play: 1, k1: 1 }, s: { run: 1, rec: 1, page: "FILTRO LP", k: [["CORTE", "48"], ["RESON", "40"], ["ENV", "30"], ["F.DECAY", "40"]], recK: [1, 1, 1, 1] },
+        steps: ["Dale <b>PLAY</b> y pulsa <b>REC</b>: sale el punto rojo arriba y las perillas que se pueden grabar se ponen rojas.", "Mueve perillas de SONIDO, FILTRO o MEZCLA: queda grabado por paso.", "<b>REC</b> otra vez para dejar de grabar."], tip: "Hasta 8 capas de 16 a 64 pasos. Si se llenan: «MOTION: 8 CAPAS LLENAS»." }),
+      T({ t: "Capas de motion", k: "Motion", hl: { lfo: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { title: "MOTION", titleCol: TURQ, k: [["CAPA", "1 T1 CORTE"], ["ESTADO", "ON"], ["LARGO", "16"], ["BORRAR", "GIRA >"]] },
+        steps: ["Pulsa <b>LFO</b>: página MOTION.", "CAPA elige cuál · ESTADO la enciende o apaga · LARGO 16/32/48/64 pasos · BORRAR = gira a la derecha."] }),
+      T({ t: "LFOs", k: "LFO", hl: { lfo: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { title: "LFO 1", titleCol: TURQ, k: [["DESTINO", "T1 CORTE"], ["FORMA", "SIN"], ["VELOC", "1 COMP"], ["PROF", "+20"]] },
+        steps: ["Pulsa <b>LFO</b> otra vez: LFO 1, y cada pulsación pasa al 2, 3 y 4 (y vuelve a MOTION).", "DESTINO: cualquier perilla de sonido, filtro o mezcla de cualquier pista.", "FORMA: SIN, TRI, SAW, SQR, S&H · VELOC: 1/16 a 4 compases · PROF: 0 = apagado."] }),
+    ]},
+    { id: "teclas", n: "Teclas", acts: [
+      T({ t: "Mutes", k: "Teclas", hl: { keyF3: 1, "keyF#3": 1, keyG3: 1, "keyG#3": 1, keyA3: 1, "keyA#3": 1 }, s: { mute: [2] },
+        steps: ["<b>F3</b>: T1 (mantener = mute; toque = BREAK / OPEN).", "<b>F#3, G3, G#3, A3, A#3</b>: mute de T2, T3, T4, T5 y T6 (toque = mute / vuelve)."] }),
+      T({ t: "Transporte de T5 y T6", k: "Teclas", hl: Object.fromEntries(ORDEN.slice(7, 19).map((n) => ["key" + n, 1])), s: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "D"], null] },
+        steps: ["Las teclas <b>C4 a B4</b> eligen la tónica de Compás y Turing (C = sin transponer).", "También en GLO, TRANSP."] }),
+      T({ t: "Tocar a mano", k: "Teclas", hl: Object.fromEntries(ORDEN.slice(19, 25).map((n) => ["key" + n, 1])), s: {},
+        steps: ["<b>C5, C#5, D5, D#5, E5, F5</b> disparan T1 a T6 a mano, con la fuerza de la tecla."] }),
+    ]},
+    { id: "sync", n: "Sincronizar", acts: [
+      T({ t: "Con Live (un cable USB)", k: "Sync", hl: { play: 1 }, s: { ext: 1, run: 1 },
+        steps: ["En Live: Preferencias → Link/Tempo/MIDI, activa <b>Sync</b> hacia el FM-1.", "Graba el audio desde la entrada USB del FM-1 (es interfaz de audio con fm1-dock).", "Arriba dice <b>EXT</b> cuando llega clock. Si deja de llegar 1,2 s, vuelve al reloj interno."] }),
+      T({ t: "Con el ORN8", k: "Sync", hl: {}, s: { ext: 1, run: 1 },
+        steps: ["El ORN8 hace de host USB y manda el clock.", "El audio sale por el jack del FM-1."], tip: "Con clock externo el paso cae en el bloque de audio siguiente: hasta 5,8 ms de jitter." }),
+    ]},
+    { id: "cintas", n: "Poner cintas", acts: [
+      T({ t: "Dónde va cada cinta", k: "Cintas", hl: {}, s: {}, cintas: 1,
+        steps: ["Las cintas caen sobre el dibujo donde van (botón «Poner cintas» bajo el panel).", "Blancas: qué abre cada botón y perilla en EUCL - ž. Turquesa: qué hacen las teclas.", "Marca cada una al pegarla; queda guardado en este navegador."] }),
+    ]},
+    { id: "pantalla", n: "Pantalla", acts: [
+      T({ t: "Qué muestra la pantalla", k: "Pantalla", hl: {}, s: { run: 1 },
+        lay: [["Arriba", "EUCL - ž, punto rojo si REC está armado, BPM (o EXT con clock externo) y CPU %."], ["Anillos 1–4", "Los Euclid de T1–T4; el número blanco es la pista elegida. «1B» = kick en BREAK."], ["Fila 5", "Compás: estilo, motor y la nota que suena."], ["Fila 6", "Turing: el registro y la nota."], ["Abajo", "Pista / página y las 4 perillas (rojas = se pueden grabar con REC)."], ["CPU", "Si pasa del 90%, corta las colas de los motores brainž."]] }),
+    ]},
+  ];
+
+  const INFO = {
+    master: "Volumen general del FM-1.", select: "Elige la pista T1 a T6.", presets: "BPM (40 a 250).", algorithm: "Recorre todas las páginas.",
+    octdn: "Sin función en EUCL - ž.", octup: "Sin función en EUCL - ž.",
+    k1: "Parámetro 1 de la página (arriba a la izquierda en la pantalla).", k2: "Parámetro 2 (arriba a la derecha).", k3: "Parámetro 3 (abajo a la izquierda).", k4: "Parámetro 4 (abajo a la derecha).",
+    fx: "MEZCLA (nivel, pan, drive, tipo de filtro); otra vez: MIDI (canal, nota, MIDI out, clock out).",
+    scl: "Reinicia la frase (todas las pistas al paso 1).",
+    env: "FILTRO (corte, resonancia, envolvente, decay). Otra vez: cambia el tipo OFF → LP → HP → BP.",
+    lfo: "MOTION, y luego LFO 1, 2, 3 y 4.", edit: "SONIDO (motor + perillas); otra vez: SONIDO 2.", glo: "GLOBAL: BPM, swing, transporte.",
+    home: "Mantener: lista de módulos de fm1-dock.", save: "Guarda (parado). También se guarda solo 2 s después del último cambio.",
+    arp: "Material nuevo para Compás y Turing.", seq: "SEQ; otra vez: SEQ 2.", play: "Start / Stop.", rec: "Arma el motion rec.",
+  };
+  const PAGE_OF = { fx: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] }, env: FILT("OFF"), edit: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] }, glo: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], null] }, seq: {}, lfo: { title: "MOTION", titleCol: TURQ, k: [["CAPA", "1 T1 CORTE"], ["ESTADO", "ON"], ["LARGO", "16"], ["BORRAR", "GIRA >"]] }, rec: { rec: 1, run: 1 }, play: { run: 1 }, arp: { toast: "NUEVO MATERIAL" }, scl: { toast: "REINICIO" }, save: { toast: "GUARDADO" } };
+
+  // ---------- interfaz ----------
+  const cats = document.getElementById("cats"), acts = document.getElementById("acts"), card = document.getElementById("card");
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function ficha(a) {
+    let h = `<div class="kicker">${esc(a.k)}</div><h2>${esc(a.t)}</h2>`;
+    if (a.steps) h += `<ol${a.destacado ? ' class="destacado"' : ""}>` + a.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>";
+    if (a.lay) h += '<dl class="lay">' + a.lay.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("") + "</dl>";
+    if (a.cmd) h += `<div class="cmd"><pre>${esc(a.cmd)}</pre><button type="button">Copiar</button></div>`;
+    if (a.tip) h += `<p class="tip">${a.tip}</p>`;
+    if (a.cintas) h += CZ.html();
+    h += '<div class="leyenda"><span style="--c:#ffcf4a">control a usar</span><span style="--c:#e0a33a">tecla del kick</span><span style="--c:#3f9468">mutes</span><span style="--c:#00B3A4">transporte</span><span style="--c:#c9a6f0">tocar a mano</span></div>';
+    card.innerHTML = h;
+    const b = card.querySelector(".cmd button");
+    if (b) b.onclick = () => navigator.clipboard.writeText(a.cmd).then(() => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1400); });
+    pintar(a.hl, a.s);
+    if (a.cintas) { CZ.bind(card); CZ.set(true, true); }
+  }
+  function elegirAct(cat, i) { [...acts.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); ficha(cat.acts[i]); }
+  function elegirCat(id, ai) {
+    const cat = CATS.find((c) => c.id === id);
+    [...cats.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    acts.innerHTML = "";
+    cat.acts.forEach((a, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.t; b.onclick = () => elegirAct(cat, i); acts.appendChild(b); });
+    elegirAct(cat, ai || 0);
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  CATS.forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.n; b.dataset.id = c.id; b.onclick = () => elegirCat(c.id); cats.appendChild(b); });
+
+  function tocar(id) {
+    [...acts.children].forEach((b) => b.setAttribute("aria-pressed", "false"));
+    let a;
+    if (id.startsWith("key")) {
+      const n = id.slice(3);
+      a = { k: "Tecla", t: "Tecla " + n, steps: [KF[n].f], hl: { [id]: 1 }, s: n === "F3" ? { brk: 1, toast: "KICK: BREAK" } : {} };
+    } else {
+      a = { k: "Control", t: C[id].label, steps: [INFO[id] || ""], hl: { [id]: 1 }, s: PAGE_OF[id] || {} };
+    }
+    ficha(a);
+  }
+  for (const id in C) {
+    C[id].g.addEventListener("click", () => tocar(id));
+    C[id].g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(id); } });
+  }
+  const h = location.hash.slice(1);
+  if (CATS.some((c) => c.id === h)) elegirCat(h); else elegirCat("sonido", 0);   // abre en «Encender el filtro»
+})();
+</script>
+</body></html>
