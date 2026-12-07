@@ -80,7 +80,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
 <div class="wrap">
   <header class="top">
     <h1>EUCL - ž <span class="av">FM-1</span></h1>
-    <span class="ver">Manual · módulo fm1-dock v0.3 · osc[AV]lab</span>
+    <span class="ver">Manual · módulo fm1-dock v0.4 · osc[AV]lab</span>
   </header>
   <p class="lead">El secuenciador EUCL dentro del M-VAVE FM-1. Elige un tema y una acción: el panel marca qué perilla, botón o tecla usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del dibujo para ver qué hace.</p>
   <nav class="cats" id="cats" aria-label="Temas"></nav>
@@ -308,7 +308,14 @@ window.oscCintas = function (cfg) {
     // parámetros
     const head = s.title || ("T" + (s.tr + 1) + " " + TR[s.tr].n + (s.tr === 0 && s.brk ? " BRK" : "") + " / " + s.page);
     st(120, 166, head, s.titleCol || TCOL[s.tr], { "text-anchor": "middle" });
-    s.k.forEach((kv, i) => {
+    if (s.pre) {
+      st(120, 166, "PRESETS  ahora: " + (s.pre.ahora || "--"), TURQ, { "text-anchor": "middle" });
+      for (let i = 0; i < 16; i++) {
+        const x = (i & 3) * 60, y = 172 + (i >> 2) * 17, sel = i === s.pre.sel, used = (s.pre.used || []).includes(i + 1);
+        if (sel) el("rect", { x: x + 2, y: y, width: 56, height: 16, fill: TURQ }, scr);
+        st(x + 30, y + 12, "P" + String(i + 1).padStart(2, "0"), sel ? "#000" : used ? "#fff" : GREY, { "text-anchor": "middle" });
+      }
+    } else s.k.forEach((kv, i) => {
       if (!kv) return;
       const x = (i & 1) * 120 + 60, y = 188 + (i >> 1) * 32;
       st(x, y, kv[0], s.recK && s.recK[i] ? "#e63c32" : GREY, { "text-anchor": "middle", "font-size": 10 });
@@ -346,7 +353,7 @@ window.oscCintas = function (cfg) {
   const CZ = oscCintas({ id: "fm1-euclz", svg, font: 5.5, buttons: [document.getElementById("czbtn")], groups: [
     { name: "Blancas: qué abre cada botón en EUCL - ž", fill: "#F4F1EA", ink: "#0D0D0C", list: [
       [465, 93, "MEZCLA", "encima de FX", "MEZCLA (nivel, pan, drive, tipo de filtro); otra vez: MIDI"],
-      [494, 104, "REINICIO", "encima de SCL", "reinicia la frase de todas las pistas"],
+      [494, 104, "REIN/CARGA", "encima de SCL", "reinicia la frase; en la página PRESETS carga el preset elegido"],
       [523, 93, "FILTRO", "encima de ENV", "página FILTRO; otra vez cambia el tipo OFF → LP → HP → BP"],
       [552, 104, "LFO/MOT", "encima de LFO", "MOTION y luego LFO 1, 2, 3 y 4"],
       [581, 93, "SONIDO", "encima de EDIT", "motor y perillas del sonido; otra vez: SONIDO 2"],
@@ -355,7 +362,8 @@ window.oscCintas = function (cfg) {
       [610, 197, "M.REC", "debajo de REC", "arma el motion rec (punto rojo en pantalla)"],
       [125, 100, "PISTA", "debajo de SELECT", "elige la pista T1 a T6"],
       [125, 180, "PÁGINA", "debajo de ALGORITHM", "recorre todas las páginas"],
-      [56, 180, "BPM", "debajo de PRESETS", "tempo interno 40 a 250"],
+      [56, 180, "BPM/PRESET", "debajo de PRESETS", "tempo (40 a 250); en la página PRESETS elige el preset"],
+      [494, 207, "PRESETS", "debajo de SAVE", "abre la página PRESETS; ahí, dos veces = guardar"],
     ]},
     { name: "Turquesa: teclas", fill: "#00B3A4", ink: "#0D0D0C", list: [
       [62, 246, "F3: KICK BRK/OPEN", "a la izquierda, encima de la primera tecla", "toque = BREAK / OPEN · mantener = mute del kick"],
@@ -375,20 +383,17 @@ window.oscCintas = function (cfg) {
   const T = (o) => o;
   const DIR = '"$HOME/_LAB/Devices/FM-1"';
   const CMD_INSTALL = [
-    'mkdir -p ' + DIR + ' && cd ' + DIR,
-    'gh run download -R oscAVlab/fm1-eucl -n euclz-dock -D ' + DIR,
-    '[ -d fm1-dock ] || git clone https://github.com/joakimeriksson/fm1-dock.git',
-    '[ -d .venv-dock ] || (python3 -m venv .venv-dock && .venv-dock/bin/pip install python-rtmidi mido)',
-    '.venv-dock/bin/python fm1-dock/tools/dock.py deploy ' + DIR.slice(0, -1) + '/euclz.dock"',
+    'mkdir -p "$HOME/_LAB/Devices/FM-1/eucl" && cd "$HOME/_LAB/Devices/FM-1/eucl" && gh run download 47765573559 -R oscAVlab/fm1-eucl -n euclz.dock -D v0.4',
+    'python3 tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.4/dist/euclz.dock"',
   ].join("\n");
   const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
   const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
   const CATS = [
     { id: "basico", n: "Básico", acts: [
       T({ t: "Instalar o actualizar", k: "Básico", hl: { home: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
-        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "Copia el comando: baja <b>euclz.dock</b> a tu carpeta del FM-1 y lo manda al FM-1.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
+        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "La primera línea baja <b>euclz.dock</b> v0.4 a tu carpeta del FM-1. La segunda la corres <b>desde tu carpeta fm1-dock</b>, como la otra vez, y lo manda al FM-1.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
         cmd: CMD_INSTALL,
-        tip: "Si el FM-1 dice que no hay sitio, en la página de fm1-dock haz clic en el medidor de espacio y quita la versión vieja (EUCL-FM) antes." }),
+        tip: "Ocupa 237 KiB y tu estado guardado se mantiene. Si el FM-1 dice que no hay sitio, en la página de fm1-dock haz clic en el medidor de espacio y quita antes la versión anterior (EUCL-Z v0.3 o EUCL-FM)." }),
       T({ t: "Abrir EUCL - ž", k: "Básico", hl: { home: 1, presets: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
         steps: ["Mantén <b>HOME</b>: aparece la lista de módulos.", "Elige <b>EUCL-Z</b> (en pantalla se llama EUCL - ž).", "Arranca con la animación osc[AV]lab; cualquier control la salta."] }),
       T({ t: "Play / Stop", k: "Básico", hl: { play: 1 }, s: { run: 1 },
@@ -396,11 +401,12 @@ window.oscCintas = function (cfg) {
       T({ t: "Elegir pista", k: "Básico", hl: { select: 1 }, s: { tr: 4, page: "SEQ", k: [["ESTILO", "TECHNO"], ["DENSID", "55"], ["ADORNO", "30"], ["LINEA", "BAJO"]] },
         steps: ["Gira <b>SELECT</b>: T1 a T6.", "La pista elegida queda en blanco en la pantalla y su nombre sale arriba de las perillas.", "T1–T4 = Euclid · T5 = Compás · T6 = Turing."] }),
       T({ t: "Páginas y perillas", k: "Básico", hl: { algorithm: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: {},
-        steps: ["<b>KNOB1–4</b> mueven los 4 parámetros que ves abajo en la pantalla (en el mismo orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha).", "<b>ALGORITHM</b> recorre todas las páginas: SEQ, SEQ 2, SONIDO, SONIDO 2, FILTRO, MEZCLA, MIDI, GLOBAL, MOTION y LFO.", "Más rápido: cada botón abre su página directo (mira «Botones»)."] }),
+        steps: ["<b>KNOB1–4</b> mueven los 4 parámetros que ves abajo en la pantalla (en el mismo orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha).", "<b>ALGORITHM</b> recorre todas las páginas: SEQ, SEQ 2, SONIDO, SONIDO 2, FILTRO, MEZCLA, MIDI, GLOBAL, MOTION, LFO y PRESETS.", "Más rápido: cada botón abre su página directo (mira «Botones»)."] }),
       T({ t: "Tempo (BPM)", k: "Básico", hl: { presets: 1 }, s: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], null] },
         steps: ["Gira <b>PRESETS</b>: 40 a 250 BPM, desde cualquier página.", "El swing está en <b>GLO</b>."] }),
-      T({ t: "Guardar", k: "Básico", hl: { save: 1 }, s: { toast: "GUARDADO" },
-        steps: ["Para con PLAY y pulsa <b>SAVE</b>.", "Si no, se guarda solo 2 s después del último cambio."], tip: "Andando, SAVE dice «PARA PARA GUARDAR»." }),
+      T({ t: "Guardar y cargar (presets)", k: "Básico", hl: { save: 1, presets: 1, scl: 1 }, s: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] } },
+        steps: ["Pulsa <b>SAVE</b>: se abre la página <b>PRESETS</b> con 16 lugares, P01 a P16 (arriba dice cuál suena ahora).", "Elige uno con <b>PRESETS</b> o <b>KNOB1</b>. Turquesa = el elegido · blanco = con algo guardado · gris = vacío.", "<b>Guardar:</b> parado, pulsa <b>SAVE dos veces</b> en menos de 3 s (la primera dice «SAVE OTRA VEZ = P05»).", "<b>Cargar:</b> pulsa <b>SCL</b> en esa página (también mientras suena)."],
+        tip: "Lo que estás tocando se guarda solo 2 s después del último cambio, aunque no guardes en un preset. Fuera de la página PRESETS, SCL sigue reiniciando la frase y PRESETS sigue siendo el BPM." }),
     ]},
     { id: "sonido", n: "Sonido y filtro", acts: [
       T({ t: "Encender el filtro", k: "Filtro", hl: { select: 1, env: 1, k1: 1, k2: 1 }, s: Object.assign({ tr: 0, toast: "" }, FILT("LP", [["CORTE", "62"], ["RESON", "40"], ["ENV", "30"], ["F.DECAY", "40"]])),
@@ -410,7 +416,7 @@ window.oscCintas = function (cfg) {
       T({ t: "Elegir el motor (sonido)", k: "Sonido", hl: { edit: 1, k1: 1 }, s: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] },
         steps: ["Pulsa <b>EDIT</b>: página SONIDO.", "<b>KNOB1 = MOTOR</b>: 47 por pista. Los 8 livianos (KICK, SNARE, CLAP, HAT, PERC, BASS, LEAD, ACID) y los 39 de brainž.", "KNOB2–4 son las primeras perillas de ese motor. Al cambiar de motor, arranca con sus valores de fábrica."] }),
       T({ t: "SONIDO 2 (más perillas)", k: "Sonido", hl: { edit: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { page: "SONIDO 2", k: [["DECAY", "60"], ["CLICK", "40"], ["C.TONO", "60"], ["RUMBLE", "0"]] },
-        steps: ["Pulsa <b>EDIT otra vez</b>: SONIDO 2, con las 4 perillas que faltan.", "Motores brainž: NOTA, HARMON, TIMBRE, MORPH, DECAY, COLOR y ATAQUE (como en el Brains)."] }),
+        steps: ["Pulsa <b>EDIT otra vez</b>: SONIDO 2, con las 4 perillas que faltan.", "Motores brainž: NOTA, HARMON, TIMBRE, MORPH, DECAY, COLOR y ATAQUE (como en el Brains)."], tip: "KICK: C.TONO va de 500 Hz a 5 kHz en curva exponencial (desde v0.4)." }),
       T({ t: "Kick BREAK / OPEN", k: "Sonido", hl: { keyF3: 1 }, s: { tr: 0, brk: 1, toast: "KICK: BREAK" },
         steps: ["Un toque en la tecla <b>F3</b> (la primera): el kick cambia entre <b>OPEN</b> y <b>BREAK</b> (corto y filtrado).", "En pantalla sale «1B» y «BRK» mientras está en BREAK.", "Los dos sonidos se editan aparte: cambia a BREAK y edita en SONIDO y FILTRO.", "<b>Mantener F3</b> mutea el kick (KICK MUTE / KICK ON)."] }),
       T({ t: "Mezcla y drive", k: "Sonido", hl: { fx: 1 }, s: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] },
@@ -429,6 +435,13 @@ window.oscCintas = function (cfg) {
         steps: ["SELECT a <b>T6</b> y SEQ: LARGO, CAMBIO, DENSID y RANGO.", "SEQ 2: ESCALA (COMPAS = sigue los acordes de T5; o menor, dórica, penta, frigia), OCTAVA, GATE y SLIDE."] }),
       T({ t: "Material nuevo", k: "ARP", hl: { arp: 1 }, s: { toast: "NUEVO MATERIAL" }, steps: ["<b>ARP</b> inventa otra frase para Compás (T5) y Turing (T6)."] }),
       T({ t: "Reiniciar la frase", k: "SCL", hl: { scl: 1 }, s: { toast: "REINICIO" }, steps: ["<b>SCL</b> vuelve todas las pistas al paso 1."] }),
+    ]},
+    { id: "presets", n: "Presets", acts: [
+      T({ t: "Guardar en un preset", k: "Presets", hl: { save: 1, presets: 1, k1: 1 }, s: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] }, toast: "SAVE OTRA VEZ = P05" },
+        steps: ["Para con PLAY (escribir en la memoria corta el audio).", "Pulsa <b>SAVE</b>: página PRESETS.", "Elige el lugar con <b>PRESETS</b> o <b>KNOB1</b>.", "Pulsa <b>SAVE</b>: sale «SAVE OTRA VEZ = P05».", "Pulsa <b>SAVE</b> otra vez antes de 3 s: «GUARDADO»."],
+        tip: "Andando dice «PARA PARA GUARDAR»." }),
+      T({ t: "Cargar un preset", k: "Presets", hl: { save: 1, presets: 1, scl: 1 }, s: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] }, toast: "CARGADO P05" },
+        steps: ["Pulsa <b>SAVE</b> (o llega con ALGORITHM, después de LFO).", "Elige con <b>PRESETS</b> o <b>KNOB1</b>.", "Pulsa <b>SCL</b>: «CARGADO», también con la música andando. Si está gris dice «VACIO»."] }),
     ]},
     { id: "movimiento", n: "Motion y LFO", acts: [
       T({ t: "Grabar movimientos (motion rec)", k: "Motion", hl: { rec: 1, play: 1, k1: 1 }, s: { run: 1, rec: 1, page: "FILTRO LP", k: [["CORTE", "48"], ["RESON", "40"], ["ENV", "30"], ["F.DECAY", "40"]], recK: [1, 1, 1, 1] },
@@ -463,17 +476,17 @@ window.oscCintas = function (cfg) {
   ];
 
   const INFO = {
-    master: "Volumen general del FM-1.", select: "Elige la pista T1 a T6.", presets: "BPM (40 a 250).", algorithm: "Recorre todas las páginas.",
+    master: "Volumen general del FM-1.", select: "Elige la pista T1 a T6.", presets: "BPM (40 a 250). En la página PRESETS elige el preset.", algorithm: "Recorre todas las páginas.",
     octdn: "Sin función en EUCL - ž.", octup: "Sin función en EUCL - ž.",
     k1: "Parámetro 1 de la página (arriba a la izquierda en la pantalla).", k2: "Parámetro 2 (arriba a la derecha).", k3: "Parámetro 3 (abajo a la izquierda).", k4: "Parámetro 4 (abajo a la derecha).",
     fx: "MEZCLA (nivel, pan, drive, tipo de filtro); otra vez: MIDI (canal, nota, MIDI out, clock out).",
-    scl: "Reinicia la frase (todas las pistas al paso 1).",
+    scl: "Reinicia la frase (todas las pistas al paso 1). En la página PRESETS carga el preset elegido.",
     env: "FILTRO (corte, resonancia, envolvente, decay). Otra vez: cambia el tipo OFF → LP → HP → BP.",
     lfo: "MOTION, y luego LFO 1, 2, 3 y 4.", edit: "SONIDO (motor + perillas); otra vez: SONIDO 2.", glo: "GLOBAL: BPM, swing, transporte.",
-    home: "Mantener: lista de módulos de fm1-dock.", save: "Guarda (parado). También se guarda solo 2 s después del último cambio.",
+    home: "Mantener: lista de módulos de fm1-dock.", save: "Abre la página PRESETS (16 lugares). Ahí, dos veces en menos de 3 s guarda en el elegido (parado). Lo actual se guarda solo 2 s después del último cambio.",
     arp: "Material nuevo para Compás y Turing.", seq: "SEQ; otra vez: SEQ 2.", play: "Start / Stop.", rec: "Arma el motion rec.",
   };
-  const PAGE_OF = { fx: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] }, env: FILT("OFF"), edit: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] }, glo: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], null] }, seq: {}, lfo: { title: "MOTION", titleCol: TURQ, k: [["CAPA", "1 T1 CORTE"], ["ESTADO", "ON"], ["LARGO", "16"], ["BORRAR", "GIRA >"]] }, rec: { rec: 1, run: 1 }, play: { run: 1 }, arp: { toast: "NUEVO MATERIAL" }, scl: { toast: "REINICIO" }, save: { toast: "GUARDADO" } };
+  const PAGE_OF = { fx: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] }, env: FILT("OFF"), edit: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] }, glo: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], null] }, seq: {}, lfo: { title: "MOTION", titleCol: TURQ, k: [["CAPA", "1 T1 CORTE"], ["ESTADO", "ON"], ["LARGO", "16"], ["BORRAR", "GIRA >"]] }, rec: { rec: 1, run: 1 }, play: { run: 1 }, arp: { toast: "NUEVO MATERIAL" }, scl: { toast: "REINICIO" }, save: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] } } };
 
   // ---------- interfaz ----------
   const cats = document.getElementById("cats"), acts = document.getElementById("acts"), card = document.getElementById("card");
