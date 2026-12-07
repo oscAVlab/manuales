@@ -402,7 +402,7 @@ window.oscCintas = function (cfg) {
   const CMD_INSTALL = [
     'cd "$HOME/_LAB/Devices/FM-1" && mkdir -p eucl/backups && .venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o "eucl/backups/presets-$(date +%Y%m%d-%H%M).hbk" && gh run download 47807626643 -R oscAVlab/fm1-eucl -n euclz.dock -D eucl/v0.8 && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.8/dist/euclz.dock"',
   ].join("\n");
-  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && gh run download 47807626643 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.1 && ditto -x -k "eucl/mac-v0.1/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
+  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && rm -rf "/Applications/EUCL-Z Mac.app" && gh run download 47809834625 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.1.1 && ditto -x -k "eucl/mac-v0.1.1/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
   const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
   const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
   const CATS = [
@@ -512,8 +512,8 @@ window.oscCintas = function (cfg) {
         steps: ["<b>C5, C#5, D5, D#5, E5, F5</b> disparan T1 a T6 a mano, con la fuerza de la tecla."] }),
     ]},
     { id: "mac", n: "Con el Mac", acts: [
-      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.1"], null, null, null] },
-        steps: ["La app suena con el mismo motor que el FM-1, pero en el Mac: sin límite de CPU.", "Copia el comando: baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel."],
+      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.1.1"], null, null, null] },
+        steps: ["La app suena con el mismo motor que el FM-1, pero en el Mac: sin límite de CPU.", "Copia el comando: baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel, desde macOS 11. Si tenías una versión anterior, el comando la borra antes."],
         cmd: CMD_MAC,
         tip: "El FM-1 sigue siendo un EUCL - ž completo sin el Mac; la app es un extra." }),
       T({ t: "Modo MAC: el FM-1 secuencia, el Mac suena", k: "Mac", hl: { glo: 1, k1: 1 }, s: { page: "GLOBAL 2", k: [["MODO", "MAC"], ["PROG CHG", "ON"], null, null] },
