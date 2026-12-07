@@ -80,7 +80,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
 <div class="wrap">
   <header class="top">
     <h1>EUCL - ž <span class="av">FM-1</span></h1>
-    <span class="ver">Manual · módulo fm1-dock v0.5.1 · osc[AV]lab</span>
+    <span class="ver">Manual · módulo fm1-dock v0.5.2 · osc[AV]lab</span>
   </header>
   <p class="lead">El secuenciador EUCL dentro del M-VAVE FM-1. Elige un tema y una acción: el panel marca qué perilla, botón o tecla usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del dibujo para ver qué hace.</p>
   <nav class="cats" id="cats" aria-label="Temas"></nav>
@@ -411,7 +411,8 @@ window.oscCintas = function (cfg) {
       T({ t: "Abrir EUCL - ž", k: "Básico", hl: { home: 1, presets: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
         steps: ["Mantén <b>HOME</b>: aparece la lista de módulos.", "Elige <b>EUCL-Z</b> (en pantalla se llama EUCL - ž).", "Arranca con la animación osc[AV]lab; cualquier control la salta."] }),
       T({ t: "Play / Stop", k: "Básico", hl: { play: 1 }, s: { run: 1 },
-        steps: ["<b>PLAY</b> arranca y para (el LED de PLAY se enciende).", "Con clock externo (Live o el ORN8) el start y el stop los manda el otro equipo."] }),
+        steps: ["<b>PLAY</b> arranca y para (el LED de PLAY se enciende).", "Cada PLAY desde parado arranca igual: Compás, la melodía del Turing y los dados (PROB, RND) repiten exactamente lo del preset (desde v0.5.2).", "Con clock externo (Live o el ORN8) el start y el stop los manda el otro equipo."],
+        tip: "SOLTURA (T5) y CAMBIO (T6) van mutando mientras suena; para y dale PLAY para volver a la melodía guardada." }),
       T({ t: "Elegir pista", k: "Básico", hl: { select: 1 }, s: { tr: 4, page: "SEQ", k: [["ESTILO", "TECHNO"], ["DENSID", "55"], ["ADORNO", "30"], ["LINEA", "BAJO"]] },
         steps: ["Gira <b>SELECT</b>: T1 a T6.", "La pista elegida queda en blanco en la pantalla y su nombre sale arriba de las perillas.", "T1–T4 = Euclid · T5 = Compás · T6 = Turing."] }),
       T({ t: "Páginas y perillas", k: "Básico", hl: { algorithm: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: {},
@@ -460,8 +461,8 @@ window.oscCintas = function (cfg) {
         steps: ["SELECT a <b>T5</b> y SEQ.", "ESTILO: Techno, Acid, Minimal, Dub, Electro, Bulerías, Soleá, Alegrías, Seguiriya, Tangos, Sevillanas, Sanjuanito, Pasillo, Bomba, Yumbo, Capishca, Bossa y Bolero.", "LINEA: BAJO o MELO. En Acid toca la línea 303 con slides y acentos.", "SEQ 2: SOLTURA, OCTAVA, NOTAS y EMPUJE."] }),
       T({ t: "Turing (T6)", k: "SEQ", hl: { seq: 1, select: 1 }, s: { tr: 5, page: "SEQ", k: [["LARGO", "8"], ["CAMBIO", "30"], ["DENSID", "70"], ["RANGO", "12"]] },
         steps: ["SELECT a <b>T6</b> y SEQ: LARGO, CAMBIO, DENSID y RANGO.", "SEQ 2: ESCALA (COMPAS = sigue los acordes de T5; o menor, dórica, penta, frigia), OCTAVA, GATE y SLIDE."] }),
-      T({ t: "Material nuevo", k: "ARP", hl: { arp: 1 }, s: { toast: "NUEVO MATERIAL" }, steps: ["<b>ARP</b> inventa otra frase para Compás (T5) y Turing (T6)."] }),
-      T({ t: "Reiniciar la frase", k: "SCL", hl: { scl: 1 }, s: { toast: "REINICIO" }, steps: ["<b>SCL</b> vuelve todas las pistas al paso 1."] }),
+      T({ t: "Material nuevo", k: "ARP", hl: { arp: 1 }, s: { toast: "NUEVO MATERIAL" }, steps: ["<b>ARP</b> inventa otra frase para Compás (T5) y Turing (T6), con una semilla nueva.", "Si te gusta, guárdala con <b>SAVE</b> en un preset: desde ahí cada PLAY la repite igual."] }),
+      T({ t: "Reiniciar la frase", k: "SCL", hl: { scl: 1 }, s: { toast: "REINICIO" }, steps: ["<b>SCL</b> vuelve todas las pistas al paso 1 y la frase a como está guardada en el preset (misma semilla)."] }),
     ]},
     { id: "presets", n: "Presets", acts: [
       T({ t: "Guardar en un preset", k: "Presets", hl: { save: 1, presets: 1, k1: 1 }, s: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] }, toast: "SAVE OTRA VEZ = P05" },
@@ -510,11 +511,11 @@ window.oscCintas = function (cfg) {
     octdn: "Sin función en EUCL - ž.", octup: "Sin función en EUCL - ž.",
     k1: "Parámetro 1 de la página (arriba a la izquierda en la pantalla).", k2: "Parámetro 2 (arriba a la derecha).", k3: "Parámetro 3 (abajo a la izquierda).", k4: "Parámetro 4 (abajo a la derecha).",
     fx: "Cada pulsación pasa a la siguiente: MEZCLA → ENVIOS → EFECTOS → EFECTOS 2 → SIDECHAIN → FANTASMA → MIDI.",
-    scl: "Reinicia la frase (todas las pistas al paso 1). En la página PRESETS carga el preset elegido.",
+    scl: "Reinicia la frase (paso 1, desde la semilla del preset). En la página PRESETS carga el preset elegido.",
     env: "FILTRO (corte, resonancia, envolvente, decay). Otra vez: cambia el tipo OFF → LP → HP → BP.",
     lfo: "MOTION, y luego LFO 1, 2, 3 y 4.", edit: "SONIDO (motor + perillas); otra vez: SONIDO 2.", glo: "GLOBAL: BPM, swing, transporte y SALIDA (ESTEREO o SPLIT).",
     home: "Mantener: lista de módulos de fm1-dock.", save: "Abre la página PRESETS (16 lugares). Ahí, dos veces en menos de 3 s guarda en el elegido (también en PLAY, con un corte de ~0,1 s). Lo actual se guarda solo 2 s después del último cambio.",
-    arp: "Material nuevo para Compás y Turing.", seq: "SEQ; otra vez: SEQ 2.", play: "Start / Stop.", rec: "Arma el motion rec.",
+    arp: "Material nuevo para Compás y Turing (semilla nueva; SAVE la guarda en el preset).", seq: "SEQ; otra vez: SEQ 2.", play: "Start / Stop. Desde parado repite siempre la frase del preset.", rec: "Arma el motion rec.",
   };
   const PAGE_OF = { fx: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] }, env: FILT("OFF"), edit: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]] }, glo: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], ["SALIDA", "ESTEREO"]] }, seq: {}, lfo: { title: "MOTION", titleCol: TURQ, k: [["CAPA", "1 T1 CORTE"], ["ESTADO", "ON"], ["LARGO", "16"], ["BORRAR", "GIRA >"]] }, rec: { rec: 1, run: 1 }, play: { run: 1 }, arp: { toast: "NUEVO MATERIAL" }, scl: { toast: "REINICIO" }, save: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] } } };
 
