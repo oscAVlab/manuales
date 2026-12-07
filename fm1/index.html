@@ -384,14 +384,14 @@ window.oscCintas = function (cfg) {
   const DIR = '"$HOME/_LAB/Devices/FM-1"';
   const CMD_INSTALL = [
     'mkdir -p "$HOME/_LAB/Devices/FM-1/eucl" && cd "$HOME/_LAB/Devices/FM-1/eucl" && gh run download 47765573559 -R oscAVlab/fm1-eucl -n euclz.dock -D v0.4',
-    'python3 tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.4/dist/euclz.dock"',
+    'cd "$HOME/_LAB/Devices/FM-1" && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.4/dist/euclz.dock"',
   ].join("\n");
   const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
   const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
   const CATS = [
     { id: "basico", n: "Básico", acts: [
       T({ t: "Instalar o actualizar", k: "Básico", hl: { home: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
-        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "La primera línea baja <b>euclz.dock</b> v0.4 a tu carpeta del FM-1. La segunda la corres <b>desde tu carpeta fm1-dock</b>, como la otra vez, y lo manda al FM-1.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
+        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "La primera línea baja <b>euclz.dock</b> v0.4 a tu carpeta del FM-1. La segunda lo manda al FM-1 con el fm1-dock de esa carpeta.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
         cmd: CMD_INSTALL,
         tip: "Ocupa 237 KiB y tu estado guardado se mantiene. Si el FM-1 dice que no hay sitio, en la página de fm1-dock haz clic en el medidor de espacio y quita antes la versión anterior (EUCL-Z v0.3 o EUCL-FM)." }),
       T({ t: "Abrir EUCL - ž", k: "Básico", hl: { home: 1, presets: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
