@@ -80,7 +80,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
 <div class="wrap">
   <header class="top">
     <h1>EUCL - ž <span class="av">FM-1</span></h1>
-    <span class="ver">Manual · módulo fm1-dock v0.12 · osc[AV]lab</span>
+    <span class="ver">Manual · módulo fm1-dock v0.13 · osc[AV]lab</span>
   </header>
   <p class="lead">El secuenciador EUCL dentro del M-VAVE FM-1. Elige un tema y una acción: el panel marca qué perilla, botón o tecla usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del dibujo para ver qué hace.</p>
   <nav class="cats" id="cats" aria-label="Temas"></nav>
@@ -355,7 +355,7 @@ window.oscCintas = function (cfg) {
   const CZ = oscCintas({ id: "fm1-euclz", svg, font: 5.5, buttons: [document.getElementById("czbtn")], groups: [
     { name: "Blancas: qué abre cada botón en EUCL - ž", fill: "#F4F1EA", ink: "#0D0D0C", list: [
       [465, 93, "MEZCLA/FX", "encima de FX", "MEZCLA, ENVIOS, EFECTOS, EFECTOS 2, SIDECHAIN, FANTASMA y MIDI"],
-      [494, 104, "REIN/CARGA/COPIA", "encima de SCL", "reinicia la frase; en PRESETS carga el preset; en SONIDO copia el sonido que suena al otro (1→2 / 2→1)"],
+      [494, 104, "REIN/CARGA", "encima de SCL", "reinicia la frase en la siguiente negra; en la página PRESETS carga el preset elegido"],
       [523, 93, "FILTRO", "encima de ENV", "página FILTRO; otra vez cambia el tipo OFF → LP → HP → BP"],
       [552, 104, "LFO/MOT", "encima de LFO", "MOTION y luego LFO 1, 2, 3 y 4"],
       [581, 93, "SONIDO", "encima de EDIT", "motor y perillas del sonido; otra vez: SONIDO 2"],
@@ -368,7 +368,7 @@ window.oscCintas = function (cfg) {
       [494, 207, "PRESETS", "debajo de SAVE", "abre la página PRESETS; ahí, dos veces = guardar"],
       [59, 231, "MACRO / x2 PRESET", "debajo de OCT−", "mantener = macros a todas las pistas · dos toques = recarga el preset en la negra"],
       [121, 231, "REPEAT", "debajo de OCT+", "mantener = beat repeat"],
-      [552, 222, "OCT−+EDIT/ENV/LFO/FX = 0", "debajo de los botones, a la derecha", "con OCT− mantenido: EDIT pone CORTE a 0, ENV PITCH, LFO DECAY, FX la macro FX; SCL todas"],
+      [552, 222, "OCT−+FX·SCL·ENV·LFO=0 · EDIT=TODO", "debajo de los botones, a la derecha", "con OCT− mantenido, en el orden del panel: FX pone CORTE a 0, SCL PITCH, ENV DECAY, LFO la macro FX; EDIT todas"],
     ]},
     { name: "Turquesa: teclas", fill: "#00B3A4", ink: "#0D0D0C", list: [
       [62, 246, "F3: KICK BRK/OPEN", "a la izquierda, encima de la primera tecla", "toque = BREAK / OPEN (sonido 1/2) · mantener = mute del kick"],
@@ -401,15 +401,15 @@ window.oscCintas = function (cfg) {
   const T = (o) => o;
   const DIR = '"$HOME/_LAB/Devices/FM-1"';
   const CMD_INSTALL = [
-    'cd "$HOME/_LAB/Devices/FM-1" && mkdir -p eucl/backups && .venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o "eucl/backups/presets-$(date +%Y%m%d-%H%M).hbk" && gh run download 48070349843 -R oscAVlab/fm1-eucl -n euclz.dock -D eucl/v0.12 && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.12/dist/euclz.dock"',
+    'cd "$HOME/_LAB/Devices/FM-1" && mkdir -p eucl/backups && .venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o "eucl/backups/presets-$(date +%Y%m%d-%H%M).hbk" && gh run download 48237070864 -R oscAVlab/fm1-eucl -n euclz.dock -D eucl/v0.13 && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.13/dist/euclz.dock"',
   ].join("\n");
-  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && rm -rf "/Applications/EUCL-Z Mac.app" && gh run download 48070349843 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.4.1 && ditto -x -k "eucl/mac-v0.4.1/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
+  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && rm -rf "/Applications/EUCL-Z Mac.app" && gh run download 48237070864 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.4.2 && ditto -x -k "eucl/mac-v0.4.2/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
   const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
   const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
   const CATS = [
     { id: "basico", n: "Básico", acts: [
       T({ t: "Instalar o actualizar", k: "Básico", hl: { home: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
-        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "Copia el comando: primero guarda una copia de tus presets en <b>eucl/backups/</b> (con fecha y hora), luego baja <b>euclz.dock</b> v0.12 y lo manda al FM-1 con el fm1-dock de tu carpeta.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
+        steps: ["fm1-dock ya está instalado en tu FM-1. Si no, se instala una vez desde <b>joakimeriksson.github.io/fm1-dock/#install</b> en Chrome (Connect over USB → Install fm1-dock).", "Carga la batería y usa un cable de datos directo, sin hub.", "Copia el comando: primero guarda una copia de tus presets en <b>eucl/backups/</b> (con fecha y hora), luego baja <b>euclz.dock</b> v0.13 y lo manda al FM-1 con el fm1-dock de tu carpeta.", "Luego mantén <b>HOME</b> y elige <b>EUCL-Z</b>."],
         cmd: CMD_INSTALL,
         tip: "Tus presets se mantienen. Si vienes de la v0.4, antes haz una copia: <code>.venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o eucl/presets-antes-v0.5.hbk</code>. Si el FM-1 dice que no hay sitio, en la página de fm1-dock haz clic en el medidor de espacio y quita antes la versión anterior (EUCL-Z v0.3 o EUCL-FM)." }),
       T({ t: "Abrir EUCL - ž", k: "Básico", hl: { home: 1, presets: 1 }, s: { title: "fm1-dock", k: [["MODULO", "EUCL-Z"], null, null, null], titleCol: TURQ },
@@ -436,19 +436,19 @@ window.oscCintas = function (cfg) {
         steps: ["Pulsa <b>EDIT</b>: página SONIDO.", "<b>KNOB1 = MOTOR</b>: 43 por pista. Los 8 livianos (KICK, SNARE, CLAP, HAT, PERC, BASS, LEAD, ACID) y 35 de brainž.", "KNOB2–4 son las primeras perillas de ese motor.", "Si te pasas de motor y vuelves al anterior, vuelve con sus ajustes (recuerda los últimos 4 de cada pista)."],
         tip: "Desde v0.7 ya no están CHIP, ESPECTRO, BAJO ni BOMBA AUTO. Un preset que los usaba suena con el vecino: CHIP → ANALOG, ESPECTRO → NUBE, BAJO → BOMBA 1, BOMBA AUTO → BOMBA 2." }),
       T({ t: "SONIDO 2 (más perillas)", k: "Sonido", hl: { edit: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { page: "SONIDO 2", k: [["DECAY", "60"], ["CLICK", "40"], ["C.TONO", "60"], ["RUMBLE", "0"]] },
-        steps: ["Pulsa <b>EDIT otra vez</b>: SONIDO 2, con las 4 perillas que faltan.", "Motores brainž: NOTA, HARMON, TIMBRE, MORPH, DECAY, COLOR y ATAQUE (como en el Brains)."], tip: "KICK: C.TONO va de 500 Hz a 5 kHz en curva exponencial (desde v0.4)." }),
+        steps: ["Pulsa <b>EDIT otra vez</b>: SONIDO 2, con las 4 perillas que faltan.", "Motores brainž: NOTA, HARMON, TIMBRE, MORPH, DECAY, COLOR y ATAQUE (como en el Brains)."], tip: "KICK: C.TONO va de 500 Hz a 5 kHz en curva exponencial (desde v0.4). RUMBLE (desde v0.13) es una cola oscura y saturada que se esconde bajo el golpe y crece en el hueco hasta el siguiente kick." }),
       T({ t: "Kick BREAK / OPEN", k: "Sonido", hl: { keyF3: 1 }, s: { tr: 0, brk: 1, toast: "KICK: BREAK" },
         steps: ["Un toque en la tecla <b>F3</b> (la primera): el kick cambia entre <b>OPEN</b> y <b>BREAK</b> (corto y filtrado).", "En pantalla sale «1B» y «BRK» mientras está en BREAK.", "Los dos sonidos se editan aparte: cambia a BREAK y edita en SONIDO y FILTRO.", "<b>Mantener F3</b> mutea el kick (KICK MUTE / KICK ON)."] }),
       T({ t: "Sonido 1 y 2 en cada pista", k: "Sonido", hl: { keyF3: 1, "keyF#3": 1, keyG3: 1, "keyG#3": 1, keyA3: 1, "keyA#3": 1 }, s: { tr: 2, toast: "T3: SONIDO 2" },
         steps: ["Desde v0.11 las 6 pistas tienen dos sonidos, como el BREAK del kick.", "Un toque en la tecla de la pista (<b>F3</b> = T1, <b>F#3, G3, G#3, A3, A#3</b> = T2–T6) cambia entre sonido 1 y 2. Sale «T3: SONIDO 2».", "<b>Mantener</b> la tecla mutea la pista.", "<b>EDIT</b> edita el sonido que está sonando: motor, perillas y filtro son aparte en cada uno."] }),
-      T({ t: "Copiar sonido 1 ↔ 2", k: "Sonido", hl: { edit: 1, scl: 1 }, s: { page: "SONIDO", k: [["MOTOR", "KICK"], ["PITCH UP", "64"], ["AFINA", "40"], ["SWEEP", "40"]], toast: "SONIDO 1 -> 2" },
-        steps: ["Pulsa <b>EDIT</b> (página SONIDO) con la pista elegida.", "Pulsa <b>SCL</b>: copia el sonido que suena al otro. Si suena el 1, va al 2 (y al revés).", "Sale «SONIDO 1 -> 2» o «SONIDO 2 -> 1»."], tip: "Sirve para hacer una variación: copia, cambia al otro sonido con la tecla de la pista y edítalo." }),
+      T({ t: "Copiar sonido 1 ↔ 2", k: "Sonido", hl: { fx: 1, select: 1, k4: 1, save: 1 }, s: { page: "ENVIOS", k: [["REVERB", "30"], ["DELAY", "20"], ["BURST", "0"], ["COPIAR", "1 -> 2"]], toast: "SONIDO 1 -> 2" },
+        steps: ["Elige la pista con <b>SELECT</b> y pulsa <b>FX</b> hasta <b>ENVIOS</b>.", "<b>KNOB4 COPIAR</b>: <b>1 -> 2</b> o <b>2 -> 1</b> (-- = nada).", "Pulsa <b>SAVE</b>: hace la copia y sale «SONIDO 1 -> 2» o «SONIDO 2 -> 1»."], tip: "Sirve para hacer una variación: copia, cambia al otro sonido con la tecla de la pista y edítalo. Desde v0.13 la copia está aquí; SCL vuelve a ser solo reinicio." }),
     ]},
     { id: "efectos", n: "Efectos y sidechain", acts: [
       T({ t: "Mezcla y drive", k: "FX · 1", hl: { fx: 1 }, s: { page: "MEZCLA", k: [["NIVEL", "118"], ["PAN", "0"], ["DRIVE", "0"], ["FILTRO", "OFF"]] },
         steps: ["Pulsa <b>FX</b>: MEZCLA de la pista (NIVEL · PAN · DRIVE · tipo de FILTRO).", "Cada vez que vuelves a pulsar FX pasa a la siguiente: MEZCLA → ENVIOS → EFECTOS → EFECTOS 2 → SIDECHAIN → FANTASMA → MIDI → MEZCLA."],
         tip: "Desde v0.5 todos los motores salen con volumen parejo, así que el NIVEL de cada pista vale lo mismo para cualquier motor." }),
-      T({ t: "Envíos a reverb, delay y burst", k: "FX · 2", hl: { fx: 1, select: 1, k1: 1, k2: 1, k3: 1 }, s: { page: "ENVIOS", k: [["REVERB", "30"], ["DELAY", "20"], ["BURST", "0"], null] },
+      T({ t: "Envíos a reverb, delay y burst", k: "FX · 2", hl: { fx: 1, select: 1, k1: 1, k2: 1, k3: 1 }, s: { page: "ENVIOS", k: [["REVERB", "30"], ["DELAY", "20"], ["BURST", "0"], ["COPIAR", "--"]] },
         steps: ["FX hasta <b>ENVIOS</b>, con la pista elegida en SELECT.", "<b>KNOB1</b> cuánto va a la REVERB (estéreo) · <b>KNOB2</b> al DELAY · <b>KNOB3</b> al BURST euclidiano.", "Cada pista tiene sus propios envíos; los efectos son los de brainž, compartidos."] }),
       T({ t: "Ajustar los efectos", k: "FX · 3", hl: { fx: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { page: "EFECTOS", k: [["D.TIEMPO", "3/16"], ["D.FEEDB", "45"], ["R.DECAY", "70"], ["RETORNO", "90"]] },
         steps: ["FX hasta <b>EFECTOS</b>.", "D.TIEMPO: 1/32, 1/16, 1/8T, 1/8 o 3/16, sincronizado al tempo (hasta 325 ms).", "D.FEEDB repeticiones · R.DECAY cola de la reverb · RETORNO volumen de los efectos."] }),
@@ -499,7 +499,7 @@ window.oscCintas = function (cfg) {
         steps: ["Pulsa <b>GLO</b> hasta <b>REPEAT</b>: LARGO, CAIDA, VOCES y FILTRO, para dejarlo listo sin dispararlo.", "Una vez más: <b>REPEAT 2</b>. <b>KNOB1 CUANT</b>: ON = un LARGO nuevo entra al terminar la pasada · OFF = al instante.", "En REPEAT 2 las teclas de pista (<b>F3–A#3</b> = T1–T6) eligen qué pistas se repiten; VOCES pasa a mostrarlas (p. ej. «1.34..»)."],
         tip: "GLO recorre GLOBAL → GLOBAL 2 → REPEAT → REPEAT 2 (desde v0.11)." }),
       T({ t: "Macros a todo (OCT−)", k: "Directo", hl: { octdn: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: { run: 1, title: "MACROS", titleCol: TURQ, k: [["CORTE", "-20"], ["PITCH", "+5"], ["DECAY", "0"], ["FX", "+30"]] },
-        steps: ["<b>Mantén OCT−</b> y gira las perillas: mueven todos los motores a la vez.", "<b>KNOB1 CORTE</b> tono, timbre y filtro (hacia abajo entra un pasa bajos) · <b>KNOB2 PITCH</b> −12 a +12 semitonos en todas las pistas (los tambores por su AFINA / TONO) · <b>KNOB3 DECAY</b> · <b>KNOB4 FX</b> (abajo seco, arriba más reverb y delay a todos).", "0 = como está. Con OCT− mantenido, cada botón pone una a 0: <b>EDIT</b> CORTE · <b>ENV</b> PITCH · <b>LFO</b> DECAY · <b>FX</b> la macro FX. <b>OCT− + SCL</b> pone todas a 0."] }),
+        steps: ["<b>Mantén OCT−</b> y gira las perillas: mueven todos los motores a la vez.", "<b>KNOB1 CORTE</b> tono, timbre y filtro (hacia abajo entra un pasa bajos) · <b>KNOB2 PITCH</b> −12 a +12 semitonos en todas las pistas (los tambores por su AFINA / TONO) · <b>KNOB3 DECAY</b> · <b>KNOB4 FX</b> (abajo seco, arriba más reverb y delay a todos).", "0 = como está. Con OCT− mantenido, los botones en el orden del panel ponen una a 0: <b>FX</b> CORTE · <b>SCL</b> PITCH · <b>ENV</b> DECAY · <b>LFO</b> la macro FX. <b>OCT− + EDIT</b> pone todas a 0 (desde v0.13)."] }),
       T({ t: "Recargar el preset (OCT− x2)", k: "Directo", hl: { octdn: 1 }, s: { run: 1, toast: "CARGADO P05" },
         steps: ["<b>Dos toques a OCT−</b>: vuelve a cargar el preset que suena, desde su semilla, en la siguiente negra.", "Útil después de mover macros, motion o mutear: vuelves al punto de partida sin parar."] }),
     ]},
@@ -520,8 +520,8 @@ window.oscCintas = function (cfg) {
         steps: ["<b>C5, C#5, D5, D#5, E5, F5</b> disparan T1 a T6 a mano, con la fuerza de la tecla."] }),
     ]},
     { id: "mac", n: "Con el Mac", acts: [
-      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.4.1"], null, null, null] },
-        steps: ["La app es EUCL - ž entero en el Mac: secuenciador, sonido, efectos y sus propios 32 presets, sin límite de CPU. Toca sola, sin el FM-1.", "Copia el comando: borra la versión anterior, baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel, desde macOS 11.", "La primera vez, pulsa <b>TRAER PRESETS DEL FM-1</b> para tener tus presets también en la app."],
+      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.4.2"], null, null, null] },
+        steps: ["La app es EUCL - ž entero en el Mac: secuenciador, sonido, efectos y sus propios 32 presets, sin límite de CPU. Toca sola, sin el FM-1.", "Copia el comando: borra la versión anterior, baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel, desde macOS 11.", "La versión sale junto al nombre de la app; un clic en el nombre muestra la versión de la app y del motor.", "La primera vez, pulsa <b>TRAER PRESETS DEL FM-1</b> para tener tus presets también en la app."],
         cmd: CMD_MAC,
         tip: "El FM-1 sigue siendo un EUCL - ž completo sin el Mac; la app es un extra." }),
       T({ t: "Tocar en la app", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["PISTA", "T1"], ["PAGINA", "SEQ"], ["BPM", "128"], null] },
@@ -553,12 +553,12 @@ window.oscCintas = function (cfg) {
 
   const INFO = {
     master: "Volumen general del FM-1.", select: "Elige la pista T1 a T6.", presets: "BPM (40 a 250). En la página PRESETS elige el preset.", algorithm: "Recorre todas las páginas.",
-    octdn: "Mantener = MACROS a todas las pistas (CORTE, PITCH, DECAY, FX). Con OCT− mantenido: EDIT/ENV/LFO/FX ponen esa macro a 0, SCL todas. Dos toques = recarga el preset actual en la siguiente negra.", octup: "Mantener = BEAT REPEAT (perillas: LARGO 1/128 a 2 compases, CAIDA, VOCES, FILTRO). Se ajusta también en GLO → REPEAT / REPEAT 2.",
+    octdn: "Mantener = MACROS a todas las pistas (CORTE, PITCH, DECAY, FX). Con OCT− mantenido: FX/SCL/ENV/LFO ponen CORTE/PITCH/DECAY/FX a 0, EDIT todas. Dos toques = recarga el preset actual en la siguiente negra.", octup: "Mantener = BEAT REPEAT (perillas: LARGO 1/128 a 2 compases, CAIDA, VOCES, FILTRO). Se ajusta también en GLO → REPEAT / REPEAT 2.",
     k1: "Parámetro 1 de la página (arriba a la izquierda en la pantalla).", k2: "Parámetro 2 (arriba a la derecha).", k3: "Parámetro 3 (abajo a la izquierda).", k4: "Parámetro 4 (abajo a la derecha).",
     fx: "Cada pulsación pasa a la siguiente: MEZCLA → ENVIOS → EFECTOS → EFECTOS 2 → SIDECHAIN → FANTASMA → MIDI.",
-    scl: "Reinicia la frase (paso 1, desde la semilla del preset). En la página PRESETS carga el preset elegido; en LOOP vuelve a capturar los últimos compases; en SONIDO copia el sonido que suena al otro (1→2 / 2→1).",
+    scl: "Reinicia la frase (paso 1, desde la semilla del preset). En la página PRESETS carga el preset elegido; en LOOP vuelve a capturar los últimos compases.",
     env: "FILTRO (corte, resonancia, envolvente, decay). Otra vez: cambia el tipo OFF → LP → HP → BP.",
-    lfo: "MOTION, y luego LFO 1, 2, 3 y 4.", edit: "SONIDO (motor + perillas) del sonido que suena; otra vez: SONIDO 2. Ahí SCL copia el sonido 1↔2.", glo: "GLOBAL: BPM, swing, transporte y SALIDA (ESTEREO o SPLIT). Cada pulsación: GLOBAL → GLOBAL 2 (MODO FM-1/MAC, PROG CHG) → REPEAT → REPEAT 2.",
+    lfo: "MOTION, y luego LFO 1, 2, 3 y 4.", edit: "SONIDO (motor + perillas) del sonido que suena; otra vez: SONIDO 2.", glo: "GLOBAL: BPM, swing, transporte y SALIDA (ESTEREO o SPLIT). Cada pulsación: GLOBAL → GLOBAL 2 (MODO FM-1/MAC, PROG CHG) → REPEAT → REPEAT 2.",
     home: "Mantener: lista de módulos de fm1-dock.", save: "Abre la página PRESETS (32 lugares). Ahí, dos veces en menos de 3 s guarda en el elegido (también en PLAY, con un corte de ~0,1 s). Lo actual se guarda solo 2 s después del último cambio.",
     arp: "Material nuevo para Compás y Turing (semilla nueva; SAVE la guarda en el preset).", seq: "Cada pulsación: SEQ → SEQ 2 → SEQ 3 → LOOP.", play: "Start / Stop. Desde parado repite siempre la frase del preset.", rec: "Arma el motion rec.",
   };
