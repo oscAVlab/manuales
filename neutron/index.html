@@ -72,7 +72,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; }
   <header class="top">
     <span class="sig">ž</span>
     <h1>Neutron osc<span class="av">[AV]</span>lab</h1>
-    <span class="ver">Manual · firmware v0.9.2</span>
+    <span class="ver">Manual · firmware v0.9.4</span>
   </header>
   <p class="lead">Elige un tema y una acción: el panel marca qué botón o perilla usar y el recuadro de LEDs muestra lo que vas a ver. También puedes tocar cualquier control del panel para ver todo lo que hace. Solo se dibujan los controles digitales: el resto del Neutron (filtro, envolventes, mezclador, patchbay) es analógico y funciona igual que siempre.</p>
   <nav class="cats" id="cats" aria-label="Temas"></nav>
@@ -314,7 +314,7 @@ window.oscCintas = function (cfg) {
     bombo: "BOMBO: parpadea la cuadrada", eucl: "EUCL·TM: parpadea la rampa arriba", style14: "Estilo 14 (Techno) en binario: 2 + 4 + 8", part: "Parte: los dos 8' = bajo + melodía",
     ch13: "Canal 13 en binario: 1 + 4 + 8", all: "Guardado: parpadean todos", pulses7: "7 pulsos en binario: 1 + 2 + 4", scale5: "Escala 5 (frigia flamenca): 1 + 4" };
 
-  const INSTALL = 'cd "$HOME/_LAB/Devices/Neutron MOD" && git pull && dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D firmware/neutron-oscavlab-v0.9.2.bin';
+  const INSTALL = 'cd "$HOME/_LAB/Devices/Neutron MOD" && git pull && dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D firmware/neutron-oscavlab-v0.9.4.bin';
   const MACAPP = 'cd "$HOME/_LAB/Devices/Neutron MOD" && git pull && zsh desktop/mac/Compilar.command';
   const RESTORE = 'cd "$HOME/_LAB/Devices/Neutron MOD" && dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D backup/neutron-stock-backup.bin';
   const APP = 'open -a "Google Chrome" "$HOME/_LAB/Devices/Neutron MOD/app/index.html"';
@@ -388,7 +388,7 @@ window.oscCintas = function (cfg) {
       { t: "Abrir la app en Chrome", mark: [["usb", "USB al Mac"]], led: "none", cmd: APP,
         steps: ["Conecta el Neutron por USB directo al Mac.", "Abre la app en Chrome (Safari no tiene Web MIDI) y acepta el permiso de MIDI con SysEx.", "Arriba a la derecha ves el puerto, el canal y la versión del firmware. Si no lo encuentra solo, elige el puerto a mano."] },
       { t: "Panel en vivo", mark: [], led: "none",
-        steps: ["LEDs y perillas digitales (SHAPE, LFO, PORTA) se ven en vivo.", "Clic en un botón = pulsar y soltar. Mantén el ratón para mantenerlo, o Shift + clic para dejarlo apretado y hacer combinaciones.", "Atajos: autoafinar, guardar, pánico, voces, tune/CV por oscilador, rango amplio y modo del LFO.", "Afinador: debajo de los atajos, la nota real a la que suena cada oscilador (con cents y Hz, medida por el propio Neutron), la nota que recibe cada uno (de la secuencia o del teclado), el intervalo entre los dos y la última nota MIDI que llega. Sirve para afinar con las perillas TUNE."] },
+        steps: ["Desde la app v0.2 (Mac) el panel está dibujado como el Neutron real, con todas sus perillas. Las turquesas son digitales y se mueven solas (SHAPE, LFO, PORTA). Las demás son analógicas: el Neutron no las lee, así que las mueves tú en la app para anotar dónde están; se guardan con cada memoria y al cargarla una línea punteada te dice a dónde mover cada una.", "La ventana se acomoda al tamaño. Las memorias y las perillas anotadas están en la pestaña Presets (con exportar / importar a archivo).", "LEDs y perillas digitales (SHAPE, LFO, PORTA) se ven en vivo.", "Clic en un botón = pulsar y soltar. Mantén el ratón para mantenerlo, o Shift + clic para dejarlo apretado y hacer combinaciones.", "Atajos: autoafinar, guardar, pánico, voces, tune/CV por oscilador, rango amplio y modo del LFO.", "Afinador: debajo de los atajos, la nota real a la que suena cada oscilador (con cents y Hz, medida por el propio Neutron), la nota que recibe cada uno (de la secuencia o del teclado), el intervalo entre los dos y la última nota MIDI que llega. Sirve para afinar con las perillas TUNE."] },
       { t: "Generador en la app", mark: [], led: "none",
         steps: ["Modo (OFF, EUCL·TM, ARP), parte, play, variación y congelar. Con escala Armonía aparecen los 18 estilos para elegir de dónde sale la armonía.", "Pantalla grande: anillo euclidiano, registro del Turing, notas que salen, línea tenue en cada compás y línea turquesa con «1» donde empieza el patrón.", "Perillas: arrastra arriba/abajo, doble clic vuelve al valor por defecto, Shift = fino.", "Las perillas mandan CC por el canal del Neutron: también se pueden grabar o mapear en Ableton.", "La pantalla muestra las notas que genera (y en EUCL·TM el anillo y el registro de Turing)."] }
     ]},
@@ -396,7 +396,7 @@ window.oscCintas = function (cfg) {
       { t: "USB y DIN", mark: [["usb", "USB MIDI"], ["midi", "DIN"]], led: "none",
         steps: ["Por USB aparece como Neutron osc[AV]lab: notas, CC, reloj, Start / Stop y Program Change.", "Por USB además devuelve las notas que genera (para grabarlas en Ableton).", "El LED de MIDI IN es solo del DIN: por USB no se prende."] },
       { t: "Tabla de CC", mark: [], led: "none", table: [
-        ["85", "modo: OFF, ARP, ELECTRO, BOMBO, EUCL·TM"], ["86", "estilo / género"], ["88 / 89 / 90", "densidad / notas / adorno"], ["102 / 103", "empuje / soltura"], ["109 / 110", "bombo: caída / tiempo"], ["117", "bombo + percusión"], ["118 / 119", "rumble / tono"], ["24 / 25", "rotar / modo"], ["26", "remate (≥ 64)"], ["104", "largo de nota 5-100 %"], ["105", "tempo interno 60-187"], ["106 / 107 / 108", "ARP patrón / velocidad / octavas"], ["111 / 112", "acento / slide"], ["114", "nueva variación (≥ 64)"], ["115", "congelar (≥ 64)"], ["116", "play (≥ 64) / stop"], ["20 / 21", "armonía / progresión"], ["22 / 23", "rearmonizar / escala melodía"], ["29 / 30 / 31", "burst: golpes / subdivisión / variación"], ["27", "salida ASSIGN (9 opciones, 5-8 = reloj)"], ["28", "cambio de memoria: negra, compás, ciclo"], ["82 / 83", "ARP ritmo / swing"], ["84", "memorias cargan: todo, secuencia, sonido"], ["92 / 93", "key track % / velocity → filtro"], ["94 / 95", "modwheel / aftertouch → filtro"], ["96", "pitch bend 0-24 st"], ["Canal 14", "notas del LFO poly y DIGI · CC 70-73 de DIGI"],
+        ["85", "modo: OFF, ARP, ELECTRO, BOMBO, EUCL·TM"], ["86", "estilo / género"], ["88 / 89 / 90", "densidad / notas / adorno"], ["102 / 103", "empuje / soltura"], ["109 / 110", "bombo: caída / tiempo"], ["117", "bombo + percusión"], ["118 / 119", "rumble / tono"], ["24 / 25", "rotar / modo"], ["26", "remate (≥ 64)"], ["104", "largo de nota 5-100 %"], ["105", "tempo interno 60-187"], ["106 / 107 / 108", "ARP patrón / velocidad / octavas"], ["111 / 112", "acento / slide"], ["114", "nueva variación (≥ 64)"], ["115", "congelar (≥ 64)"], ["116", "play (≥ 64) / stop"], ["20 / 21", "armonía / progresión"], ["22 / 23", "rearmonizar / escala melodía"], ["29 / 30 / 31", "burst: golpes / subdivisión / variación"], ["27", "salida ASSIGN (9 opciones, 5-8 = reloj)"], ["28", "cambio de memoria: negra, compás, ciclo"], ["82 / 83", "ARP ritmo / swing"], ["84", "memorias cargan: todo, secuencia, sonido"], ["92 / 93", "key track % / velocity → filtro"], ["94 / 95", "modwheel / aftertouch → filtro"], ["96", "pitch bend 0-24 st"], ["97", "la secuencia toca la voz del LFO (≥ 64 sí)"], ["Canal 14", "notas del LFO poly y DIGI · CC 70-73 de DIGI"],
         ["75 / 76 / 77", "EUCL pasos / pulsos / rotación"], ["78 / 79 / 80", "Turing largo / cambio / rango"], ["81", "escala (32)"], ["PC 0-63", "memoria A1-D16"]] }
     ]},
     { id: "pct", name: "Porcentajes", acts: [
@@ -406,7 +406,7 @@ window.oscCintas = function (cfg) {
     ]},
     { id: "lfo", name: "LFO", acts: [
       { t: "Cambiar el modo del LFO", mark: [["lfosync", "mantener"], ["o1range", "anterior"], ["o2range", "siguiente"]], led: "none",
-        steps: ["Mantén LFO KEY SYNC y pulsa un RANGE (OSC1 anterior, OSC2 siguiente).", "Mientras lo mantienes, el LED de forma dice el modo: 1-5 encendido; el 6 se ve al revés (todos menos el seno).", "Guarda con PARAPHONIC + OSC SYNC."] },
+        steps: ["Mantén LFO KEY SYNC y pulsa un RANGE (OSC1 anterior, OSC2 siguiente).", "Mientras lo mantienes, el LED de forma dice el modo: 1-5 encendido; el 6 se ve al revés (todos menos el seno).", "Hay 6 modos: el 6 (DIGI) es el último. Desde v0.9.4 no pasa de ahí (antes llegaba a un 7 vacío y se colgaba).", "Guarda con PARAPHONIC + OSC SYNC."] },
       { t: "1 Clásico", mark: [["lfoshape", "forma"], ["lforate", "velocidad"]], led: "none",
         steps: ["El LFO de siempre, pero SHAPE pasa de una forma a otra sin saltos.", "Puede ir al reloj MIDI; KEY SYNC reinicia la fase en cada nota."] },
       { t: "2 Assign", mark: [["lfoshape", "fuente"], ["lforate", "nivel"]], led: "none",
@@ -414,7 +414,7 @@ window.oscCintas = function (cfg) {
       { t: "3 Oscilador mono", mark: [["lfoshape", "onda"], ["lforate", "afinar"]], led: "none",
         steps: ["El LFO sube a audio y sigue la nota: un tercer oscilador.", "Con KEY SYNC encendido el rango de afinación es más amplio.", "Patchea el jack del LFO a una entrada de audio."] },
       { t: "4 Poly · canal 14", mark: [["usb", "canal 14"], ["lfosync", "capa"]], led: "none",
-        steps: ["Un sinte de 5 voces en el jack del LFO, tocado solo por el canal 14: una voz más, aparte del Neutron (canal 13).", "KEY SYNC apagado: SHAPE = onda, RATE = release. Encendido: SHAPE = detune, RATE = ataque y release."] },
+        steps: ["Un sinte de 5 voces en el jack del LFO, tocado solo por el canal 14: una voz más, aparte del Neutron (canal 13).", "KEY SYNC apagado: SHAPE = onda, RATE = release. Encendido: SHAPE = detune, RATE = ataque y release.", "La secuencia del generador también puede tocarlo: botón «La secuencia toca la voz del LFO» en la app, o CC 97 (≥ 64 sí). Vale también para el 6 DIGI y se guarda.", "Para oírlo, patchea el jack LFO a una entrada de audio (VCA IN, OD IN o tu mixer): el LFO no entra al audio por dentro."] },
       { t: "5 Matemático", mark: [["lfoshape", "×"], ["lforate", "×"]], led: "none",
         steps: ["La salida es RATE × SHAPE: un voltaje que mueves a mano. Casi un modo de prueba."] },
       { t: "6 DIGI · canal 14", mark: [["lfoshape", "timbre / motor"], ["lforate", "caída / color"], ["lfosync", "capa"]], led: "none",
