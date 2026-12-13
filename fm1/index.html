@@ -80,7 +80,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
 <div class="wrap">
   <header class="top">
     <h1>EUCL - ž <span class="av">FM-1</span></h1>
-    <span class="ver">Manual · módulo fm1-dock v0.13 · osc[AV]lab</span>
+    <span class="ver">Manual · módulo fm1-dock v0.14 · osc[AV]lab</span>
   </header>
   <p class="lead">El secuenciador EUCL dentro del M-VAVE FM-1. Elige un tema y una acción: el panel marca qué perilla, botón o tecla usar y la pantalla muestra lo que vas a ver. También puedes tocar cualquier control del dibujo para ver qué hace.</p>
   <nav class="cats" id="cats" aria-label="Temas"></nav>
@@ -401,9 +401,9 @@ window.oscCintas = function (cfg) {
   const T = (o) => o;
   const DIR = '"$HOME/_LAB/Devices/FM-1"';
   const CMD_INSTALL = [
-    'cd "$HOME/_LAB/Devices/FM-1" && mkdir -p eucl/backups && .venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o "eucl/backups/presets-$(date +%Y%m%d-%H%M).hbk" && gh run download 48237070864 -R oscAVlab/fm1-eucl -n euclz.dock -D eucl/v0.13 && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.13/dist/euclz.dock"',
+    'cd "$HOME/_LAB/Devices/FM-1" && mkdir -p eucl/backups && .venv-dock/bin/python fm1-dock/tools/dock.py bank-get EUCL-Z -o "eucl/backups/presets-$(date +%Y%m%d-%H%M).hbk" && gh run download 49176288533 -R oscAVlab/fm1-eucl -n euclz.dock -D eucl/v0.14 && .venv-dock/bin/python fm1-dock/tools/dock.py deploy "$HOME/_LAB/Devices/FM-1/eucl/v0.14/dist/euclz.dock"',
   ].join("\n");
-  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && rm -rf "/Applications/EUCL-Z Mac.app" && gh run download 48237070864 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.4.2 && ditto -x -k "eucl/mac-v0.4.2/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
+  const CMD_MAC = 'cd "$HOME/_LAB/Devices/FM-1" && rm -rf "/Applications/EUCL-Z Mac.app" && gh run download 49176288533 -R oscAVlab/fm1-eucl -n euclz-mac -D eucl/mac-v0.4.3 && ditto -x -k "eucl/mac-v0.4.3/EUCL-Z-Mac.zip" /Applications && xattr -dr com.apple.quarantine "/Applications/EUCL-Z Mac.app" ; open "/Applications/EUCL-Z Mac.app"';
   const SEQK = [["PASOS", "16"], ["PULSOS", "4"], ["ROTAR", "0"], ["PROB", "100"]];
   const FILT = (tipo, k) => ({ page: "FILTRO " + tipo, k: k || [["CORTE", "127"], ["RESON", "10"], ["ENV", "0"], ["F.DECAY", "40"]] });
   const CATS = [
@@ -420,7 +420,7 @@ window.oscCintas = function (cfg) {
       T({ t: "Elegir pista", k: "Básico", hl: { select: 1 }, s: { tr: 4, page: "SEQ", k: [["ESTILO", "TECHNO"], ["DENSID", "55"], ["ADORNO", "30"], ["LINEA", "BAJO"]] },
         steps: ["Gira <b>SELECT</b>: T1 a T6.", "La pista elegida queda en blanco en la pantalla y su nombre sale arriba de las perillas.", "T1–T4 = Euclid · T5 = Compás · T6 = Turing."] }),
       T({ t: "Páginas y perillas", k: "Básico", hl: { algorithm: 1, k1: 1, k2: 1, k3: 1, k4: 1 }, s: {},
-        steps: ["<b>KNOB1–4</b> mueven los 4 parámetros que ves abajo en la pantalla (en el mismo orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha).", "<b>ALGORITHM</b> recorre todas las páginas: SEQ, SEQ 2, SEQ 3, LOOP, SONIDO, SONIDO 2, FILTRO, MEZCLA, ENVIOS, EFECTOS, EFECTOS 2, SIDECHAIN, FANTASMA, MIDI, GLOBAL, MOTION, LFO y PRESETS.", "Más rápido: cada botón abre su página directo (mira «Botones»)."] }),
+        steps: ["<b>KNOB1–4</b> mueven los 4 parámetros que ves abajo en la pantalla (en el mismo orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha).", "Desde v0.14 tienen aceleración: girar rápido avanza de 2 en 2 o de 4 en 4; despacio, de 1 en 1. Vale en el FM-1 solo y en MODO MAC.", "<b>ALGORITHM</b> recorre todas las páginas: SEQ, SEQ 2, SEQ 3, LOOP, SONIDO, SONIDO 2, FILTRO, MEZCLA, ENVIOS, EFECTOS, EFECTOS 2, SIDECHAIN, FANTASMA, MIDI, GLOBAL, MOTION, LFO y PRESETS.", "Más rápido: cada botón abre su página directo (mira «Botones»)."] }),
       T({ t: "Tempo (BPM)", k: "Básico", hl: { presets: 1 }, s: { page: "GLOBAL", k: [["BPM", "128"], ["SWING", "0"], ["TRANSP", "C"], ["SALIDA", "ESTEREO"]] },
         steps: ["Gira <b>PRESETS</b>: 40 a 250 BPM, desde cualquier página.", "El swing está en <b>GLO</b>."] }),
       T({ t: "Guardar y cargar (presets)", k: "Básico", hl: { save: 1, presets: 1, scl: 1 }, s: { pre: { ahora: "05", sel: 4, used: [1, 2, 3, 5, 9] } },
@@ -520,14 +520,14 @@ window.oscCintas = function (cfg) {
         steps: ["<b>C5, C#5, D5, D#5, E5, F5</b> disparan T1 a T6 a mano, con la fuerza de la tecla."] }),
     ]},
     { id: "mac", n: "Con el Mac", acts: [
-      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.4.2"], null, null, null] },
-        steps: ["La app es EUCL - ž entero en el Mac: secuenciador, sonido, efectos y sus propios 32 presets, sin límite de CPU. Toca sola, sin el FM-1.", "Copia el comando: borra la versión anterior, baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel, desde macOS 11.", "La versión sale junto al nombre de la app; un clic en el nombre muestra la versión de la app y del motor.", "La primera vez, pulsa <b>TRAER PRESETS DEL FM-1</b> para tener tus presets también en la app."],
+      T({ t: "Instalar la app EUCL-Z Mac", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["APP", "v0.4.3"], null, null, null] },
+        steps: ["La app es EUCL - ž entero en el Mac: secuenciador, sonido, efectos y sus propios 32 presets, sin límite de CPU. Toca sola, sin el FM-1.", "Copia el comando: borra la versión anterior, baja la app, la deja en <b>Aplicaciones</b>, le quita la cuarentena de macOS y la abre.", "Funciona en Apple Silicon e Intel, desde macOS 11.", "Desde v0.14 el módulo del FM-1 y la app (v0.4.3) van juntos: actualiza los dos a la vez.", "La versión sale junto al nombre de la app; un clic en el nombre muestra la versión de la app y del motor.", "La primera vez, pulsa <b>TRAER PRESETS DEL FM-1</b> para tener tus presets también en la app."],
         cmd: CMD_MAC,
         tip: "El FM-1 sigue siendo un EUCL - ž completo sin el Mac; la app es un extra." }),
       T({ t: "Tocar en la app", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["PISTA", "T1"], ["PAGINA", "SEQ"], ["BPM", "128"], null] },
         steps: ["La app dibuja el <b>panel del FM-1</b>: la pantalla, las 4 perillas, PISTA, PAGINA y BPM, los botones y las teclas (T1–T6, transponer y tocar). Funciona igual que el FM-1.", "Al lado están las <b>perillas de las 6 pistas</b>, para tocar cualquier pista sin cambiar de página. Cada pista tiene sus botones <b>M</b> (mute) y <b>SON 1/2</b>.", "Las perillas se giran <b>arrastrando</b> o con la <b>rueda</b> del ratón.", "<b>Barra espaciadora</b> = PLAY / STOP."] }),
       T({ t: "Modo MAC: el FM-1 controla la app", k: "Mac", hl: { glo: 1, k1: 1 }, s: { page: "GLOBAL 2", k: [["MODO", "MAC"], ["PROG CHG", "ON"], null, null] },
-        steps: ["Conecta el FM-1 al Mac por USB (cable de datos, sin hub) con la app abierta.", "En el FM-1 pulsa <b>GLO dos veces</b>: página <b>GLOBAL 2</b>.", "<b>KNOB1 MODO</b> = <b>MAC</b>: el FM-1 pasa a ser el control de la app. Sus botones, perillas y teclas mueven la app, y su pantalla muestra lo mismo que la app.", "En este modo el FM-1 no suena ni secuencia: el reloj y el sonido son del Mac, así que el USB no afecta al tempo.", "Para volver: GLOBAL 2 → MODO <b>FM-1</b>. El FM-1 se queda con el estado que tenía la app y sigue solo."],
+        steps: ["Conecta el FM-1 al Mac por USB (cable de datos, sin hub) con la app abierta.", "En el FM-1 pulsa <b>GLO dos veces</b>: página <b>GLOBAL 2</b>.", "<b>KNOB1 MODO</b> = <b>MAC</b>: el FM-1 pasa a ser el control de la app. Sus botones, perillas y teclas mueven la app, y su pantalla muestra lo mismo que la app. Desde v0.14 la sigue enseguida: si se pierde un mensaje por el USB, se corrige solo en unos 3 s como mucho.", "En este modo el FM-1 no suena ni secuencia: el reloj y el sonido son del Mac, así que el USB no afecta al tempo.", "Para volver: GLOBAL 2 → MODO <b>FM-1</b>. El FM-1 se queda con el estado que tenía la app y sigue solo."],
         tip: "Si el FM-1 deja de oír a la app 2 s, vuelve a funcionar por su cuenta. En fm1-dock deja el canal MIDI en ALL. Por ahora la app no manda notas ni reloj a otros equipos." }),
       T({ t: "Presets entre la app y el FM-1", k: "Mac", hl: {}, s: { title: "EUCL-Z Mac", titleCol: TURQ, k: [["PRESET", "P05"], null, null, null] },
         steps: ["La app tiene sus propios 32 presets, en <b>~/_LAB/Devices/FM-1/eucl/mac-presets</b>, con el mismo formato que el FM-1.", "<b>TRAER PRESETS DEL FM-1</b> copia los 32 del FM-1 a la app.", "<b>MANDAR PRESETS AL FM-1</b> hace lo contrario.", "Cada viaje deja una copia .hbk en <b>~/_LAB/Devices/FM-1/eucl/presets</b>."] }),
