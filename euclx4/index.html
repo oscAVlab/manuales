@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EUCL x4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Manual EUCL x4: la app dibujada arriba, temas y ficha debajo. Paleta osc[AV]lab V_2026. */
+:root {
+  --panel: #141516; --panel-2: #1d1f21; --ink: #e9ece9; --ink-dim: #9aa3a0; --line: #2c3033;
+  --turq: #00B3A4; --glow: #ffcf4a; --bg: #0d0e0f; --code-bg: #05080b;
+  --f-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 12px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); letter-spacing: .02em; margin: 0; }
+h1 .av { color: var(--turq); }
+.ver { font-family: var(--f-display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.lead { color: var(--ink-dim); max-width: 80ch; margin: 0 0 14px; }
+.aviso { border-left: 3px solid var(--turq); padding: 6px 12px; background: var(--panel); color: var(--ink-dim); font-size: 13.5px; margin: 0 0 14px; max-width: 80ch; }
+.aviso b { color: var(--ink); }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.cats button { font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; background: var(--panel-2); color: var(--ink-dim); border: 1px solid var(--line); padding: 9px 12px; border-radius: 4px; cursor: pointer; }
+.cats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats button:focus-visible, .acts button:focus-visible, .ctl:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.panelbox svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+.panelnote { color: var(--ink-dim); font-size: 12.5px; margin: 8px 4px 0; text-align: center; }
+.ctl { cursor: pointer; }
+.ctl .hl { fill: none; stroke: var(--glow); stroke-width: 2.5; opacity: 0; }
+.ctl.on .hl { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-width: 5; opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ctl.on .hl { animation: none; } }
+.grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.acts { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 820px) { .acts { flex-direction: row; flex-wrap: wrap; } }
+.acts button { font: 500 14px/1.25 var(--f-body); text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 8px 11px; border-radius: 4px; cursor: pointer; }
+.acts button:hover { border-color: var(--ink-dim); }
+.acts button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; min-width: 0; }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+.card .kicker { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--turq); margin-bottom: 8px; }
+.card ol, .card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.card p { margin: 8px 0 0; }
+.card .tip { color: var(--ink-dim); font-size: 13.5px; }
+.card b { color: #fff; }
+.card code { font: 13px "Roboto Mono", ui-monospace, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+.card table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 13.5px; display: block; overflow-x: auto; }
+.card th, .card td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.card th { background: var(--panel-2); font-weight: 600; }
+.card td:first-child { font-family: "Roboto Mono", monospace; white-space: nowrap; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: #A8E6DF; white-space: pre-wrap; word-break: break-all; }
+.cmd button { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; cursor: pointer; }
+.lay { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; }
+.lay dt { font: 600 12px/1.6 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.lay dd { margin: 0; }
+footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>EUCL <span class="av">x4</span></h1>
+    <span class="ver">Manual · app Mac v0.3.1 · web v2.5 · osc[AV]lab</span>
+  </header>
+  <p class="lead">El secuenciador euclídeo de 4 pistas con síntesis propia (kick, hihat, mono FM, poly FM), mezcla, efectos, MIDI y clock. Elige un tema y una acción y la app dibujada marca dónde tocar. También puedes pulsar cualquier zona de la app.</p>
+  <p class="aviso">Este manual es solo de <b>EUCL x4</b> (repo EUCL, app <b>EUCL.app</b>). <b>EUCL - ž</b> es otra cosa: el secuenciador del M-VAVE FM-1 con su app EUCL-Z Mac, y tiene <a href="../fm1/" style="color:var(--turq)">su propio manual</a>.</p>
+  <div class="panelbox">
+    <svg id="panel" viewBox="0 0 1000 620" role="img" aria-label="Ventana de EUCL x4 dibujada, vista escritorio"></svg>
+    <p class="panelnote">Vista escritorio (⌘1): las 4 pistas, retornos, comp bus y master en una pantalla. Colores de pista: T1 ámbar, T2 oliva, T3 pino, T4 verde.</p>
+  </div>
+  <nav class="cats" id="cats" aria-label="Temas"></nav>
+  <div class="grid">
+    <div class="acts" id="acts"></div>
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+  <footer><span>osc[AV]lab · EUCL x4 (EUCL · Seq Euclidean x4)</span><span>ž</span></footer>
+</div>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r, f = r[5] || fs;
+      if (x == null) return;
+      const w = txt.length * f * .64 + 8, h = f + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + f * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": f }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const MONO = "Roboto Mono, ui-monospace, monospace", DIM = "#8b9190", TXT = "#d8dcd9", TURQ = "#00B3A4";
+  const COL = ["#e0a33a", "#b5b04a", "#3f9468", "#86e04a"];
+  const txt = (x, y, s, o = {}, p) => { const t = el("text", Object.assign({ x, y, fill: DIM, "font-family": MONO, "font-size": 7.5, "text-anchor": "middle", "letter-spacing": .4 }, o), p); t.textContent = s; return t; };
+
+  const C = {};
+  function ctl(id, label, draw, box) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    draw(g);
+    el("rect", Object.assign({ class: "hl", rx: 4 }, box), g);
+    C[id] = { g, label };
+    return g;
+  }
+  // zona clicable: rectángulo con título
+  function zona(id, label, x, y, w, h, titulo, col) {
+    return ctl(id, label, (g) => {
+      el("rect", { x, y, width: w, height: h, rx: 3, fill: "#161718", stroke: "#2a2d2f" }, g);
+      if (titulo) { el("circle", { cx: x + 8, cy: y + 9, r: 2.2, fill: col || TURQ }, g); txt(x + 14, y + 12, titulo, { "text-anchor": "start", fill: TXT, "font-size": 8.5, "font-weight": 500, "letter-spacing": 1.2 }, g); }
+    }, { x: x - 2, y: y - 2, width: w + 4, height: h + 4 });
+  }
+  function knob(x, y, lbl, col, p, ang) {
+    txt(x, y - 11, lbl, { "font-size": 6.5 }, p);
+    el("circle", { cx: x, cy: y, r: 7.5, fill: "#232527", stroke: "#0d0e0f", "stroke-width": 1.5 }, p);
+    const a = (ang == null ? 0.3 : ang) * 270 - 135, r = a * Math.PI / 180;
+    el("path", { d: arc(x, y, 9.5, -135, a), stroke: col || "#c8a24a", "stroke-width": 1.6, fill: "none" }, p);
+    el("line", { x1: x, y1: y, x2: x + 6 * Math.sin(r), y2: y - 6 * Math.cos(r), stroke: "#eef0ee", "stroke-width": 1.4, "stroke-linecap": "round" }, p);
+  }
+  function arc(cx, cy, R, a0, a1) {
+    const p = (a) => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  }
+  function boton(x, y, w, h, s, on, p, col) {
+    el("rect", { x, y, width: w, height: h, rx: 2, fill: on ? "rgba(0,179,164,.12)" : "#1d1f21", stroke: on ? (col || TURQ) : "#3a3d40" }, p);
+    txt(x + w / 2, y + h / 2 + 2.6, s, { fill: on ? (col || TURQ) : TXT, "font-size": 6.8 }, p);
+  }
+  function euclid(steps, pulses, rot) {
+    const a = []; for (let i = 0; i < steps; i++) a.push((i * pulses) % steps < pulses ? 1 : 0);
+    return a.map((_, i) => a[(i + rot) % steps]);
+  }
+
+  // ---------- ventana ----------
+  el("rect", { x: 0, y: 0, width: 1000, height: 620, rx: 6, fill: "#0f1011" });
+  // cabecera
+  txt(14, 27, "osc[", { "text-anchor": "start", fill: TXT, "font-size": 15, "font-family": "IBM Plex Sans, sans-serif" });
+  el("path", { d: "M46 22 l4 -6 l4 10 l4 -8", stroke: TURQ, "stroke-width": 1.6, fill: "none" });
+  txt(60, 27, "]lab", { "text-anchor": "start", fill: TXT, "font-size": 15, "font-family": "IBM Plex Sans, sans-serif" });
+  el("line", { x1: 96, y1: 12, x2: 96, y2: 32, stroke: "#2a2d2f" });
+  txt(106, 27, "EUCL", { "text-anchor": "start", fill: TURQ, "font-size": 13, "font-weight": 600, "letter-spacing": 3 });
+  txt(150, 27, "v2.5", { "text-anchor": "start", "font-size": 7 });
+  txt(500, 9, "ž", { fill: DIM, "font-size": 8 });
+  ctl("play", "PLAY", (g) => boton(440, 12, 70, 22, "PLAY", false, g), { x: 437, y: 9, width: 76, height: 28 });
+  ctl("bpm", "BPM", (g) => { txt(530, 27, "BPM", { "font-size": 6.5 }, g); txt(560, 30, "137", { fill: TURQ, "font-size": 17, "font-weight": 500 }, g); }, { x: 518, y: 9, width: 64, height: 28 });
+  ctl("clk", "Reloj INT / EXT", (g) => { el("circle", { cx: 592, cy: 23, r: 2.5, fill: TURQ }, g); boton(598, 14, 40, 18, "INT ▾", false, g); }, { x: 586, y: 10, width: 56, height: 26 });
+  ctl("swing", "SWING", (g) => { txt(662, 26, "SWING", { "font-size": 6.5 }, g); knob(690, 23, "", "#00B3A4", g, .45); txt(712, 26, "37%", { fill: TXT, "font-size": 7 }, g); }, { x: 646, y: 9, width: 80, height: 28 });
+  ctl("mrnd", "M.RND", (g) => { txt(742, 26, "M.RND", { "font-size": 6.5 }, g); knob(768, 23, "", "#00B3A4", g, 0); txt(788, 26, "0%", { fill: TXT, "font-size": 7 }, g); }, { x: 728, y: 9, width: 72, height: 28 });
+  ctl("clkout", "CLK OUT", (g) => { txt(818, 26, "CLK OUT", { "font-size": 6.5 }, g); boton(838, 14, 30, 18, "OFF", false, g); }, { x: 800, y: 10, width: 72, height: 26 });
+  ctl("master", "MASTER", (g) => { txt(960, 11, "MASTER", { "font-size": 6.5 }, g); knob(960, 25, "", "#00B3A4", g, .85); txt(960, 41, "85%", { "font-size": 6.5 }, g); el("rect", { x: 978, y: 14, width: 4, height: 24, fill: "#202224" }, g); }, { x: 940, y: 3, width: 48, height: 42 });
+  el("line", { x1: 0, y1: 46, x2: 1000, y2: 46, stroke: "#222" });
+
+  // fila de pestañas + presets
+  ctl("tabpistas", "Pestaña PISTAS", (g) => { txt(36, 64, "PISTAS", { fill: TXT, "font-size": 9, "letter-spacing": 2 }, g); el("line", { x1: 12, y1: 72, x2: 62, y2: 72, stroke: TURQ, "stroke-width": 2 }, g); }, { x: 8, y: 52, width: 58, height: 24 });
+  ctl("tabmod", "Pestaña MOD", (g) => txt(90, 64, "MOD", { fill: DIM, "font-size": 9, "letter-spacing": 2 }, g), { x: 72, y: 52, width: 38, height: 24 });
+  ctl("presets", "Presets", (g) => {
+    el("rect", { x: 120, y: 54, width: 70, height: 16, fill: "#141516", stroke: "#2a2d2f" }, g); txt(124, 65, "nombre del preset", { "text-anchor": "start", "font-size": 6 }, g);
+    boton(194, 54, 26, 16, "LOCAL", true, g); boton(220, 54, 24, 16, "NUBE", false, g);
+    boton(248, 54, 40, 16, "GUARDAR", false, g); boton(291, 54, 48, 16, "ACTUALIZAR", false, g); boton(342, 54, 34, 16, "LISTA ▸", false, g);
+    boton(382, 54, 34, 16, "EXPORT", false, g); boton(419, 54, 34, 16, "IMPORT", false, g);
+  }, { x: 117, y: 51, width: 339, height: 22 });
+  ctl("morph", "MORPH y CARGAR MOD", (g) => { txt(476, 65, "MORPH", { "font-size": 6.5 }, g); knob(502, 62, "", "#00B3A4", g, 0); txt(522, 65, "0 s", { fill: TXT, "font-size": 6.5 }, g); el("rect", { x: 536, y: 58, width: 7, height: 7, fill: TURQ }, g); txt(546, 65, "CARGAR MOD", { "text-anchor": "start", "font-size": 6.5 }, g); }, { x: 460, y: 51, width: 134, height: 22 });
+  txt(606, 65, "ACTIVO —", { "text-anchor": "start", "font-size": 6.5 });
+  ctl("nube", "NUBE", (g) => { txt(660, 65, "● NUBE: solo lectura", { "text-anchor": "start", "font-size": 6.5 }, g); boton(752, 54, 34, 16, "ENTRAR", false, g); }, { x: 656, y: 51, width: 134, height: 22 });
+  ctl("midi", "Estado MIDI y CLOCK", (g) => { el("rect", { x: 796, y: 54, width: 140, height: 16, fill: "#141516", stroke: "#2a2d2f" }, g); txt(800, 65, "MIDI ●IN1 ●IN2 ●OUT  CLOCK INT", { "text-anchor": "start", "font-size": 6.3 }, g); }, { x: 793, y: 51, width: 146, height: 22 });
+  ctl("ajustes", "AJUSTES", (g) => boton(942, 54, 50, 16, "AJUSTES", false, g), { x: 939, y: 51, width: 56, height: 22 });
+
+  // ---------- pistas ----------
+  const PISTAS = [
+    { n: "KICK 909", ch: 10, nt: 36, vl: 100, steps: 16, pul: 6, rot: 0, ratio: "×1", sub: "1/16", bite: true,
+      inst: [["PITCH↑", .4], ["TONE", .2], ["SW DEC", .3], ["SW REL", 0], ["SW AMT", 1], ["DECAY", .25], ["DRIVE", .1], ["LP CUT", .2]],
+      inst2: [["LP Q", .1], ["ENV AMT", .5], ["ENV DEC", .1], ["CLICK", .4], ["C.TONE", .5]], extra: "RUMBLE" },
+    { n: "HIHAT NOISE", ch: 10, nt: 42, vl: 80, steps: 16, pul: 16, rot: 14, ratio: "×1", sub: "1/16", subOn: true,
+      inst: [["COLOR", 0], ["TONE", .6], ["DECAY", .2], ["OPEN DEC", .3], ["FLAM", 1], ["F.TIME", .1]], extra: "OPEN" },
+    { n: "MONO FM", ch: 1, nt: 60, vl: 90, steps: 23, pul: 8, rot: 18, ratio: "×1", sub: "STEP", bite: true,
+      inst: [["FM RATIO", .35], ["FM IDX", .85], ["DECAY", .4], ["RELEASE", .35], ["GLIDE", .6]], extra: "FM" },
+    { n: "POLY FM", ch: 2, nt: 60, vl: 85, steps: 14, pul: 8, rot: 9, ratio: "×1", sub: "1/6", bite: true,
+      inst: [["FM RATIO", .1], ["FM IDX", 0], ["ATK", .02], ["DECAY", .1], ["RELEASE", .7], ["PORTA", 0], ["LP CUT", .2], ["LP Q", .3]], extra: "POLY" },
+  ];
+  const RY = 80, RH = 133;
+  PISTAS.forEach((P, i) => {
+    const y = RY + i * RH, c = COL[i], r = i + 1;
+    el("rect", { x: 4, y, width: 795, height: RH - 4, rx: 3, fill: "#121314", stroke: "#26292b" });
+    el("rect", { x: 4, y, width: 2.5, height: RH - 4, fill: c });
+    // cabecera de pista
+    ctl("head" + r, "T" + r + " " + P.n + ": anillo, MIDI de pista, mute / solo / copiar", (g) => {
+      txt(12, y + 15, "T" + r, { "text-anchor": "start", fill: c, "font-size": 11, "font-weight": 600 }, g);
+      txt(30, y + 15, P.n, { "text-anchor": "start", "font-size": 6.8, fill: TXT }, g);
+      txt(30, y + 26, "CYC 0", { "text-anchor": "start", "font-size": 6.5 }, g);
+      const pat = euclid(16, Math.min(P.pul, 16), P.rot % 16);
+      pat.forEach((v, k) => { const a = k / 16 * 2 * Math.PI; el("circle", { cx: 30 + 16 * Math.sin(a), cy: y + 50 - 16 * Math.cos(a), r: v ? 2.6 : 1.6, fill: v ? c : "#3a3d3f" }, g); });
+      txt(30, y + 53, P.pul + "/" + P.steps, { "font-size": 6, fill: TXT }, g);
+      txt(62, y + 34, "CH  NT  VL", { "font-size": 5.8 }, g);
+      [P.ch, P.nt, P.vl].forEach((v, k) => { el("rect", { x: 50 + k * 13, y: y + 38, width: 12, height: 11, fill: "#1b1d1f", stroke: "#2c2f31" }, g); txt(56 + k * 13, y + 46, String(v), { "font-size": 5.8, fill: TXT }, g); });
+      boton(16, y + 84, 26, 12, "M", false, g); boton(46, y + 84, 26, 12, "S", false, g);
+      boton(16, y + 101, 26, 12, "CPY", false, g); boton(46, y + 101, 26, 12, "PST", false, g);
+    }, { x: 8, y: y + 2, width: 82, height: RH - 8 });
+    // secuencia
+    zona("seq" + r, "T" + r + " SECUENCIA", 94, y + 3, 262, RH - 10, "SECUENCIA", c);
+    const g = C["seq" + r].g;
+    [["SEQ LEN", .2], ["EU STEPS", .3], ["PULSES", .15], ["ROTATE", .1]].forEach(([l, v], k) => knob(114 + k * 38, y + 36, l, c, g, v));
+    [["PROB%", 1], ["RND", 0], ["BURST", .5], ["B.PULS", .2], ["B.ROT", .6]].forEach(([l, v], k) => knob(114 + k * 38, y + 74, l, c, g, v));
+    txt(288, y + 25, "RATIO", { "font-size": 6.5 }, g); boton(272, y + 29, 34, 13, P.ratio + " ▾", false, g);
+    el("rect", { x: 272, y: y + 47, width: 6, height: 6, fill: "none", stroke: "#4a4d50" }, g); txt(282, y + 53, "LOCK", { "text-anchor": "start", "font-size": 6.2 }, g);
+    boton(312, y + 60, 18, 12, "SUB", !!P.subOn, g); boton(332, y + 60, 20, 12, "BITE", !!P.bite, g, "#d2443f");
+    boton(312, y + 78, 40, 12, P.sub + " ▾", false, g);
+    const pat = euclid(P.steps, P.pul, P.rot % P.steps).slice(0, 16);
+    pat.forEach((v, k) => el("rect", { x: 104 + k * 15, y: y + 98, width: 12, height: 10, fill: v ? c : "#202224", opacity: v ? .85 : 1 }, g));
+    // instrumento
+    zona("inst" + r, "T" + r + " instrumento " + P.n, 360, y + 3, 280, RH - 10, P.n, c);
+    const gi = C["inst" + r].g;
+    P.inst.forEach(([l, v], k) => knob(386 + k * 33, y + 36, l, c, gi, v));
+    if (P.inst2) P.inst2.forEach(([l, v], k) => knob(386 + k * 33, y + 74, l, c, gi, v));
+    if (P.extra === "RUMBLE") { txt(372, y + 104, "RUMBLE sub-capa", { "text-anchor": "start", fill: TURQ, "font-size": 6.5 }, gi); ["LEVEL", "DECAY", "TONE", "DRIVE", "DUCK"].forEach((l, k) => txt(460 + k * 34, y + 104, l, { "font-size": 6 }, gi)); }
+    if (P.extra === "FM") { boton(372, y + 60, 50, 12, "CHROMATIC ▾", false, gi); txt(440, y + 57, "ROOT", { "font-size": 6.2 }, gi); boton(430, y + 60, 20, 12, "12", false, gi); knob(476, y + 74, "PITCH CUR", c, gi, 1); txt(538, y + 57, "MELODY MODE", { "font-size": 6.2 }, gi); boton(504, y + 60, 34, 12, "CURSOR", true, gi); boton(540, y + 60, 34, 12, "RANDOM", false, gi); txt(380, y + 104, "BUF SIZE", { "text-anchor": "start", "font-size": 6.2 }, gi); boton(416, y + 96, 30, 12, "2 bar ▾", false, gi); boton(452, y + 96, 40, 12, "CAPTURE", false, gi); txt(500, y + 104, "always recording", { "text-anchor": "start", "font-size": 6 }, gi); }
+    if (P.extra === "POLY") { txt(390, y + 57, "MODE", { "font-size": 6.2 }, gi); boton(372, y + 60, 34, 12, "UNISON", true, gi); boton(408, y + 60, 30, 12, "CHORD", false, gi); knob(456, y + 74, "VOICES", c, gi, .5); knob(490, y + 74, "DETUNE", c, gi, .3); txt(372, y + 104, "PATTERN", { "text-anchor": "start", "font-size": 6.2 }, gi); el("rect", { x: 404, y: y + 95, width: 228, height: 13, fill: "#141516", stroke: "#2c2f31" }, gi); txt(410, y + 104.5, "b1  b3  b2 ~  C4 ~ ~ B4", { "text-anchor": "start", fill: c, "font-size": 7 }, gi); }
+    if (P.extra === "OPEN") { txt(580, y + 25, "OPEN", { "font-size": 6.5 }, gi); el("rect", { x: 576, y: y + 32, width: 8, height: 8, fill: "none", stroke: "#4a4d50" }, gi); }
+    // mezcla
+    zona("mix" + r, "T" + r + " MEZCLA", 644, y + 3, 152, RH - 10, "MEZCLA", c);
+    const gm = C["mix" + r].g;
+    knob(662, y + 36, "LEVEL", c, gm, .8); knob(694, y + 36, "PAN", c, gm, .5);
+    txt(746, y + 25, "SALIDA", { "font-size": 6.2 }, gm); boton(718, y + 29, 28, 12, "MASTER", true, gm); boton(748, y + 29, 24, 12, "COMP", false, gm);
+    txt(650, y + 60, "ENVÍOS", { "text-anchor": "start", "font-size": 6.2 }, gm);
+    ["ROOM", "HALL", "CATH", "DELAY"].forEach((l, k) => knob(662 + k * 30, y + 80, l, c, gm, 0));
+    txt(778, y + 56, "HP LP", { "font-size": 6 }, gm);
+    txt(716, y + 106, "CRUSH · BITS · RATE · MIX", { "font-size": 6 }, gm);
+  });
+
+  // ---------- columna derecha ----------
+  zona("ret", "RETORNOS", 804, RY, 192, 236, "RETORNOS");
+  const gr = C.ret.g;
+  ["ROOM", "HALL", "CATHEDRAL"].forEach((l, k) => { const y = RY + 34 + k * 52; txt(814, y, l, { "text-anchor": "start", "font-size": 6.8, fill: TXT }, gr); knob(824, y + 22, "RETURN", TURQ, gr, 1); knob(856, y + 22, "DECAY", TURQ, gr, .3); knob(888, y + 22, "PRE", TURQ, gr, .1); boton(912, y + 14, 36, 12, "MASTER", k < 2, gr); boton(950, y + 14, 30, 12, "COMP", k === 2, gr); });
+  { const y = RY + 190; txt(814, y, "DELAY", { "text-anchor": "start", "font-size": 6.8, fill: TXT }, gr); boton(842, y - 8, 28, 11, "SYNC", true, gr); boton(874, y - 8, 30, 11, "1/4 ▾", false, gr); knob(824, y + 24, "TIME", TURQ, gr, .4); knob(856, y + 24, "FDBK", TURQ, gr, 0); knob(888, y + 24, "RETURN", TURQ, gr, 1); boton(912, y + 16, 36, 12, "MASTER", false, gr); boton(950, y + 16, 30, 12, "COMP", true, gr); }
+  zona("comp", "COMP BUS", 804, RY + 242, 192, 128, "COMP BUS");
+  const gc = C.comp.g;
+  txt(814, RY + 276, "SC", { "text-anchor": "start", "font-size": 6.5 }, gc); boton(830, RY + 268, 24, 12, "OFF", true, gc); boton(856, RY + 268, 26, 12, "KICK", false, gc); boton(884, RY + 268, 44, 12, "FANTASMA", false, gc); boton(930, RY + 268, 28, 12, "1/4 ▾", false, gc);
+  ["THRESH", "RATIO", "ATTACK", "RELEASE", "MAKEUP"].forEach((l, k) => knob(824 + k * 34, RY + 312, l, TURQ, gc, .4));
+  txt(900, RY + 350, "GR", { "font-size": 6.5 }, gc); el("rect", { x: 870, y: RY + 354, width: 60, height: 4, fill: "#232527" }, gc);
+  zona("mast", "MASTER (sección)", 804, RY + 376, 192, 148, "MASTER");
+  const gs = C.mast.g;
+  txt(814, RY + 408, "SAT", { "text-anchor": "start", "font-size": 6.5 }, gs); boton(832, RY + 400, 20, 12, "ON", true, gs);
+  knob(828, RY + 436, "DRIVE", TURQ, gs, 0); knob(860, RY + 436, "OUTPUT", TURQ, gs, .5);
+  txt(930, RY + 408, "FILTRO 24dB", { "font-size": 6.5 }, gs); knob(916, RY + 436, "HP", TURQ, gs, 0); knob(948, RY + 436, "LP", TURQ, gs, 1);
+  txt(814, RY + 466, "SALIDA", { "text-anchor": "start", "font-size": 6.5 }, gs); knob(828, RY + 492, "LIMIT", TURQ, gs, 0); knob(860, RY + 492, "LEVEL", TURQ, gs, .85);
+
+  function pintar(hl = {}) { for (const id in C) C[id].g.classList.toggle("on", id in hl); }
+  window.__EU_C = C;
+  window.__EU_pintar = pintar;
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const C = window.__EU_C, pintar = window.__EU_pintar;
+  const CMD_INSTALL = 'cd "$HOME/_LAB/Devices/EUCL" && git fetch origin claude/project-thread-1pjejz && git checkout -B eucl FETCH_HEAD && zsh desktop/mac/Compilar.command';
+  const CMD_NODE = "brew install node";
+  const T = (o) => o;
+  const tabla = (filas) => "<table><tr><th>CC</th><th>Qué mueve</th></tr>" + filas.map((f) => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join("") + "</table>";
+
+  const CZ = oscCintas({ id: "eucl-x4", svg: null, groups: [
+    { name: "Controlador MIDI → CTRL IN (CC fijos)", fill: "#F4F1EA", ink: "#0D0D0C", list: [
+      [null, null, "T1 PULSOS", "perilla que manda CC 12", "pulsos euclídeos del kick"],
+      [null, null, "T1 ROTAR", "perilla que manda CC 13", "rota el patrón del kick"],
+      [null, null, "T1 DECAY", "perilla que manda CC 17", "caída del kick"],
+      [null, null, "T2 PULSOS", "perilla que manda CC 32", "pulsos del hihat"],
+      [null, null, "T2 ROTAR", "perilla que manda CC 33", "rota el hihat"],
+      [null, null, "T3 PULSOS", "perilla que manda CC 52", "pulsos del mono FM"],
+      [null, null, "T3 PITCH", "perilla que manda CC 57", "PITCH CUR del mono FM (nota en la escala)"],
+      [null, null, "T4 PULSOS", "perilla que manda CC 72", "pulsos del poly FM"],
+      [null, null, "T4 LP CUT", "perilla que manda CC 78", "filtro del poly FM"],
+      [null, null, "DLY MIX", "perilla que manda CC 88", "mezcla del delay"],
+      [null, null, "MASTER", "perilla que manda CC 100", "volumen master"],
+    ] },
+    { name: "Controlador MIDI → MOD IN (matriz)", fill: "#00B3A4", ink: "#0D0D0C", list: [
+      [null, null, "MOD 1-8", "perillas que mandan CC 1 a 8", "filas 1-8 de la matriz MOD (lo que cada una mueve lo decides en la matriz)"],
+      [null, null, "MOD 9-16", "perillas que mandan CC 9 a 16", "filas 9-16 de la matriz MOD"],
+    ] },
+  ], note: "EUCL x4 es una app: no lleva cintas en ningún panel. Estas cintas son para el controlador MIDI con el que la manejes (una por línea, para la etiquetadora de 9 o 12 mm)." });
+
+  const CATS = [
+    { id: "basico", n: "Básico", acts: [
+      T({ t: "Instalar o actualizar", k: "Básico", hl: {},
+        steps: ["Una sola vez, instala Node: <code>brew install node</code>.", "Copia el comando: baja la app v0.3.1 al repo de tu Mac (<code>$HOME/_LAB/Devices/EUCL</code>), la compila y la deja en <b>/Applications/EUCL.app</b>, en lugar de la anterior.", "La primera vez descarga Electron (1-2 min). Al terminar se abre sola."],
+        cmd: CMD_INSTALL,
+        tip: "Si macOS no deja abrirla: clic derecho sobre EUCL.app → Abrir → Abrir (solo la primera vez). Cuando la v0.3.1 pase a la rama principal, para actualizar basta con <code>zsh \"$HOME/_LAB/Devices/EUCL/desktop/mac/Actualizar.command\"</code>." }),
+      T({ t: "Elegir salida de audio y buffer", k: "Básico", hl: { ajustes: 1 },
+        steps: ["Abre <b>AJUSTES</b> (⌘, o el botón arriba a la derecha) → pestaña <b>AUDIO</b>. También está en el menú <b>Audio</b>.", "<b>Salida</b>: cualquier interfaz. Cambia al momento. Si salen como «Salida 1, 2…», pulsa <i>Ver nombres de las salidas</i> (macOS pide permiso de micrófono solo para dar los nombres).", "<b>Buffer</b>: 128 = mínima latencia; si hay cortes, sube a 256 o 512.", "<b>Frecuencia</b>: Auto usa la de la interfaz. Buffer y frecuencia se aplican con <b>Aplicar y recargar</b>: guarda antes el preset."] }),
+      T({ t: "Play, stop y tempo", k: "Básico", hl: { play: 1, bpm: 1 },
+        steps: ["<b>PLAY</b> arranca y para. Tecla <b>espacio</b> = play / stop.", "<b>BPM</b>: flechas ▲▼ (con Shift ±10) o las flechas del teclado ↑ ↓ (Shift = ±10).", "Con clock externo el tempo lo manda el otro equipo (ver MIDI y clock)."] }),
+      T({ t: "Vista escritorio y escala", k: "Básico", hl: { tabpistas: 1, tabmod: 1 },
+        steps: ["<b>Ver → Vista escritorio</b> (⌘1, viene activada): las 4 pistas, retornos, comp bus y master a la vez, sin scroll.", "<b>Ajustar a la ventana</b> (⌘0): la escala se calcula sola según el tamaño de la ventana. Desde v0.3.1 se recalcula al soltar la ventana, sin saltos de audio.", "<b>Matriz MOD abajo</b> (⌘⇧M): pistas y matriz a la vez, para pantallas grandes. La matriz se ve siempre a tamaño legible.", "Pestañas: <b>PISTAS</b> (⌘2) y <b>MOD</b> (⌘3)."] }),
+      T({ t: "Teclado y perillas", k: "Básico", hl: {},
+        lay: [["Espacio", "play / stop"], ["↑ ↓", "BPM ±1 (Shift ±10)"], ["1 – 4", "mute de T1 a T4"], ["⌘1 / ⌘0", "vista escritorio / ajustar a la ventana"], ["⌘⇧M", "matriz MOD abajo"], ["⌘K", "clock interno / externo"], ["⌘,", "ajustes"]],
+        steps: ["Perillas: arrastra arriba / abajo, Shift = fino, rueda del ratón, doble clic = valor por defecto.", "Un punto ámbar en una perilla = ese valor lo está moviendo la matriz MOD."] }),
+    ] },
+    { id: "secuencia", n: "Secuencia", acts: [
+      T({ t: "Ritmo euclídeo", k: "Secuencia", hl: { seq1: 1, head1: 1 },
+        steps: ["<b>EU STEPS</b> = pasos del ciclo euclídeo; <b>PULSES</b> = cuántos golpes se reparten lo más parejo posible; <b>ROTATE</b> = gira el patrón.", "El anillo de la izquierda dibuja el patrón y la fila de cuadros de abajo los pasos (el que suena se ilumina).", "Cada pista tiene su color: T1 kick ámbar, T2 hihat oliva, T3 mono FM pino, T4 poly FM verde."] }),
+      T({ t: "SEQ LEN y polirritmos", k: "Secuencia", hl: { seq3: 1 },
+        steps: ["<b>SEQ LEN</b> (1-64) es lo que dura la secuencia antes de volver a empezar; <b>EU STEPS</b> es el largo del patrón euclídeo.", "Si son distintos, el patrón se desplaza contra el compás: por ejemplo T3 con SEQ LEN 16 y EU STEPS 23 suena cada vuelta distinto.", "<b>CYC</b> (debajo del nombre de la pista) cuenta las vueltas de la secuencia."] }),
+      T({ t: "Velocidad de la pista (RATIO)", k: "Secuencia", hl: { seq2: 1 },
+        steps: ["<b>RATIO</b> cambia la velocidad de esa pista: ×5, ×4, ×3, ×2, ×1, /2, /3, /4, /5.", "×1 = semicorcheas. ×2 = el doble de rápido; /2 = la mitad.", "Con reloj externo los ratios ×3 y ×5 se reparten parejos."] }),
+      T({ t: "Probabilidad y azar", k: "Secuencia", hl: { seq1: 1, mrnd: 1 },
+        steps: ["<b>PROB%</b>: probabilidad de que suene cada golpe.", "<b>RND</b>: cuánto varía esa probabilidad (y en el mono FM con melodía RANDOM, qué nota sale).", "<b>LOCK</b>: congela el azar. El resultado se repite igual cada vuelta.", "<b>M.RND</b> (arriba): pone el mismo RND en las 4 pistas a la vez."] }),
+      T({ t: "Burst: ráfagas", k: "Secuencia", hl: { seq1: 1 },
+        steps: ["<b>BURST</b>: cuántas notas tiene cada ráfaga (1-8).", "<b>B.PULS</b>: otro euclídeo sobre los golpes activos, que decide qué golpes hacen ráfaga. <b>B.ROT</b> lo rota.", "<b>SUB</b>: las N notas caben dentro del paso (subdivisión elegida abajo: 1/16, 1/6, STEP…).", "<b>BITE</b>: la ráfaga se come los pasos siguientes, que no suenan. SUB y BITE no van a la vez.", "Las ráfagas también salen por MIDI."] }),
+      T({ t: "Mute, solo, copiar pista", k: "Secuencia", hl: { head1: 1, head2: 1, head3: 1, head4: 1 },
+        steps: ["<b>M</b> = mute (también las teclas 1-4). <b>S</b> = solo.", "<b>CPY</b> copia la pista y <b>PST</b> la pega en otra."] }),
+      T({ t: "MIDI de cada pista", k: "Secuencia", hl: { head1: 1 },
+        steps: ["<b>CH</b> = canal MIDI de la pista, <b>NT</b> = nota (en el kick y el hihat), <b>VL</b> = velocity.", "Cada pista manda sus notas por el MIDI OUT general, a la vez que su propio sonido.", "Si solo quieres el MIDI (p. ej. para tocar un Model:Cycles), baja el LEVEL de esa pista."] }),
+    ] },
+    { id: "sonidos", n: "Instrumentos", acts: [
+      T({ t: "T1 · Kick 909", k: "Instrumentos", hl: { inst1: 1 },
+        steps: ["<b>PITCH↑</b> = desde dónde cae el tono; <b>TONE</b> = nota final; <b>SW DEC</b> = cuánto tarda la caída; <b>SW AMT</b> = cuánto sube; <b>SW REL</b> = cómo suelta el barrido.", "<b>DECAY</b>, <b>DRIVE</b>, filtro <b>LP CUT</b> / <b>LP Q</b> con envolvente <b>ENV AMT</b> / <b>ENV DEC</b>.", "<b>CLK ON</b> enciende el click del golpe; <b>CLICK</b> nivel y <b>C.TONE</b> su tono.", "<b>RUMBLE</b> (sub-capa): el kick alimenta una sala oscura con LEVEL, DECAY, TONE, DRIVE y DUCK (cuánto se agacha bajo el golpe)."] }),
+      T({ t: "T2 · Hihat", k: "Instrumentos", hl: { inst2: 1 },
+        steps: ["<b>COLOR</b> y <b>TONE</b> = timbre del ruido; <b>DECAY</b> = cerrado; <b>OPEN DEC</b> = abierto.", "<b>OPEN</b> = hihat abierto.", "<b>FLAM</b> (1-4 capas) y <b>F.TIME</b> = separación entre capas."] }),
+      T({ t: "T3 · Mono FM y melodía", k: "Instrumentos", hl: { inst3: 1 },
+        steps: ["<b>OSC</b> SIN / SAW / SQR, <b>FM RATIO</b>, <b>FM IDX</b>, <b>DECAY</b>, <b>RELEASE</b>, <b>GLIDE</b>, filtro con envolvente.", "<b>SCALE</b> y <b>ROOT</b> = escala y nota base.", "<b>MELODY MODE</b>: <b>CURSOR</b> = la nota la elige <b>PITCH CUR</b> (0-127 → nota de la escala); <b>RANDOM</b> = paseo por la escala con el RND de la pista.", "<b>CAPTURE</b> congela la frase que estaba grabando (siempre graba las últimas <b>BUF SIZE</b> vueltas) y la repite; <b>FREE</b> vuelve al pitch cursor."] }),
+      T({ t: "T4 · Poly FM y patrón", k: "Instrumentos", hl: { inst4: 1 },
+        steps: ["<b>PATTERN</b>: las notas en mini-notación. <code>c3 d#4 ~</code> nota / silencio · <code>60 72</code> MIDI directo · <code>c3*3</code> repetir · <code>[c3 e3]</code> subdividir el paso · <code>&lt;c3 e3&gt;</code> alternar por ciclo.", "<b>MODE</b>: <b>UNISON</b> (voces desafinadas con <b>DETUNE</b>) o <b>CHORD</b> (intervalos en semitonos, p. ej. <code>0,4,7</code> = tríada mayor). <b>VOICES</b> = cuántas.", "<b>FM RATIO</b>, <b>FM IDX</b>, <b>ATK</b>, <b>DECAY</b>, <b>RELEASE</b>, <b>PORTA</b>, <b>LP CUT</b>, <b>LP Q</b>, <b>ENV AMT</b>, <b>F.ATK</b>, <b>F.DEC</b>."] }),
+    ] },
+    { id: "mezcla", n: "Mezcla y FX", acts: [
+      T({ t: "Canal de cada pista", k: "Mezcla y FX", hl: { mix1: 1, mix2: 1, mix3: 1, mix4: 1 },
+        steps: ["Orden del canal: <b>HP → LP → CRUSH → PAN → LEVEL</b> (mute / solo) → salida.", "<b>SALIDA</b>: <b>MASTER</b> directo o <b>COMP</b> (pasa por el comp bus).", "<b>CRUSH</b>: ON, <b>BITS</b>, <b>RATE</b>, <b>MIX</b>.", "Medidor en cada canal."] }),
+      T({ t: "Envíos y retornos", k: "Mezcla y FX", hl: { mix1: 1, ret: 1 },
+        steps: ["Cada pista tiene envíos post-fader a <b>ROOM</b>, <b>HALL</b>, <b>CATH</b> (cathedral) y <b>DELAY</b>.", "En RETORNOS cada sala tiene <b>RETURN</b> (nivel), <b>DECAY</b> y <b>PRE</b> (predelay). Room ~1 s, Hall ~3,5 s, Cathedral 8 s hasta 20 s.", "<b>DELAY</b>: <b>SYNC</b> hace que TIME salte entre subdivisiones del tempo (1/4, 1/8…); <b>FDBK</b> = repeticiones.", "Cada retorno puede ir a <b>MASTER</b> o al <b>COMP</b>. Todos tienen medidor."] }),
+      T({ t: "Comp bus y sidechain", k: "Mezcla y FX", hl: { comp: 1 },
+        steps: ["Las pistas y retornos con salida COMP pasan por este compresor: <b>THRESH</b>, <b>RATIO</b>, <b>ATTACK</b>, <b>RELEASE</b>, <b>MAKEUP</b>; <b>GR</b> muestra cuánto comprime.", "<b>SC</b> (sidechain): <b>OFF</b>, <b>KICK</b> (el kick solo como llave, no se mezcla dentro) o <b>FANTASMA</b> (un kick que no suena, a 1/1, 1/2 o 1/4) para bombear aunque el kick esté en mute."] }),
+      T({ t: "Master", k: "Mezcla y FX", hl: { mast: 1, master: 1 },
+        steps: ["Orden: <b>SAT</b> (saturador: DRIVE, OUTPUT) → <b>FILTRO 24 dB</b> (HP, LP, para toda la mezcla) → <b>LIMIT</b> (empuje 0 a +12 dB contra un techo de −0,3 dBFS) → <b>LEVEL</b>.", "La perilla <b>MASTER</b> de la cabecera es el mismo nivel, siempre a mano."] }),
+    ] },
+    { id: "presets", n: "Presets", acts: [
+      T({ t: "Guardar y cargar", k: "Presets", hl: { presets: 1 },
+        steps: ["Escribe un nombre y pulsa <b>GUARDAR</b>. Elige antes dónde: <b>LOCAL</b> (en este Mac) o <b>NUBE</b>.", "<b>ACTUALIZAR</b> sobrescribe el preset activo con lo que suena ahora.", "<b>LISTA</b> abre los presets: clic = cargar; doble clic = renombrar.", "Menú <b>Presets</b>: ⌘S guardar, ⌘⇧S guardar como, ⌘L lista, ⌘E exportar, ⌘O importar."] }),
+      T({ t: "Nube de presets", k: "Presets", hl: { nube: 1, presets: 1 },
+        steps: ["Los presets de la <b>NUBE</b> los puede ver todo el mundo, pero solo tu cuenta puede guardar, renombrar o borrar.", "<b>ENTRAR</b> para iniciar sesión. Sin internet, LOCAL sigue funcionando.", "<b>EXPORT / IMPORT</b>: copia de seguridad en un archivo .json."] }),
+      T({ t: "Morph y matriz", k: "Presets", hl: { morph: 1 },
+        steps: ["<b>MORPH</b> (0-4 s): al cargar un preset, los valores van llegando poco a poco en ese tiempo (también nivel, pan, filtros, salida y envíos).", "<b>CARGAR MOD</b>: marcado, el preset trae su matriz MOD; desmarcado, conservas la matriz que tienes."] }),
+      T({ t: "Cambiar preset por MIDI", k: "Presets", hl: { midi: 1 },
+        steps: ["Un <b>Program Change</b> por CTRL IN carga un preset: primero busca en la NUBE (en orden de creación) y, si no hay, en LOCAL.", "PC 0 = el primero de la lista."] }),
+    ] },
+    { id: "midi", n: "MIDI y clock", acts: [
+      T({ t: "Puertos MIDI", k: "MIDI y clock", hl: { midi: 1, ajustes: 1 },
+        steps: ["AJUSTES → <b>MIDI</b> (o menú MIDI): <b>MIDI OUT</b> = notas, CC y clock; <b>CTRL IN</b> = control (CC fijos y Program Change) y clock; <b>MOD IN</b> = CC para la matriz.", "La app crea un puerto virtual <b>EUCL</b> (entrada y salida) que Ableton ve sin IAC, con su propio reloj de tiempo real. Además aparecen todas las interfaces del Mac.", "<b>OFS</b> (ms): adelanta o atrasa el MIDI OUT para que cuadre con el audio.", "En la barra: LEDs IN1, IN2, OUT y el estado del CLOCK."] }),
+      T({ t: "Con Ableton Live", k: "MIDI y clock", hl: { midi: 1 },
+        steps: ["<b>EUCL toca instrumentos de Live</b>: MIDI OUT = EUCL (virtual). En la pista de Live, MIDI From = EUCL y el canal de la pista de EUCL; activa Track en la entrada EUCL.", "<b>EUCL maestro</b>: CLK OUT = ON y Sync en la entrada EUCL de Live.", "<b>Live maestro</b>: Sync en la salida EUCL de Live; en EUCL, clock EXTERNO con entrada EUCL (virtual).", "Hardware (Model:Cycles, Tetra…): elígelo directamente en MIDI OUT."] }),
+      T({ t: "Clock externo", k: "MIDI y clock", hl: { clk: 1, ajustes: 1 },
+        steps: ["AJUSTES → <b>CLOCK</b>: <b>FUENTE</b> INTERNO / EXTERNO (se recuerda al abrir). ⌘K cambia entre los dos.", "<b>ENTRADA DE CLOCK</b>: cualquier entrada (p. ej. EUCL virtual desde Live) o «la misma que CTRL IN». Con una entrada propia, el clock que llegue por CTRL IN se ignora: nunca dos relojes a la vez.", "Muestra si llega señal y el BPM que recibe. Con START de Live arranca; con STOP se pausa y sigue en su sitio (Continue y Song Position)."] }),
+      T({ t: "Clock out", k: "MIDI y clock", hl: { clkout: 1 },
+        steps: ["<b>CLK OUT</b> = ON: manda clock 24 PPQN + Start / Stop por el MIDI OUT.", "En EXTERNO reenvía el clock que recibe (thru)."] }),
+      T({ t: "CC fijos (CTRL IN)", k: "MIDI y clock", hl: { midi: 1 },
+        steps: ["Estos CC llegan por <b>CTRL IN</b> en cualquier canal y mueven siempre lo mismo:"],
+        html: tabla([["10-16", "T1: SEQ LEN, EU STEPS, PULSES, ROTATE, PROB, RND, RATIO"], ["17-25", "T1 kick: DECAY, PITCH↑, TONE, SW DEC, DRIVE, LP CUT, LP Q, ENV AMT, ENV DEC"], ["26-28", "T1 burst: BURST, B.PULS, B.ROT"], ["30-36", "T2: SEQ LEN, EU STEPS, PULSES, ROTATE, PROB, RND, RATIO"], ["37-42", "T2 hihat: DECAY, OPEN DEC, COLOR, TONE, FLAM, F.TIME"], ["43-45", "T2 burst: BURST, B.PULS, B.ROT"], ["50-56", "T3: SEQ LEN, EU STEPS, PULSES, ROTATE, PROB, RND, RATIO"], ["57", "T3 PITCH CUR"], ["58-67", "T3 FM: FM RATIO, FM IDX, DECAY, RELEASE, GLIDE, LP CUT, LP Q, ENV AMT, F.DEC, F.REL"], ["68-69", "T3 burst: BURST, B.PULS"], ["70-74", "T4: SEQ LEN, EU STEPS, PULSES, ROTATE, PROB"], ["75-79", "T4 poly: FM RATIO, FM IDX, DETUNE, LP CUT, LP Q"], ["80-85", "ROOM, HALL, CATHEDRAL: mezcla y tamaño"], ["86-88", "DELAY: TIME, FDBK, MIX"], ["89-93", "COMP BUS: THRESH, RATIO, ATTACK, RELEASE, MAKEUP"], ["100-104", "MASTER: nivel, SAT, HP, LP, LIMIT"]]) }),
+      T({ t: "Matriz MOD", k: "MIDI y clock", hl: { tabmod: 1 },
+        steps: ["Pestaña <b>MOD</b> (⌘3) o abajo con ⌘⇧M: 16 filas, una por CC <b>1 a 16</b> que entran por MOD IN (o CTRL IN).", "En cada celda arrastra ↑↓ para elegir cuánto mueve ese CC el parámetro de la columna (−100 % a +100 %). Doble clic limpia la celda.", "Modo de cada fila: <b>SUMA</b> desplaza sobre el valor de la perilla; <b>RPLZ</b> lleva el parámetro por todo su rango.", "Páginas <b>CC 1-8</b> y <b>CC 9-16</b>."] }),
+    ] },
+    { id: "cintas", n: "Poner cintas", acts: [
+      T({ t: "Cintas para tu controlador", k: "Poner cintas", hl: {}, cintas: 1,
+        steps: ["EUCL x4 es una app: no hay panel que etiquetar.", "Si la manejas con un controlador MIDI, pon estas cintas en sus perillas según el CC que manden (ver «CC fijos» y «Matriz MOD»)."] }),
+    ] },
+  ];
+
+  const cats = document.getElementById("cats"), acts = document.getElementById("acts"), card = document.getElementById("card");
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function ficha(a) {
+    let h = `<div class="kicker">${esc(a.k)}</div><h2>${esc(a.t)}</h2>`;
+    if (a.steps) h += "<ol>" + a.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>";
+    if (a.lay) h += '<dl class="lay">' + a.lay.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("") + "</dl>";
+    if (a.html) h += a.html;
+    if (a.cmd) h += `<div class="cmd"><pre>${esc(CMD_NODE)}</pre><button type="button" data-c="${esc(CMD_NODE)}">Copiar</button></div><div class="cmd"><pre>${esc(a.cmd)}</pre><button type="button" data-c="${esc(a.cmd)}">Copiar</button></div>`;
+    if (a.tip) h += `<p class="tip">${a.tip}</p>`;
+    if (a.cintas) h += CZ.html();
+    card.innerHTML = h;
+    card.querySelectorAll(".cmd button").forEach((b) => b.onclick = () => navigator.clipboard.writeText(b.dataset.c).then(() => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1400); }));
+    pintar(a.hl);
+    if (a.cintas) CZ.bind(card);
+  }
+  function elegirAct(cat, i) { [...acts.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); ficha(cat.acts[i]); }
+  function elegirCat(id, ai) {
+    const cat = CATS.find((c) => c.id === id);
+    [...cats.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    acts.innerHTML = "";
+    cat.acts.forEach((a, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.t; b.onclick = () => elegirAct(cat, i); acts.appendChild(b); });
+    elegirAct(cat, ai || 0);
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  CATS.forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.n; b.dataset.id = c.id; b.onclick = () => elegirCat(c.id); cats.appendChild(b); });
+
+  // tocar una zona de la app: abre la acción que la usa
+  const DE = {};
+  CATS.forEach((c) => c.acts.forEach((a, i) => Object.keys(a.hl || {}).forEach((id) => { if (!DE[id]) DE[id] = [c.id, i]; })));
+  const ALIAS = (id) => id.replace(/^(seq|inst|mix|head)([2-4])$/, (m, p, n) => (p === "inst" ? m : p + "1"));
+  for (const id in C) {
+    const go = () => { const d = DE[id] || DE[ALIAS(id)]; if (d) elegirCat(d[0], d[1]); };
+    C[id].g.addEventListener("click", go);
+    C[id].g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+  const h = location.hash.slice(1);
+  elegirCat(CATS.some((c) => c.id === h) ? h : "basico", 0);
+})();
+</script>
+</body>
+</html>
