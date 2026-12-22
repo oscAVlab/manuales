@@ -1,7 +1,7 @@
 {
   "titulo": "osc[AV]lab MK3",
   "subtitulo": "Maschine MK3 → Ableton Live",
-  "version": "v0.16",
+  "version": "v0.21",
   "repo": "",
   "rama": "claude/project-thread-94nerk",
   "docs": [
@@ -9,6 +9,11 @@
       "id": "guia",
       "titulo": "Guía de uso",
       "archivo": "docs/GUIA.md"
+    },
+    {
+      "id": "acciones",
+      "titulo": "Acciones escritas",
+      "archivo": "docs/ACCIONES.md"
     },
     {
       "id": "instalar",

@@ -5,11 +5,13 @@ Para instalar o actualizar, mira [INSTALAR.md](INSTALAR.md). Para entender cómo
 
 ## Las pantallas (v0.16)
 
+> v0.17 a v0.21 solo se han probado en simulación, aún no con la MK3 real.
+
 Cada pantalla puede tener **su propio modo**, o un modo puede ocupar **las dos**.
 
 ```
  ┌──────────── pantalla izquierda ────────────┬──────────── pantalla derecha ─────────────┐
- │ [1] [2]   ž   [3] [4]  acciones de su modo  │ [5] [6] [7] [8]  acciones de su modo      │
+ │ [1] [2] [∧∨] [3] [4]  acciones de su modo  │ [5] [6] [7] [8]  acciones de su modo      │
  │ ARRANGEMENT   knobs 1-4                     │ CLIP   knobs 1-4              PADS: modo  │
  │                                             │                                           │
  │        vista del modo de la izquierda       │       vista del modo de la derecha        │
@@ -25,8 +27,7 @@ Cada pantalla puede tener **su propio modo**, o un modo puede ocupar **las dos**
   cambia qué 4 se ven.
 - **Un modo en las dos**: 8 botones y 8 knobs para ese modo.
 - Nada cruza el hueco del medio: los textos y avisos van cada uno en su pantalla.
-- La **ž** de arriba al centro de la izquierda es la firma.
-- v0.16 solo se ha probado en simulación, aún no con la MK3 real.
+- Arriba al centro de la izquierda va la **marca osc[AV]lab** en mini (corchetes + onda). El color de acento es el turquesa de la marca (#00B3A4).
 
 ### Elegir pantalla y modo
 
@@ -124,6 +125,23 @@ Los knobs del clip de audio son los del modo Clip de Arsenal (start, end, loop, 
   pantalla, la curva y la GR en número.
 - **VST / AU**: automapeo en páginas con nombre. Ver abajo.
 
+### Drum Rack (v0.18)
+
+![Drum Rack](preview/preview-v018-drumrack.png)
+
+Si eliges un **Drum Rack** en DEVICE, la pantalla izquierda muestra los 16 pads con nombre y color (pad 1 abajo a la izquierda) y la derecha el pad elegido.
+
+- En pads DRUMS, **tocar un pad lo elige** en Live. Los pads siguen el banco del Drum Rack; el encoder mueve el banco.
+- **MUTE + pad** = mute de ese pad. **SOLO + pad** = solo. Botones UNMUTE TODO / UNSOLO TODO.
+- Knobs página **MIX**: volumen, pan, envíos A-D, nota de salida y choke del pad. Página **PARAMS** (botón 3): los 8 primeros parámetros del device del pad.
+- **NOTE AUTO** (mantén FIXED VEL, knob 4): al cambiar de pista, los pads pasan solos a DRUMS si tiene Drum Rack o a NOTAS si no.
+
+### Simpler (v0.18)
+
+![Simpler](preview/preview-v018-simpler.png)
+
+Con un **Simpler** elegido se ve su onda con start (verde), end (rojo) y slices (amarillo). Knobs: START, END, MODO (classic / 1-shot / slicing), en slicing SLICE POR, SENSIB y SLICE PLAY (si no, VOCES, RETRIGGER y GAIN), WARP y WARP MODO. Botones: CROP, REVERSE, + SLICE y SLICES RESET (o WARP x2 / WARP /2).
+
 ### Plugins (VST/AU)
 - **Automapeo**: los parámetros se agrupan solos en páginas con nombre.
 - **Aprender**: toca un parámetro del plugin con el ratón en Live y luego **SHIFT + gira un knob**. Se guarda en `maps/<plugin>.json`.
@@ -144,7 +162,8 @@ alguna pantalla, los pads son los efectos.
 | PAD MODE | DRUMS | Batería desde C1 (36). Velocity por presión. El encoder cambia de banco. |
 | KEYBOARD | NOTAS | Teclado en escala, cada fila sube una cuarta. CHORDS cambia la escala, el encoder la octava. |
 | SCENE | CLIPS | Lanzar clips (4 × 4). |
-| STEP | STEP | Secuenciador de 16 pasos (pone la pantalla en STEP SEQ). Otra vez = salir. |
+| STEP | STEP → MELODIC | 1ª vez: secuenciador de 16 pasos de un tono. 2ª vez: **MELODIC** (pads 9-16 = 8 pasos, pads 1-8 = notas de la escala; mantén un paso y toca notas = acorde en ese paso). 3ª vez = salir. |
+| FIXED VEL | 16 LEVELS | Los 16 pads tocan la última nota con 16 velocities distintas. |
 | PITCH | JAM | Transpone en la escala elegida. El pad 1 es el original. |
 | VARIATION | CHROMATIC | Transponer por semitonos (ver CLIP). Sin SHIFT: CHOP → LOOP → SCRUB. |
 | LOCK | SNAP | Fotos de qué clip suena en cada pista. |
@@ -155,6 +174,67 @@ alguna pantalla, los pads son los efectos.
 El mismo SHIFT + botón otra vez vuelve a CLIPS. El **pad 1 es el de abajo a la izquierda**, como en Maschine.
 
 **NOTE REPEAT**: si lo mantienes, las notas se repiten al tempo. **SHIFT + NOTE REPEAT** lo deja fijo.
+
+**CHORDS** (en NOTAS y MELODIC): cada pad toca un acorde de la escala (triada, 7ª, 9ª, sus, quintas…). Vuelve a pulsar para cambiar de tipo; hasta "sin acorde".
+
+## MPE y acciones escritas (v0.21)
+
+![Acción escrita en un locator](preview/preview-v021-accion.png)
+
+- **MPE**: mantén FIXED VEL y gira el knob 5. Cada nota va por su propio canal (2-16): la presión de cada pad mueve solo su nota y la touch strip (modo PITCH BEND) dobla solo la última nota (±48 semitonos). En Live, pon la pista en MPE (Live 11+) y un instrumento MPE (Wavetable, Drift, Meld…).
+- **Acciones escritas**: escribe acciones entre llaves en el nombre de un locator o de un clip, p. ej. `Drop {tempo 128; mute BASS off; scene 5}`. Lista completa en `docs/ACCIONES.md`.
+
+## Browser, USER y temas (v0.20)
+
+![Browser](preview/preview-v020-browser.png)
+![USER](preview/preview-v020-user.png)
+
+- **SHIFT + BROWSER = BROWSER**: el browser de Live. Encoder = moverse (SHIFT = de 8 en 8), pulsar o BROWSER = abrir carpeta / cargar en la pista elegida, encoder izquierda = atrás. Botones: categorías, PREESCUCHA, PARAR, AUTO PREV (preescucha al moverse) y DESHACER. Knob 1 = lista, knob 2 = categoría. (SHIFT + CHANNEL sigue siendo DEVICE.)
+- **Devices de Live**: ahora todos salen en páginas con nombre como los plugins, y SHIFT + knob reordena con el último parámetro tocado (se guarda por device).
+- **SHIFT + FILE = USER**:
+  - **HAZMAP**: SHIFT + knob asigna a ese knob el último parámetro que tocaste con el ratón en Live, de cualquier pista o device. Se guarda en el set.
+  - **TODAS**: toca un parámetro (p. ej. la ganancia de la banda 1 del EQ Eight) y pulsa TODAS: el knob k mueve ese parámetro en la pista k de la ventana. LIBRE = volver.
+  - **MIDI CC**: knobs = CC 20-27 y pads = notas 36-51 en canal 16 por el puerto "osc[AV]lab MK3", para mapear lo que quieras con el MIDI Map de Live (activa Remote en ese puerto).
+  - **TEMA**: MARCA (turquesa), GLOW (color de la pista elegida), MONO.
+
+## Sesión (v0.19)
+
+![Global](preview/preview-v019-global.png)
+![Presets en pads](preview/preview-v019-presets.png)
+
+| Qué | Cómo |
+|---|---|
+| **SESSION SPLIT** | SHIFT + SCENE (2ª vez). Filas 2-4: clips de 4 pistas × 3 escenas. Fila de abajo: mute de cada pista (SOLO / REC mantenido = solo / arm, SHIFT = stop). |
+| **PISTAS** | SHIFT + SCENE (3ª vez). Pads 1-8: elegir pista (MUTE / SOLO / REC + pad = toggle). 9 + MIDI, 10 + AUDIO, 11 + RETORNO, 12 MASTER, 13 DUPLICAR, 14 BORRAR (solo con ERASE mantenido), 15-16 < > pistas. |
+| **Session Select** | SELECT + pad (CLIPS o SPLIT) elige el clip sin lanzarlo. |
+| **CLIP POLY** | VARIATION hasta POLY: cada columna es una pista, cada fila un cuarto de su loop (chop en 4 pistas a la vez). |
+| **PRESETS** | SHIFT + MACRO (2ª vez): los pads eligen presets del device (bancos de 16 con el encoder). |
+| **NEW** | SHIFT + DUPLICATE: slot vacío listo para grabar (crea escena si hace falta). SHIFT + ERASE: clip MIDI vacío del largo fijo (REC + encoder). |
+| **Track lock** | LOCK: DEVICE, Drum Rack y Simpler se quedan en la pista actual aunque elijas otra. LOCK otra vez = soltar. |
+| **Master / unmute / unsolo / unarm** | Botones 5-8 en MIXER. |
+| **MIXER RETURNS / ROUTING / GLOBAL** | Páginas nuevas del botón 1 en MIXER: volumen y pan de retornos; monitor, crossfade A/B, entrada y salida; tempo, groove, cuantizaciones, último parámetro tocado, crossfader, cue y master. |
+| **Cue Snap** | En pads SONG: SELECT + pad de un locator = ese locator dispara la última foto SNAP usada al pasar el cabezal. Otra vez = quitar. |
+| **Touch strip** | MOD cambia: PITCH BEND → MOD WHEEL → MOD MUELLE → CROSSFADER → ÚLTIMO PARAM. |
+
+## Botones mantenidos = páginas de ajustes (v0.17)
+
+Mientras **mantienes** uno de estos botones, los 8 knobs cambian a su página y la pantalla lo avisa con un cartel. Si lo pulsas y sueltas sin tocar knobs, hace su acción corta.
+
+| Mantener | Knobs | Toque corto |
+|---|---|---|
+| NOTE REPEAT | rejilla, swing, gate, **arpegiador** (modo, octavas, gate), hold | repeat como antes |
+| SWING | swing del repeat, cuantizar clip (rejilla y %), groove del set, cuantización de lanzamiento y de grabación | cuantiza el clip elegido |
+| KEYBOARD | tónica, escala, layout (cuartas, terceras, secuencial…), en escala o cromático, **seguir la escala de Live 12**, acorde, mandar la escala al set | — |
+| FIXED VEL | modo de velocity (presión, fija, aleatoria, curvas), valor fijo, rango aleatorio, accent | **ACCENT** on/off (todo a 127) |
+| EVENTS | mueve, alarga, cambia velocity o tono de **todas las notas de la página** del secuenciador (o del paso mantenido) | — |
+
+## Editar notas (v0.17)
+
+![Melodic sequencer](preview/preview-v017-melodic.png)
+![Split y clip de notas](preview/preview-v017-split-clipnote.png)
+
+- **STEP / MELODIC**: mantén un paso y los knobs pasan a MOVER, LARGO, VELOCITY, PROB, TONO del paso.
+- **CLIP MIDI**: botones 7-8 = `< NOTA` / `NOTA >` eligen una nota del piano roll (sale en blanco). Los knobs 5-8 pasan a NOTA POS, LARGO, TONO y VEL. Botón 5 = SOLTAR NOTA.
 
 ## SHIFT + pad (funciones globales)
 
