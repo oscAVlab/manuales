@@ -80,11 +80,29 @@ Para instalar o actualizar, mira [INSTALAR.md](INSTALAR.md). Para entender cómo
 | MACRO | X/Y | Pad X/Y continuo según la presión. X mueve lo del knob 1 e Y lo del knob 2. |
 | VOLUME | METERS | Vúmetros de 4 pistas. Al tocar una fila pones su volumen. |
 | NOTES | NOTE CAPTURE | Toca solo las notas que ya tiene el clip MIDI. |
-| PATTERN | SONG | Locators del Arrangement: pad con locator = saltar, pad libre = crear uno, ERASE + pad = borrar. El encoder mueve por compases. |
+| PATTERN | ARRANGEMENT | Las dos pantallas muestran el Arrangement (ver abajo). Los 16 pads son 16 trozos de lo que ves: pad = llevar el cabezal ahí; mantener un pad y apretar otro = loop entre los dos. |
+| SHIFT + PATTERN | SONG | Locators del Arrangement: pad con locator = saltar, pad libre = crear uno, ERASE + pad = borrar. El encoder mueve por compases. |
 
 El **pad 1 es el de abajo a la izquierda** y el 16 el de arriba a la derecha, como en Maschine.
 
 **NOTE REPEAT**: si lo mantienes, las notas se repiten al tempo. **SHIFT + NOTE REPEAT** lo deja fijo. En ese modo la touch strip elige la velocidad.
+
+## ARRANGEMENT (botón PATTERN)
+
+![ARRANGEMENT](preview/preview-arrangement.png)
+
+- **Pantallas**: 8 pistas (las mismas de SESSION/MIXER) en carriles con sus clips del Arrangement: onda real en los
+  de audio, notas en los MIDI, nombres y colores. Arriba la regla con compases, locators (amarillo) y el loop (azul).
+  La línea azul es el cabezal. La pista elegida está resaltada.
+- **Encoder**: girar = moverse en el tiempo · SHIFT + girar = zoom · pulsar = abrir en la vista CLIP el clip de la
+  pista elegida que está bajo el cabezal (ARRANGER vuelve).
+- **Flechas / GRUPO A–H**: cambiar de pistas / elegir pista.
+- **Pads**: 16 trozos de la ventana. Pad = saltar ahí; dos pads = loop entre ellos. LEDs: blanco = cabezal,
+  color del clip de la pista elegida, azul = zona de loop.
+- **Botones 5–8**: < LOCATOR, LOCATOR >, + LOCATOR (en el cabezal), LOOP ON/OFF.
+- **Knobs**: volumen de las 8 pistas.
+- Con play y FOLLOW, la vista sigue al cabezal; al girar el encoder deja de seguir (PATTERN otra vez lo reactiva).
+- Nuevo en v0.15. Por ahora solo se ha probado con un set simulado, aún no en tu Live con la MK3.
 
 ## SHIFT + pad (funciones globales)
 
