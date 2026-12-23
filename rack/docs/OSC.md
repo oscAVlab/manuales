@@ -30,6 +30,7 @@ Reglas:
 | `/rack/meters` | 0/1 | activa / quita los medidores en la salida (el puente de la Maschine lo pide solo) |
 | `/rack/scene` | i | llama la escena (su número de PC) |
 | `/rack/bypassall` | 0/1 | BYPASS ALL |
+| `/rack/muteall` | 0/1 | MUTE ALL (siempre 1 al abrir el Rack) |
 | `/rack/tap` | — | tap tempo |
 | `/rack/show/play` · `/stop` · `/toggle` | (0/1) | transporte del SHOW |
 | `/rack/show/next` · `/prev` · `/song` | (i) | canción siguiente / anterior / número |
@@ -47,7 +48,7 @@ Las mismas direcciones con `bus` en lugar de `ch` valen para los buses (salvo so
 25 veces por segundo, sólo lo que cambió:
 
 - Las mismas direcciones de entrada con su valor: `/rack/macro/…`, `/rack/ch/N/fader`, `/db`, `/pan`, `/mute`, `/solo`, `/byp`,
-  `/rack/ch/N/macro/K`, `/rack/bus/…`, `/rack/scene`, `/rack/bypassall`.
+  `/rack/ch/N/macro/K`, `/rack/bus/…`, `/rack/scene`, `/rack/bypassall`, `/rack/muteall`.
 - SHOW: `/rack/show/song` (i), `/rack/show/songname` (s), `/rack/show/playing`, `/rack/show/rec`,
   `/rack/show/pos` (s, 5 veces por segundo), `/rack/show/tc` (s, hh:mm:ss:ff).
 - `/rack/ch/N/slot/S/bypass` (cada slot con plugin), `/rack/ch/N/send/B` (envíos, 0-1).

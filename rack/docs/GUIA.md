@@ -1,6 +1,6 @@
-# osc[AV]lab Rack — guía de uso (v1.1)
+# osc[AV]lab Rack — guía de uso (v1.5)
 
-Host de plugins AU / VST3 + consola de 8 canales y 8 buses para directo, con escenas, macros, transiciones,
+Host de plugins AU / VST3 + consola de 8 a 32 entradas y 8 o 16 buses para directo, con escenas, macros, transiciones,
 SMPTE, timeline por canción y automatización. Esta guía explica cada parte en el orden en que se suele preparar un show.
 
 Índice
@@ -55,10 +55,33 @@ zsh mac/Compilar.command
 ![consola](preview-v0.5-consola.png)
 
 - **Cabecera**: logo, versión, reloj SMPTE (clic = ajustes SYNC), TAP, interfaz y CPU. Arriba al centro, la firma ž.
-- **Barra**: AUDIO · PLUGINS · MIDI · NUEVO · ABRIR · GUARDAR · GUARDAR COMO · ↶ ↷ · LOCK SHOW ·
-  SHOW / CONSOLA / VISTA PLUGINS · CANALES y vista por bus (MAIN, BUS 2…8).
-- **Fila de macros**: 8 macros master, 8 botones, medidores PRE/POST del canal que tocas, escenas, TRANS y BYPASS ALL.
+- **Barra**: ☰ MENÚ · LOCK SHOW · SHOW / CONSOLA / VISTA PLUGINS · CANALES y vista por bus (MAIN, BUS 2…8).
+- **☰ MENÚ** (desde la v1.2, también en la barra de menús del Mac: Archivo / Edición / Ajustes):
+  Nuevo · Abrir reciente · Abrir · Guardar · Guardar como | Audio · MIDI · OSC | Plug-Ins | Deshacer · Rehacer | Lock Show.
+
+  ![menú](preview-v1.2-menu.png)
+- **Fila de macros** (dos filas):
+  · arriba, **MASTER**: 8 macros y 8 botones;
+  · abajo, **el canal o bus elegido**: sus 8 macros y sus 8 botones. Se elige tocando la tira (queda con borde de color),
+    su pestaña en VISTA PLUGINS o una de sus macros;
+  · a la derecha, medidores PRE/POST del canal elegido, escenas, TRANS, MUTE ALL y BYPASS ALL.
+- **MUTE ALL** (v1.5): silencia todos los canales y buses (nada sale por las salidas). **Siempre arranca encendido** al abrir el Rack, para que nunca suene nada sin querer: apágalo cuando quieras que suene. No se guarda en el rack y cargar un rack no lo cambia. OSC `/rack/muteall`.
+
+  ![consola v1.2](preview-v1.2-consola.png)
 - **Consola**: IN 1…8 a la izquierda, MAIN y BUS 2…8 a la derecha.
+- **Tamaño de consola** (v1.4): ☰ MENÚ > Tamaño de consola: **8x8, 16x8, 24x8, 32x8, 16x16 o 24x16**
+  (entradas x buses). Se guarda con cada rack; los racks viejos abren en 8x8 sin cambiar nada.
+  · Se ven 8 entradas y 8 buses a la vez, **por capas como en una mesa digital**: botones **IN 1-8 / 9-16 / 17-24 /
+    25-32** y **BUS 1-8 / 9-16** junto a LOCK SHOW (sólo aparecen si la consola es más grande que 8x8).
+  · La capa BUS también cambia los envíos que se ven en los canales y los botones de vista de bus de la derecha.
+  · Al elegir un canal desde una macro, VISTA PLUGINS o la Maschine, la consola salta a su capa.
+  · Si achicas la consola y algún canal que queda fuera tiene plugins, pide confirmación: esos canales dejan de sonar
+    y no se guardan con el rack (si vuelves a agrandar antes de cerrar, siguen ahí).
+  · Escenas: guardan sólo los canales y buses que existen; una escena vieja no toca los canales nuevos.
+  · Maschine MK3 (modo RACK): por ahora maneja IN 1…8 y BUS 1…8.
+
+  ![consola 24x16](preview-v1.4-consola-24x16.png)
+  ![tamaño de consola](preview-v1.4-tamano.png)
 - **VISTA PLUGINS**: los plugins de uno o dos canales abiertos dentro de la ventana (como SuperRack).
   · Barra de canales en horizontal: **clic = canal A**, **⇧ clic = canal B** (otra vez ⇧ clic o "— B" lo quita).
   · **A | B** pone los dos canales lado a lado; **A / B**, uno encima del otro.
@@ -85,13 +108,22 @@ zsh mac/Compilar.command
 - **Arrastrar** un slot a otro: mover / intercambiar. Con ⌥ (o ⌘): copiar. Se adapta a mono / estéreo.
 - Cada slot muestra la **latencia** que añade; el canal, la suma.
 - Menú del slot: abrir, bypass, presets (Program Change), canal MIDI de PC, programas del plugin,
-  "No cambiar con Program Change / escenas", **Sidechain** (sólo si el plugin tiene entrada lateral), cambiar, subir, bajar, quitar.
+  "No cambiar con Program Change / escenas", **Sidechain** (sólo si el plugin tiene entrada lateral), **Categoría**,
+  cambiar, subir, bajar, quitar.
+- **Menú de cargar plugin por marca o por categoría** (arriba del menú: "Ver por marca" / "Ver por categoría"; se recuerda).
+  La categoría sale de la que declara el plugin (los VST3 traen EQ, Dynamics, Reverb…) o de su nombre:
+  Afinación / Voz, Dinámica, EQ / Filtro, Reverb, Delay, Modulación, Distorsión / Saturación, Espacio / Imagen,
+  Medición, Restauración, Mastering, Utilidades, Instrumentos. Si no te gusta, clic derecho en un slot con ese plugin >
+  **Categoría** > elige otra o "Nueva categoría..." (se guarda en la app para todos los racks; "Automática" la quita).
 
 ## 5. Macros y botones
 
 ![editor X/Y](preview-v0.3-mapeo-xy.png)
 
-- 8 **macros master** en la fila de arriba y **8 macros en cada canal y cada bus** (las perillas pequeñas de la tira).
+- 8 **macros master** y 8 **botones master** en la fila de arriba.
+- **8 macros y 8 botones en cada canal y cada bus**: aparecen en la segunda fila al elegir el canal. Las 8 macros
+  son también las perillas pequeñas de la tira. Los botones de canal (B1…B8) funcionan como los master: conmutan o
+  son momentáneos, aprenden CC y pueden mover cualquier parámetro (útil para encender un FX sólo de ese canal).
 - Clic derecho en una macro: aprender CC, aprender parámetro (tocas un control del plugin), asignar desde la lista,
   enlazar una master a macros de canal, "no cambiar con PC".
 - Doble clic: **editor X/Y**. Cada destino es una curva de color (mínimo, máximo, forma). Arrastra puntos, doble clic
@@ -178,11 +210,19 @@ Clic en el reloj de la cabecera:
 ![show](preview-v0.8-show.png)
 
 - **Setlist** (izquierda): `+` `−` `↑` `↓`. Cada canción: nombre, hora SMPTE de inicio, duración, tempo / compás
-  (rejilla) y **audio de referencia** (arrastra el archivo o AUDIO REF...; se ve la onda, no suena).
+  (rejilla) y **audio de referencia** (arrastra el archivo o AUDIO REF...; se ve la onda).
+- **El audio de referencia puede sonar** (v1.3): debajo de AUDIO REF..., "Ref suena por IN n". Se suma a la entrada de
+  ese canal (lo nivelas con su fader, le pones plugins, lo mandas a in-ears con los envíos). Sigue al PLAY / STOP y al
+  SMPTE (si se separa más de 40 ms, se recoloca). "Ref: sólo se ve" lo deja mudo. Se guarda con el rack.
+- **Zoom**: botones **−** / **+** junto a VER TODO (se centra en el cabezal si se ve), ⌘ + rueda, o VER TODO.
+
+  ![show v1.3](preview-v1.3-show.png)
 - **Carriles de eventos**:
   - **ESCENAS**: llamar una escena, o guardar el estado actual como escena nueva en ese punto.
   - **PRESETS**: preset de un plugin concreto, o guardar uno nuevo ahí.
   - **MIDI OUT**: Program Change / CC a teclados y equipos (puerto por evento o el de por defecto).
+    El Program Change lleva **banco** opcional: Banco MSB (CC0) y/o LSB (CC32), que salen justo antes del PC.
+    Vacío = no se manda. En el timeline se ve "Banco 0/2  PC 12".
   - **MACROS**: valor de una macro, con rampa opcional en ms.
 - Cada escena / preset puede llevar su **transición** propia (la global, al instante o X ms).
 - Doble clic o clic derecho en un carril: **añadir**. Arrastrar: **mover** (pega a la rejilla; ⇧ libre).
@@ -208,7 +248,7 @@ Clic en el reloj de la cabecera:
 
 - **Deshacer / rehacer** (100 pasos): mezcla, plugins (añadir, quitar, mover, bypass, presets), parámetros tocados en la
   ventana del plugin y ediciones del timeline. Las macros, escenas, PC y automatización no llenan el historial.
-- **GUARDAR / ABRIR**: racks `.oscrack` con plugins, estados, rutas, interfaz, macros, escenas, SYNC, setlist y automatización.
+- **Guardar / Abrir** (en ☰ MENÚ; **Abrir reciente** recuerda los 12 últimos): racks `.oscrack` con plugins, estados, rutas, interfaz, macros, escenas, SYNC, setlist y automatización.
   Al cerrar se guarda solo y al abrir se precarga el último rack.
 - **LOCK SHOW**: bloquea cargar / quitar plugins, rutas, escaneo, abrir racks y editar el timeline.
   Faders, mutes, bypass, transporte y cambio de canción siguen activos.
@@ -278,6 +318,10 @@ Crea los WAV de código de tiempo (LTC, SMPTE 12M) para tus canciones, con la ho
   · *Seguidas, con hueco*: cada canción empieza al acabar la anterior + el hueco (en segundos enteros).
   · La lista muestra lo que tiene cada canción y lo **SUGERIDO**; **APLICAR HORAS** lo pone en las canciones (⌘Z deshace).
   · Avisa si dos canciones se pisan (con "SMPTE elige canción" deben tener horas distintas).
+- **Hora a mano** (v1.3): elige la canción, escribe su hora `hh:mm:ss:ff` en el formato elegido (o `hh:mm:ss`) y
+  **PONER HORA** (o Intro). Con el plan *A mano* la lista no sugiere nada: cada canción queda con la hora que le pongas.
+
+  ![LTC a mano](preview-v1.3-ltc-a-mano.png)
 - Uso típico: pones el WAV en una pista de Ableton / reproductor de stems hacia una salida, y el Rack (SHOW con fuente
   SMPTE), las luces y el vídeo siguen esa hora.
 - Los ajustes se guardan con el rack.
