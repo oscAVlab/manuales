@@ -97,7 +97,7 @@ Cómo sabe que hay versión nueva: en la carpeta de cada app en `$HOME/_LAB/Devi
 | Maschine MK3 y script de Live | `Maschine MOD` | `mac/Actualizar.command` |
 | EUCL x4 | `EUCL` | `desktop/mac/Actualizar.command` |
 | Bomba del Chota | `Bomba` | `mac/Actualizar.command` |
-| LTC | `LTC` | `app/mac/Actualizar.command` |
+| LTC | `LTC generator` (o `LTC`) | `app/mac/Actualizar.command` |
 | NatureMIDI | `NatureMIDI` | `mac/Actualizar.command` |
 
 Si la carpeta no está o no es un repo de git, sigue saliendo **hay vX** (sin botón) con la versión del catálogo.
@@ -118,7 +118,7 @@ Es una opción aparte porque **escribe en el aparato**: tiene dos confirmaciones
 | o_C viejo | `teensy_loader_cli --mcu=TEENSY32` | `o_C` | si espera, botón de la Teensy |
 | ORN8 | `teensy_loader_cli --mcu=TEENSY41` | `ORN8` | no mezclar el .hex del otro o_C |
 | brainž | disco USB + `sudo dd` | `Brains MOD` | encender con IZQUIERDO, USB directo (sin hub OWC), nunca Inicializar; copia los presets antes; solo sigue si hay un único disco de ~2 MB y el archivo tiene la cabecera de brainž |
-| QuantiZer | copia `image.hex` a un pendrive FAT32 | `QuantiZer` | encender el módulo con C apretada |
+| QuantiZer | copia `image.hex` a un pendrive FAT32 | `QuantiZer mod` | encender el módulo con C apretada |
 | Pamela'ž | `dfu-util` | `Pamz` | fuera del rack, sin expansor, solo USB; exige el backup |
 | Neutron | `dfu-util` | `Neutron MOD` | botón BOOT; guarda el original la primera vez; después autotune y guardar |
 
