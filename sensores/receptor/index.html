@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montar receptor USB</title>
+<meta name="claude:search" content="Guía interactiva para montar el receptor de la red de sensores del cuerpo: una placa XIAO ESP32-S3 con antena que recibe los nodos por ESP-NOW y los pasa por USB a una mini PC. Pasos con casillas, dibujo del escenario que se ilumina por paso, piezas, dónde ponerlo y etiquetas. Parecido a una guía DIY de montaje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guia.css">
+<style>.lab{fill:var(--ink)}.mu{fill:var(--mute)}.stg{fill:var(--bg);stroke:var(--line)}</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 676 450" aria-label="osc[AV]lab"><path d="M104 0H0V450H104V405H45V45H104ZM572 0H676V450H572V405H631V45H572Z" fill="currentColor"/><path d="M122 243.4L236.6 80.6L439.5 369.5L553.4 206.8" fill="none" stroke="#00B3A4" stroke-width="45" stroke-miterlimit="10"/></svg>
+  <span class="nm">Sensores performer · Receptor USB</span>
+  <span class="pr"><span id="cnt">0 de 8 pasos</span><span class="bar"><i id="bar"></i></span></span>
+</header>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Monta el receptor</h1>
+    <p class="lead">Una XIAO ESP32-S3 con su antena, en una caja y con un cable USB a la mini PC. Escucha a todos los nodos del cuerpo por ESP-NOW y le pasa los datos a la app. No lleva soldaduras.</p>
+    <div class="facts"><span><b>1</b>receptor para toda la red</span><span><b>hasta 20</b>nodos</span><span><b>0</b>soldaduras</span><span><b>~20 min</b>de montaje</span></div>
+    <p class="cap">Guía v0.1 · 24 dic 2026. El firmware aún no está hecho: los pasos de prueba con la mini PC se completan cuando esté.</p>
+  </div>
+  <div>
+    <div class="fig">
+<svg viewBox="0 0 640 420" role="img" aria-label="Escenario visto desde arriba: nodos en la performer, receptor al borde del escenario, cable a la mini PC y red al Mac">
+  <rect x="40" y="20" width="560" height="210" rx="10" class="stg" stroke-width="1.5"/>
+  <text x="56" y="44" class="mu" font-size="12.5">escenario, visto desde arriba</text>
+  <g class="g" data-g="g-nodos">
+    <circle cx="320" cy="86" r="14" fill="none" stroke-width="3" style="stroke:var(--ink)"/>
+    <path d="M320 100V160M320 112L276 136M320 112L364 136M320 160L292 204M320 160L348 204" stroke-width="3" fill="none" style="stroke:var(--ink)"/>
+    <g fill="#00B3A4"><circle cx="320" cy="70" r="6"/><circle cx="276" cy="136" r="6"/><circle cx="364" cy="136" r="6"/><circle cx="320" cy="160" r="6"/><circle cx="292" cy="204" r="6"/><circle cx="348" cy="204" r="6"/></g>
+    <text x="392" y="120" class="lab" font-size="12.5">6 nodos</text>
+    <text x="392" y="136" class="mu" font-size="11.5">manos, pies, cabeza, cadera</text>
+    <path d="M286 222q34 26 68 0M270 214q50 40 100 0" fill="none" stroke="#00B3A4" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="392" y="214" class="mu" font-size="11.5">ESP-NOW, 2,4 GHz</text>
+  </g>
+  <g class="g keep" data-g="g-rx">
+    <rect x="296" y="246" width="48" height="36" rx="6" fill="#23272e"/>
+    <text x="320" y="268" text-anchor="middle" font-size="11" fill="#f4f1ea">RX</text>
+    <text x="356" y="262" class="lab" font-size="12.5" font-weight="700">receptor</text>
+    <text x="356" y="278" class="mu" font-size="11.5">borde del escenario, a 1,5-2 m</text>
+  </g>
+  <g class="g" data-g="g-ant">
+    <path d="M304 246V226" stroke="#d9b44a" stroke-width="5" stroke-linecap="round"/>
+    <text x="290" y="268" text-anchor="end" class="mu" font-size="11.5">antena arriba</text>
+  </g>
+  <g class="g" data-g="g-cable">
+    <path d="M320 282V330H420" fill="none" stroke="#6b6b6b" stroke-width="3.5"/>
+    <text x="310" y="304" text-anchor="end" class="mu" font-size="11.5">USB</text><text x="310" y="320" text-anchor="end" class="mu" font-size="11.5">alargador activo si pasa de 3 m</text>
+  </g>
+  <g class="g" data-g="g-pc">
+    <rect x="420" y="312" width="150" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" style="stroke:var(--mute)"/>
+    <text x="436" y="336" class="lab" font-size="13" font-weight="700">Mini PC</text>
+    <text x="436" y="354" class="mu" font-size="11.5">app: datos → OSC</text>
+  </g>
+  <g class="g" data-g="g-mac">
+    <path d="M420 356H230" fill="none" stroke="#2a7de1" stroke-width="3" stroke-dasharray="1 0"/>
+    <rect x="70" y="330" width="160" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" style="stroke:var(--mute)"/>
+    <text x="86" y="354" class="lab" font-size="13" font-weight="700">Mac</text>
+    <text x="86" y="372" class="mu" font-size="11.5">Live, TouchDesigner, luces</text>
+    <text x="326" y="376" text-anchor="middle" class="mu" font-size="11.5">ethernet, OSC</text>
+  </g>
+</svg>
+      <p class="cap" id="figcap"></p>
+      <button class="btn alt" id="allfig" type="button">Ver todo</button>
+    </div>
+  </div>
+</div></section>
+
+<nav class="band" style="padding-block:0 8px"><div class="wrap nav">
+  <a href="#piezas">Piezas</a><a href="#pasos">Pasos</a><a href="#cintas">Poner cintas</a><a href="#datos">Qué hace</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+
+<section class="band" id="piezas"><div class="wrap">
+  <h2>Piezas</h2>
+  <div class="parts" id="parts"></div>
+</div></section>
+
+<section class="band" id="pasos" style="background:var(--soft)"><div class="wrap">
+  <h2>Pasos</h2>
+  <p>Toca un paso para verlo en el dibujo. Marca la casilla al terminarlo; se guarda en este navegador.</p>
+  <div class="steps">
+    <ol class="st" id="steps"></ol>
+    <div class="side"><div class="fig" id="fig2"><p class="cap" id="cap2"></p></div></div>
+  </div>
+  <p style="margin-top:16px"><button class="btn alt" id="reset" type="button">Borrar casillas</button></p>
+</div></section>
+
+<section class="band" id="cintas"><div class="wrap">
+  <h2>Poner cintas</h2>
+  <p>Una cinta blanca en la caja del receptor y otra en cada punta del cable, para no confundirlo con otros USB del rack.</p>
+  <div class="tapes" id="tapes"></div>
+  <button class="btn" id="copy" type="button">Copiar textos</button>
+</div></section>
+
+<section class="band" id="datos" style="background:var(--soft)"><div class="wrap">
+  <h2>Qué hace el receptor</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Parte</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>Entrada</td><td>Recibe por ESP-NOW los paquetes de hasta 20 nodos: número, lugar, valores, batería y contador.</td></tr>
+      <tr><td>Salida</td><td>Los pasa por USB (puerto serie) a la app de la mini PC. Windows 10/11 lo reconoce sin instalar drivers.</td></tr>
+      <tr><td>LED naranja</td><td>Previsto: parpadea cada vez que llegan datos, para ver de un vistazo que la red vive.</td></tr>
+      <tr><td>Botón BOOT</td><td>Previsto: mantenerlo pulsado para emparejar nodos nuevos.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">El LED y el botón dependen del firmware, que aún no está hecho.</p>
+</div></section>
+
+<footer class="band" id="fuentes"><div>
+  <b>Fuentes</b><br>
+  <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started">Seeed: XIAO ESP32-S3, primeros pasos</a> (antena U.FL, modo BOOT)
+</div>
+<img class="lg lt" src="oscAVlab-logotipo-claro.png" alt="osc[AV]lab"><img class="lg dk" src="oscAVlab-logotipo-oscuro.png" alt="osc[AV]lab">
+</footer>
+
+<script>
+window.GUIA = {
+  key: 'oscavlab-guia-receptor-v1',
+  cap: 'El receptor escucha a los nodos y los pasa por USB a la mini PC.',
+  parts: [
+    ['1×', 'Seeed XIAO ESP32-S3', 'La normal, con su antena U.FL.'],
+    ['1×', 'Cable USB-C a USB-A de datos, 1 m', 'Que sea de datos, no solo de carga.'],
+    ['1×', 'Alargador USB activo 3-5 m', 'Opcional, si la mini PC queda lejos del escenario.'],
+    ['1×', 'Caja pequeña con salida para la antena', 'Plástico, nunca metal. Imprimible aparte.'],
+    ['1×', 'Velcro o brida', 'Para sujetarlo a un pie de micro o una barra.']
+  ],
+  steps: [
+    { t: 'Prueba la placa', g: ['g-rx'], h: `<p>Enchúfala a la mini PC o al Mac por USB-C. El LED rojo de carga se enciende unos 30 s y se apaga. Si no hace nada, prueba otro cable: muchos solo cargan.</p>` },
+    { t: 'Pon la antena', g: ['g-ant'], h: `<p>Conector U.FL abajo a la izquierda, en la cara de arriba. Apoya un lado y presiona el otro hasta el clic.</p><div class="ojo"><b>Ojo:</b> no lo aprietes recto ni tires del cable. El receptor es el que más necesita la antena: sin ella pierde a los nodos lejanos.</div>` },
+    { t: 'Mételo en la caja', g: ['g-rx', 'g-ant'], h: `<ul><li>La placa sujeta con doble cara, con el USB a ras del borde de la caja.</li><li>La antena fuera o pegada por dentro de la tapa, en vertical.</li><li>Nada de metal alrededor: ni caja metálica ni pegado al rack.</li></ul>` },
+    { t: 'Elige dónde va', g: ['g-rx', 'g-nodos'], h: `<p>Al borde del escenario, a 1,5-2 m de altura, viendo a la performer sin nada en medio. Un pie de micro va perfecto.</p><div class="ojo"><b>Ojo:</b> el cuerpo absorbe los 2,4 GHz. Si el receptor queda detrás de ella o detrás del público, se pierden paquetes. Si en el local hay DMX inalámbrico o WiFi fuerte, el firmware dejará cambiar el canal.</div>` },
+    { t: 'Lleva el cable a la mini PC', g: ['g-cable', 'g-pc'], h: `<p>Cable USB de datos hasta la mini PC. Si hace falta más de 3 m, usa un alargador <b>activo</b>, no uno normal.</p><div class="ojo"><b>Ojo:</b> no lo pases por un hub sin alimentación ni lo tenses: si el cable se suelta en directo, se para toda la red. Ponle una brida de alivio en el pie de micro.</div>` },
+    { t: 'Comprueba que Windows lo ve', g: ['g-pc'], h: `<p>Cuando tenga firmware, aparecerá en el Administrador de dispositivos de Windows como un puerto <b>COM</b>. La app lo encontrará sola.</p><p class="tip">Pendiente de firmware: aquí irá el comando para cargarlo.</p>` },
+    { t: 'Prueba con los dos nodos', g: ['g-nodos', 'g-rx', 'g-pc', 'g-mac'], h: `<p>Enciende los dos nodos. En la pantalla de ensayo de la app deben salir M1 y M2 con sus valores moviéndose, su batería y su señal. Aléjate con uno hasta el fondo del escenario para ver el alcance.</p><p class="tip">Pendiente de firmware y app.</p>` },
+    { t: 'Pon las cintas', g: [], h: `<p>Etiqueta la caja y las dos puntas del cable (sección siguiente).</p>` }
+  ],
+  tapes: [
+    ['RX · SENSORES', 'Caja del receptor'],
+    ['RX → MINI PC', 'Punta del cable en el receptor'],
+    ['SENSORES RX', 'Punta del cable en la mini PC'],
+    ['ANTENA ARRIBA', 'Junto a la antena', 1]
+  ]
+};
+</script>
+<script src="guia.js"></script>
+</body>
+</html>
