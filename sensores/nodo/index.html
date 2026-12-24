@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montar nodo de movimiento</title>
+<meta name="claude:search" content="Guía interactiva de montaje de un nodo inalámbrico de movimiento para el cuerpo: placa XIAO ESP32-S3, sensor BNO085 en modo UART-RVC, batería LiPo e interruptor. Pasos con casillas, dibujo de cableado que se ilumina por paso, lista de piezas, avisos de cableado y etiquetas para el nodo. Parecido a una guía de soldadura o kit DIY.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guia.css">
+<style>
+.lab{fill:var(--ink)}.mu{fill:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 676 450" aria-label="osc[AV]lab"><path d="M104 0H0V450H104V405H45V45H104ZM572 0H676V450H572V405H631V45H572Z" fill="currentColor"/><path d="M122 243.4L236.6 80.6L439.5 369.5L553.4 206.8" fill="none" stroke="#00B3A4" stroke-width="45" stroke-miterlimit="10"/></svg>
+  <span class="nm">Sensores performer · Nodo de movimiento</span>
+  <span class="pr"><span id="cnt">0 de 10 pasos</span><span class="bar"><i id="bar"></i></span></span>
+</header>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Monta un nodo de movimiento</h1>
+    <p class="lead">Una placa XIAO ESP32-S3, un sensor BNO085 y una batería en una caja pequeña. Mide giro, inclinación y golpes de una parte del cuerpo y lo manda por radio al receptor. Monta dos para la primera prueba.</p>
+    <div class="facts"><span><b>2</b>nodos para probar</span><span><b>4</b>cables al sensor</span><span><b>~1 h</b>por nodo</span><span><b>3-4 h</b>de batería, estimado</span></div>
+    <p class="cap">Guía v0.1 · 24 dic 2026. El firmware aún no está hecho: el último paso de prueba se completa cuando esté.</p>
+  </div>
+  <div>
+    <div class="fig">
+<svg viewBox="0 0 640 440" role="img" aria-label="Cableado del nodo: XIAO ESP32-S3, BNO085, batería e interruptor">
+  <defs><pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#9aa0a6" stroke-width="1"/></pattern></defs>
+  <!-- divisor -->
+  <g class="g" data-g="g-div">
+    <path d="M120 100H70V110M70 170V196M70 100V64" fill="none" stroke="#2a9d8f" stroke-width="3"/>
+    <path d="M70 110l7 5-14 10 14 10-14 10 14 10-14 10 7 5" fill="none" stroke="#2a9d8f" stroke-width="2.5"/>
+    <path d="M70 64l7-4-14-8 14-8-14-8 7-4V24M58 24H82M62 19H78M66 14H74" fill="none" stroke="#2a9d8f" stroke-width="2.5"/>
+    <circle cx="70" cy="100" r="4" fill="#2a9d8f"/>
+    <text x="84" y="146" class="mu" font-size="11.5">220k</text>
+    <text x="84" y="48" class="mu" font-size="11.5">220k</text>
+    <text x="70" y="212" class="lab" font-size="11.5" text-anchor="middle">a BAT+</text>
+    <text x="34" y="10" class="mu" font-size="11.5">a GND</text>
+    <text x="58" y="240" class="mu" font-size="11.5" text-anchor="middle">opcional:</text>
+    <text x="58" y="255" class="mu" font-size="11.5" text-anchor="middle">leer batería</text>
+  </g>
+  <!-- XIAO -->
+  <g class="g keep" data-g="g-xiao">
+    <rect x="180" y="54" width="40" height="28" rx="6" fill="#9aa0a6"/>
+    <rect x="120" y="70" width="160" height="240" rx="12" fill="#23272e"/>
+    <rect x="152" y="110" width="94" height="130" rx="6" fill="#c9ccd1"/>
+    <text x="199" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#23272e">ESP32-S3</text>
+    <text x="199" y="190" text-anchor="middle" font-size="11.5" fill="#23272e">XIAO</text>
+    <g fill="#d9b44a">
+      <circle cx="120" cy="100" r="6"/><circle cx="120" cy="130" r="6"/><circle cx="120" cy="160" r="6"/><circle cx="120" cy="190" r="6"/><circle cx="120" cy="220" r="6"/><circle cx="120" cy="250" r="6"/><circle cx="120" cy="280" r="6"/>
+      <circle cx="280" cy="100" r="6"/><circle cx="280" cy="130" r="6"/><circle cx="280" cy="160" r="6"/><circle cx="280" cy="190" r="6"/><circle cx="280" cy="220" r="6"/><circle cx="280" cy="250" r="6"/><circle cx="280" cy="280" r="6"/>
+    </g>
+    <g font-size="11" fill="#f4f1ea">
+      <text x="130" y="104">D0</text><text x="130" y="134">D1</text><text x="130" y="164">D2</text><text x="130" y="194">D3</text><text x="130" y="224">D4</text><text x="130" y="254">D5</text><text x="130" y="284">D6</text>
+      <text x="270" y="104" text-anchor="end">5V</text><text x="270" y="134" text-anchor="end">GND</text><text x="270" y="164" text-anchor="end">3V3</text><text x="270" y="194" text-anchor="end">D10</text><text x="270" y="224" text-anchor="end">D9</text><text x="270" y="254" text-anchor="end">D8</text><text x="270" y="284" text-anchor="end">D7</text>
+    </g>
+    <rect x="160" y="258" width="80" height="34" rx="4" fill="url(#hz)" stroke="#9aa0a6" stroke-dasharray="4 3"/>
+    <text x="200" y="279" text-anchor="middle" font-size="11" fill="#f4f1ea">BAT ± detrás</text>
+    <text x="200" y="44" text-anchor="middle" class="mu" font-size="11.5">USB-C</text>
+  </g>
+  <!-- antena -->
+  <g class="g" data-g="g-ant">
+    <circle cx="140" cy="298" r="6" fill="#d9b44a" stroke="#23272e" stroke-width="2"/>
+    <path d="M140 298C120 330 90 340 60 372" fill="none" stroke="#777" stroke-width="2.5"/>
+    <rect x="14" y="372" width="84" height="22" rx="3" fill="#d9b44a"/>
+    <text x="56" y="412" text-anchor="middle" class="lab" font-size="11.5">antena U.FL</text>
+  </g>
+  <!-- BNO085 -->
+  <g class="g keep" data-g="g-bno">
+    <rect x="420" y="96" width="160" height="210" rx="12" fill="#1b2a4a"/>
+    <rect x="480" y="170" width="48" height="40" rx="4" fill="#0b0f18"/>
+    <text x="504" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#f4f1ea">BNO085</text>
+    <g fill="#d9b44a"><circle cx="420" cy="130" r="6"/><circle cx="420" cy="160" r="6"/><circle cx="420" cy="200" r="6"/><circle cx="420" cy="280" r="6"/></g>
+    <g font-size="11" fill="#f4f1ea"><text x="432" y="134">GND</text><text x="432" y="164">VIN</text><text x="432" y="204">P0</text><text x="432" y="284">SDA</text></g>
+    <text x="500" y="326" text-anchor="middle" class="mu" font-size="11.5">orden ilustrativo:</text>
+    <text x="500" y="341" text-anchor="middle" class="mu" font-size="11.5">sigue lo que pone en la placa</text>
+  </g>
+  <!-- cables -->
+  <g class="g" data-g="g-gnd"><path d="M286 130H414" stroke="#6b6b6b" stroke-width="4" stroke-linecap="round"/><text x="350" y="122" text-anchor="middle" class="mu" font-size="11.5">GND</text></g>
+  <g class="g" data-g="g-vin"><path d="M286 160H414" stroke="#d33a2c" stroke-width="4" stroke-linecap="round"/><text x="368" y="152" text-anchor="middle" class="mu" font-size="11.5">3V3 → VIN</text></g>
+  <g class="g" data-g="g-p0"><path d="M320 160V200H414" fill="none" stroke="#8a4fd8" stroke-width="4" stroke-linecap="round"/><circle cx="320" cy="160" r="5" fill="#8a4fd8"/><text x="368" y="218" text-anchor="middle" class="mu" font-size="11.5">3V3 → P0</text></g>
+  <g class="g" data-g="g-sda"><path d="M286 280H414" stroke="#2a7de1" stroke-width="4" stroke-linecap="round"/><text x="350" y="272" text-anchor="middle" class="mu" font-size="11.5">SDA → D7 (RX)</text></g>
+  <!-- batería -->
+  <g class="g" data-g="g-bat">
+    <rect x="110" y="350" width="180" height="56" rx="8" fill="#c7c9cc"/>
+    <text x="200" y="376" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23272e">LiPo 3,7 V</text>
+    <text x="200" y="394" text-anchor="middle" font-size="11.5" fill="#23272e">400 mAh con protección</text>
+    <path d="M176 350V292" stroke="#6b6b6b" stroke-width="3.5"/>
+    <text x="164" y="338" text-anchor="end" class="mu" font-size="11.5">−</text>
+    <path d="M226 350V340M226 316V292" stroke="#d33a2c" stroke-width="3.5"/>
+    <circle cx="226" cy="340" r="3.5" fill="#d33a2c"/><circle cx="226" cy="316" r="3.5" fill="#d33a2c"/>
+    <path d="M226 340L240 318" stroke="#d33a2c" stroke-width="3"/>
+    <text x="246" y="334" class="mu" font-size="11.5">+ interruptor</text>
+  </g>
+</svg>
+      <p class="cap" id="figcap"></p>
+      <button class="btn alt" id="allfig" type="button">Ver todo</button>
+    </div>
+  </div>
+</div></section>
+
+<nav class="band" style="padding-block:0 8px"><div class="wrap nav">
+  <a href="#piezas">Piezas</a><a href="#pasos">Pasos</a><a href="#cintas">Poner cintas</a><a href="#datos">Qué manda</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+
+<section class="band" id="piezas"><div class="wrap">
+  <h2>Piezas para 2 nodos</h2>
+  <div class="parts" id="parts"></div>
+  <p class="tip"><b>Herramientas:</b> soldador de punta fina, estaño fino, pelacables, pinzas, termorretráctil y cinta kapton. Un multímetro barato ayuda mucho para comprobar polaridad, aunque la guía no lo exige.</p>
+</div></section>
+
+<section class="band" id="pasos" style="background:var(--soft)"><div class="wrap">
+  <h2>Pasos</h2>
+  <p>Toca un paso para ver en el dibujo qué cable o pieza toca. Marca la casilla al terminarlo; se guarda en este navegador.</p>
+  <div class="steps">
+    <ol class="st" id="steps"></ol>
+    <div class="side"><div class="fig" id="fig2"><p class="cap" id="cap2"></p></div></div>
+  </div>
+  <p style="margin-top:16px"><button class="btn alt" id="reset" type="button">Empezar otro nodo (borrar casillas)</button></p>
+</div></section>
+
+<section class="band" id="cintas"><div class="wrap">
+  <h2>Poner cintas</h2>
+  <p>Una cinta blanca en la tapa de cada caja con su número y su lugar, y una turquesa junto al interruptor. Así se sabe qué nodo va en cada parte del cuerpo aunque las cajas sean iguales.</p>
+  <div class="tapes" id="tapes"></div>
+  <button class="btn" id="copy" type="button">Copiar textos</button>
+</div></section>
+
+<section class="band" id="datos" style="background:var(--soft)"><div class="wrap">
+  <h2>Qué manda el nodo</h2>
+  <p>En modo UART-RVC el BNO085 hace él mismo la fusión de sensores y manda 6 valores sin parar. El firmware del nodo los empaqueta con su número y su lugar y los manda por ESP-NOW.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dato</th><th>Unidad</th><th>Para qué sirve en el show</th></tr></thead>
+    <tbody>
+      <tr><td>Giro (yaw)</td><td>grados</td><td>Hacia dónde mira la mano o la cabeza; vueltas sobre sí misma</td></tr>
+      <tr><td>Inclinación (pitch)</td><td>grados</td><td>Mano arriba o abajo: filtros, brillo</td></tr>
+      <tr><td>Ladeo (roll)</td><td>grados</td><td>Girar la muñeca: paneo, color</td></tr>
+      <tr><td>Aceleración X, Y, Z</td><td>m/s²</td><td>Energía del movimiento, golpes, pisadas, saltos</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Con esta conexión no llegan el giróscopo ni los pasos contados. Si hicieran falta, el sensor se puede pasar a SPI más adelante, con 3 cables más.</p>
+</div></section>
+
+<footer class="band" id="fuentes"><div>
+  <b>Fuentes</b><br>
+  <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started">Seeed: XIAO ESP32-S3, primeros pasos</a> (pines, batería, antena)<br>
+  <a href="https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085?view=all">Adafruit: BNO085, guía</a> (pines, modo UART-RVC, aviso I2C con ESP32)
+</div>
+<img class="lg lt" src="oscAVlab-logotipo-claro.png" alt="osc[AV]lab"><img class="lg dk" src="oscAVlab-logotipo-oscuro.png" alt="osc[AV]lab">
+</footer>
+
+<script>
+window.GUIA = {
+  key: 'oscavlab-guia-nodo-v1',
+  cap: 'Vista de arriba. Los pads de batería están por detrás de la XIAO.',
+  parts: [
+    ['2×', 'Seeed XIAO ESP32-S3', 'La normal (no Sense). Trae su antena U.FL en la caja.'],
+    ['2×', 'Adafruit BNO085 (4754)', 'Placa del sensor de movimiento.'],
+    ['2×', 'LiPo 3,7 V ~400 mAh con protección', 'Tipo 502535, unos 25×35×5 mm.'],
+    ['2×', 'Mini interruptor deslizante', 'SS12D00 o parecido.'],
+    ['1×', 'Cable de silicona 26-28 AWG', 'Rojo, negro, azul y morado (o los que tengas, apuntados).'],
+    ['4×', 'Resistencia 220 kΩ', 'Opcional, para leer la batería.'],
+    ['1×', 'Termorretráctil fino + cinta kapton', 'Para aislar pads y empalmes.'],
+    ['1×', 'Espuma y cinta de doble cara', 'Para fijar sensor y batería dentro de la caja.'],
+    ['2×', 'Cinta elástica con velcro', 'Muñeca o tobillo.'],
+    ['2×', 'Caja pequeña (unos 45×32×18 mm)', 'Imprimible; el modelo se hace aparte.']
+  ],
+  steps: [
+    { t: 'Prueba la XIAO sola', g: ['g-xiao'], h: `<p>Antes de soldar nada, enchufa la XIAO al Mac por USB-C. Sin batería, el LED rojo de carga queda encendido unos 30 s y se apaga. Si no hace nada, prueba otro cable USB-C (algunos solo cargan).</p>` },
+    { t: 'Pon la antena', g: ['g-ant'], h: `<p>El conector U.FL está abajo a la izquierda, en la cara de arriba. Apoya un lado del conector, luego presiona el otro hasta que haga clic.</p><div class="ojo"><b>Ojo:</b> no lo aprietes recto ni tires del cable para sacarlo; se levanta por un lado. Sin antena el alcance cae a pocos metros.</div>` },
+    { t: 'Pon el sensor en modo UART-RVC', g: ['g-p0'], h: `<p>Une <b>P0</b> del BNO085 con <b>3V3</b>: con un cable morado al 3V3 de la XIAO, o cerrando con estaño el puente P0 de la parte de atrás del sensor (más limpio).</p><p>Por qué: Adafruit avisa de que el BNO085 por I2C no va bien con el ESP32-S3. En modo UART-RVC el sensor manda sus datos por un solo cable y funciona estable.</p>` },
+    { t: 'Alimenta el sensor', g: ['g-vin', 'g-gnd'], h: `<ul><li>XIAO <b>3V3</b> → BNO085 <b>VIN</b> (rojo)</li><li>XIAO <b>GND</b> → BNO085 <b>GND</b> (negro)</li></ul><p>Suelda los cables directos a los pads del borde, sin tiras de pines: queda más fino y no se suelta al bailar.</p><div class="ojo"><b>Ojo:</b> el pin <b>5V</b> está justo encima de GND; no lo uses. Con la placa dada la vuelta las columnas se ven al revés: la de 5V/GND/3V3 sigue siendo la que tiene el USB arriba a la derecha mirando desde el chip. Los colores de cable son solo una ayuda; apúntalos si usas otros.</div>` },
+    { t: 'Conecta el cable de datos', g: ['g-sda'], h: `<p>BNO085 <b>SDA</b> → XIAO <b>D7</b> (RX, GPIO44), en azul.</p><div class="ojo"><b>Ojo:</b> en este modo el pin SDA del sensor es su salida de datos. No va a D4 (el SDA normal de la XIAO), va a <b>D7</b>. SCL y los demás pines del sensor quedan libres.</div>` },
+    { t: 'Divisor para leer la batería (opcional)', g: ['g-div'], h: `<p>La XIAO normal no sabe cuánta batería le queda. Con dos resistencias de 220 kΩ en serie, de BAT+ (después del interruptor) a GND, y el punto del medio a <b>D0</b>, el nodo podrá mandar su nivel de batería a la pantalla de ensayo.</p><div class="ojo"><b>Ojo:</b> el punto del medio va a D0, nunca BAT+ directo a un pin. Aísla las resistencias con termorretráctil.</div>` },
+    { t: 'Batería e interruptor', g: ['g-bat'], h: `<p>Los pads de batería están <b>por detrás</b> de la XIAO. El <b>negativo</b> es el más cercano al USB; el positivo, el más lejano.</p><ul><li>Batería − (negro) → pad −</li><li>Batería + (rojo) → interruptor → pad +</li></ul><div class="ojo"><b>Ojo:</b> mira bien la polaridad: los colores del conector de algunas LiPo vienen cambiados. Si la batería trae conector, córtalo de un hilo en uno para que nunca se toquen + y −. Tapa los pads con kapton. El cargador de la placa solo carga con el interruptor en ON, y va lento (50 mA): una de 400 mAh tarda unas 8 h, mejor cargar de noche.</div>` },
+    { t: 'Prueba de humo', g: ['g-xiao', 'g-bno', 'g-bat'], h: `<p>Con el interruptor en OFF enchufa el USB: el LED de carga hace lo del paso 1. Pon ON: el LED parpadea mientras carga. Desenchufa: la placa sigue viva con la batería.</p><p class="tip">Cuando esté el firmware, aquí irá el comando para cargarlo y una prueba que muestra los 6 valores del sensor en pantalla.</p>` },
+    { t: 'Mételo en la caja', g: ['g-bno'], h: `<ul><li>El BNO085 va <b>pegado firme</b> a la caja con doble cara: mide la caja, así que si baila dentro, mide mal.</li><li>Batería abajo, XIAO y sensor encima con una capa de espuma entre medias.</li><li>La antena pegada a la tapa, del lado que no toca el cuerpo y lejos de la batería.</li><li>Dibuja una flecha en la tapa con el eje del sensor para ponerlo siempre igual.</li></ul><div class="ojo"><b>Ojo:</b> nada de cables tirantes ni pads sin aislar. Una caída al suelo no debe poder aplastar la batería.</div>` },
+    { t: 'Pon las cintas y repite', g: [], h: `<p>Etiqueta el nodo (sección siguiente) y monta el segundo. Con <b>Empezar otro nodo</b> se borran las casillas.</p>` }
+  ],
+  tapes: [
+    ['M1 · MANO IZQ', 'Tapa del nodo 1'],
+    ['M2 · MANO DER', 'Tapa del nodo 2'],
+    ['ON', 'Junto al interruptor, lado encendido', 1],
+    ['M3 · PIE IZQ', 'Más adelante'],
+    ['M4 · PIE DER', 'Más adelante'],
+    ['M5 · CABEZA', 'Más adelante'],
+    ['M6 · CADERA', 'Más adelante']
+  ]
+};
+</script>
+<script src="guia.js"></script>
+</body>
+</html>
