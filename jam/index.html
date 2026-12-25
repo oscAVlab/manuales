@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maschine JAM</title>
+<meta name="claude:search" content="Manual interactivo de un script de Ableton Live para la Maschine JAM. Un panel dibujado del controlador marca qué botón tocar y qué colores muestran los pads en cada modo. Temas de sesión, notas, clip, mezcla, touch strips, transporte y guía de cintas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Manual Ableton Live Script (maschine jam): panel dibujado, temas y ficha. Paleta V_2026. */
+:root {
+  --panel: #141516; --panel-2: #1d1f21; --ink: #e9ece9; --ink-dim: #9aa3a0; --line: #2c3033;
+  --turq: #00B3A4; --glow: #ffcf4a; --bg: #0d0e0f; --code-bg: #05080b;
+  --f-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 12px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); letter-spacing: .02em; margin: 0; }
+h1 .av { color: var(--turq); }
+.ver { font-family: var(--f-display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.lead { color: var(--ink-dim); max-width: 80ch; margin: 0 0 14px; }
+.aviso { border-left: 3px solid var(--turq); padding: 6px 12px; background: var(--panel); color: var(--ink-dim); font-size: 13.5px; margin: 0 0 14px; max-width: 80ch; }
+.aviso b { color: var(--ink); }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.cats button { font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; background: var(--panel-2); color: var(--ink-dim); border: 1px solid var(--line); padding: 9px 12px; border-radius: 4px; cursor: pointer; }
+.cats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats button:focus-visible, .acts button:focus-visible, .ctl:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.panelbox svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+.panelnote { color: var(--ink-dim); font-size: 12.5px; margin: 8px 4px 0; text-align: center; }
+.ctl { cursor: pointer; }
+.ctl .hl { fill: none; stroke: var(--glow); stroke-width: 2.5; opacity: 0; }
+.ctl.on .hl { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-width: 5; opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ctl.on .hl { animation: none; } }
+.grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.acts { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 820px) { .acts { flex-direction: row; flex-wrap: wrap; } }
+.acts button { font: 500 14px/1.25 var(--f-body); text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 8px 11px; border-radius: 4px; cursor: pointer; }
+.acts button:hover { border-color: var(--ink-dim); }
+.acts button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; min-width: 0; }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+.card .kicker { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--turq); margin-bottom: 8px; }
+.card ol, .card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.card p { margin: 8px 0 0; }
+.card .tip { color: var(--ink-dim); font-size: 13.5px; }
+.card b { color: #fff; }
+.card code { font: 13px "Roboto Mono", ui-monospace, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+.card table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 13.5px; display: block; overflow-x: auto; }
+.card th, .card td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.card th { background: var(--panel-2); font-weight: 600; }
+.card td:first-child { font-family: "Roboto Mono", monospace; white-space: nowrap; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: #A8E6DF; white-space: pre-wrap; word-break: break-all; }
+.cmd button { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; cursor: pointer; }
+.lay { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; }
+.lay dt { font: 600 12px/1.6 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.lay dd { margin: 0; }
+footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+<style>
+/* JAM: panel a la izquierda (fijo), temas y ficha a la derecha; debajo de 980 px se apila. */
+.lay2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 980px) { .lay2 { grid-template-columns: minmax(0, 1fr); } }
+.lay2 .panelbox { position: sticky; top: 12px; }
+@media (max-width: 980px) { .lay2 .panelbox { position: static; } }
+.lay2 .panelbox svg { max-height: calc(100vh - 90px); }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.side .acts { flex-direction: row; flex-wrap: wrap; }
+.side .cats { margin: 0; }
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.tag { pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Ableton Live Script <span class="av">(maschine jam)</span></h1>
+    <span class="ver">Manual · v0.34</span>
+  </header>
+  <p class="lead">La Maschine JAM controlando Ableton Live con los modos de Arsenal_NIMJ: 30 modos en la matriz 8×8, 8 modos de los touch strips, super modos, encoder maestro y transporte. Elige un tema y una acción y el panel marca qué tocar y qué ves en los pads. También puedes pulsar cualquier control.</p>
+  <p class="aviso">Es la versión para la <b>JAM</b>. La de la <b>MK3</b> tiene <a href="../mk3/" style="color:var(--turq)">su propio manual</a>. Las dos pueden ir a la vez. Probado solo en simulación: si algo no hace lo que dice, avísame.</p>
+  <div class="lay2">
+    <div class="panelbox">
+      <svg id="panel" viewBox="0 0 640 470" role="img" aria-label="Maschine JAM dibujada"></svg>
+      <p class="panelnote">Panel dibujado de la JAM. Los colores de los pads son los que verás en cada modo.</p>
+      <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="false">Poner cintas</button></div>
+    </div>
+    <div class="side">
+      <nav class="cats" id="cats" aria-label="Temas"></nav>
+      <div class="acts" id="acts"></div>
+      <section class="card" id="card" aria-live="polite"></section>
+    </div>
+  </div>
+  <footer><span>osc[AV]lab · Ableton Live Script (maschine jam)</span><span>ž</span></footer>
+</div>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r, f = r[5] || fs;
+      if (x == null) return;
+      const w = txt.length * f * .64 + 8, h = f + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + f * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": f }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const F = "Chakra Petch, sans-serif", LBL = "#cfd3d1", TURQ = "#00B3A4";
+  const txt = (x, y, s, o = {}, p) => { const t = el("text", Object.assign({ x, y, fill: LBL, "font-family": F, "font-weight": 600, "font-size": 7, "text-anchor": "middle", class: "tag" }, o), p); t.textContent = s; return t; };
+
+  // ---------- cuerpo ----------
+  el("rect", { x: 2, y: 2, width: 636, height: 466, rx: 14, fill: "#111213" });
+  el("rect", { x: 6, y: 6, width: 628, height: 458, rx: 12, fill: "#1c1d1f", stroke: "#2c2e30" });
+  txt(570, 452, "MASCHINE JAM", { "font-size": 7.5, fill: "#6f7573", "letter-spacing": 1.5 });
+
+  const C = {};
+  function ctl(id, label, draw, box) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    draw(g);
+    el("rect", Object.assign({ class: "hl", rx: 4 }, box), g);
+    C[id] = { g, label };
+    return g;
+  }
+  const BTN = {};
+  function btn(id, x, y, label, w = 46, h = 15, fill = "#3a3c3f") {
+    ctl(id, label, (g) => {
+      BTN[id] = el("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 2.5, fill, stroke: "#151617" }, g);
+      txt(x, y + 2.5, label, { "font-size": label.length > 9 ? 5.6 : 6.4 }, g);
+    }, { x: x - w / 2 - 3, y: y - h / 2 - 3, width: w + 6, height: h + 6 });
+  }
+
+  // columna izquierda
+  btn("song", 48, 40, "SONG");
+  btn("step", 48, 78, "STEP");
+  btn("padmode", 48, 108, "PAD MODE");
+  btn("clear", 48, 138, "CLEAR");
+  btn("duplicate", 48, 168, "DUPLICATE");
+  ctl("dpad", "Flechas", (g) => {
+    el("circle", { cx: 48, cy: 216, r: 24, fill: "#2a2c2e", stroke: "#151617" }, g);
+    [[0, -14, "▲"], [0, 14, "▼"], [-14, 0, "◀"], [14, 0, "▶"]].forEach(([dx, dy, s]) => { el("rect", { x: 48 + dx - 7, y: 216 + dy - 6, width: 14, height: 12, rx: 2, fill: "#3a3c3f" }, g); txt(48 + dx, 216 + dy + 2.5, s, { "font-size": 6 }, g); });
+  }, { x: 21, y: 189, width: 54, height: 54, rx: 27 });
+  btn("noterepeat", 48, 262, "NOTE REPEAT");
+  // transporte abajo a la izquierda
+  btn("shift", 48, 306, "SHIFT", 56);
+  btn("play", 30, 334, "PLAY", 30, 15, "#2f4a35");
+  btn("rec", 66, 334, "REC", 30, 15, "#4d2c2c");
+  btn("prev", 30, 358, "◀", 30);
+  btn("next", 66, 358, "▶", 30);
+  btn("tempo", 30, 386, "TEMPO", 30);
+  btn("gridq", 66, 386, "GRID", 30);
+
+  // escenas, matriz, grupos, strips
+  const PX = (c) => 110 + c * 40, PY = (r) => 62 + r * 36;
+  ctl("scenes", "Botones de escena 1-8", (g) => { for (let i = 0; i < 8; i++) { el("rect", { x: PX(i), y: 33, width: 34, height: 14, rx: 2, fill: "#3a3c3f", class: "scn" }, g); txt(PX(i) + 17, 42.5, String(i + 1), { "font-size": 6.5 }, g); } }, { x: 106, y: 29, width: 322, height: 22 });
+  const PADS = [];
+  ctl("grid", "Matriz 8×8", (g) => {
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) PADS.push(el("rect", { x: PX(c), y: PY(r), width: 34, height: 30, rx: 3, fill: "#2b2d2f", stroke: "#141516" }, g));
+  }, { x: 106, y: 58, width: 322, height: 290 });
+  const GRP = [];
+  ctl("groups", "Botones A-H", (g) => { "ABCDEFGH".split("").forEach((l, i) => { GRP.push(el("rect", { x: PX(i), y: 353, width: 34, height: 14, rx: 2, fill: "#3a3c3f" }, g)); txt(PX(i) + 17, 362.5, l, { "font-size": 6.5 }, g); }); }, { x: 106, y: 349, width: 322, height: 22 });
+  const STR = [];
+  ctl("strips", "Touch strips", (g) => {
+    for (let i = 0; i < 8; i++) {
+      const x = PX(i) + 12;
+      el("rect", { x, y: 380, width: 10, height: 70, rx: 3, fill: "#0e0f10", stroke: "#2c2e30" }, g);
+      const leds = []; for (let j = 0; j < 11; j++) leds.push(el("rect", { x: x + 2, y: 444 - j * 6, width: 6, height: 4, rx: 1, fill: "#202224" }, g));
+      STR.push(leds);
+    }
+  }, { x: 106, y: 376, width: 322, height: 78 });
+
+  // derecha: encoder y botones
+  ctl("encoder", "Encoder maestro", (g) => {
+    el("circle", { cx: 540, cy: 62, r: 25, fill: "#2a2c2f", stroke: "#111", "stroke-width": 3 }, g);
+    el("circle", { cx: 540, cy: 62, r: 17, fill: "#3c3f44" }, g);
+    el("line", { x1: 540, y1: 47, x2: 540, y2: 55, stroke: "#eef0f2", "stroke-width": 2.2, "stroke-linecap": "round" }, g);
+  }, { x: 512, y: 34, width: 56, height: 56, rx: 28 });
+  btn("browse", 602, 62, "BROWSE", 40);
+  btn("mst", 470, 108, "MST", 34); btn("grp", 508, 108, "GRP", 34); btn("in1", 546, 108, "IN 1", 34); btn("cue", 584, 108, "CUE", 34);
+  btn("macro", 470, 146, "MACRO", 34); btn("level", 508, 146, "LEVEL", 34); btn("aux", 546, 146, "AUX", 34); btn("control", 584, 146, "CONTROL", 34);
+  btn("perform", 470, 180, "PERFORM", 34); btn("notes", 508, 180, "NOTES", 34); btn("tune", 546, 180, "TUNE", 34); btn("swing", 584, 180, "SWING", 34);
+  btn("auto", 470, 216, "AUTO", 34); btn("lock", 508, 216, "LOCK", 34);
+  ctl("meter", "Medidor master", (g) => { for (let s = 0; s < 2; s++) for (let j = 0; j < 8; j++) el("rect", { x: 612 + s * 9, y: 330 - j * 13, width: 7, height: 10, rx: 1, fill: j < 5 ? "#2d6b46" : j < 7 ? "#7a6a2a" : "#6b2d2d" }, g); }, { x: 608, y: 236, width: 24, height: 108 });
+  btn("select", 478, 400, "SELECT", 40, 15, "#4a4428");
+  btn("solo", 528, 400, "SOLO", 40); btn("mute", 578, 400, "MUTE", 40);
+
+  // ---------- colores de pads por modo ----------
+  const COL = { off: "#2b2d2f", ses: "#2f9e5a", sesd: "#1f5b37", nota: "#8e5ad8", notad: "#4b3270", clip: "#e0862e", clipd: "#7a4a1c", mez: "#2bb6c9", mezd: "#16606b", usr: "#d64fb8", usrd: "#6e2a60", blanco: "#e8eae6", turq: TURQ, amar: "#e0c23a", rojo: "#d2443f", gris: "#555a5e" };
+  const P = {
+    vacio: () => Array(64).fill("off"),
+    menu: () => { const fam = [["ses", 8], ["nota", 8], ["clip", 4], ["mez", 8], ["usr", 3]]; const a = Array(64).fill("off"); fam.forEach(([c, n], r) => { for (let i = 0; i < n; i++) a[r * 8 + i] = c; }); a[0] = "blanco"; return a; },
+    session: () => { const a = Array(64).fill("off"); const cs = ["ses", "clip", "nota", "mez", "usr", "amar", "ses", "clip"]; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r * 3 + c * 5) % 7 < 4) a[r * 8 + c] = cs[c]; a[2 * 8 + 1] = "blanco"; return a; },
+    split: () => { const a = P.session(); for (let c = 0; c < 8; c++) { a[40 + c] = "off"; a[48 + c] = c % 3 ? "amar" : "gris"; a[56 + c] = c % 4 ? "mez" : "gris"; } for (let c = 0; c < 8; c++) a[40 + c] = c % 2 ? "rojo" : "gris"; return a; },
+    snap: () => { const a = Array(64).fill("off"); for (let i = 0; i < 13; i++) a[i] = "ses"; a[5] = "blanco"; return a; },
+    cue: () => { const a = Array(64).fill("off"); for (let i = 0; i < 6; i++) a[i] = "amar"; a[2] = "blanco"; return a; },
+    song: () => { const a = Array(64).fill("sesd"); for (let i = 0; i < 64; i += 8) a[i] = "ses"; a[19] = "blanco"; return a; },
+    track: () => { const a = Array(64).fill("off"); for (let c = 0; c < 8; c++) { a[c] = c === 2 ? "blanco" : "gris"; a[8 + c] = c === 1 ? "rojo" : "gris"; a[16 + c] = c === 4 ? "mez" : "gris"; a[24 + c] = c === 6 ? "amar" : "gris"; a[32 + c] = "clipd"; } return a; },
+    scale: () => { const a = Array(64).fill("notad"); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((c + r * 3) % 7 === 0) a[r * 8 + c] = "nota"; return a; },
+    drum: () => { const a = Array(64).fill("off"); const q = ["ses", "clip", "nota", "mez"]; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) a[r * 8 + c] = q[(r < 4 ? 0 : 2) + (c < 4 ? 0 : 1)] + ((r + c) % 3 ? "d" : ""); return a; },
+    noteplus: () => { const a = Array(64).fill("off"); for (let i = 0; i < 32; i++) a[i] = i % 4 === 0 ? "nota" : "notad"; for (let r = 4; r < 8; r++) for (let c = 0; c < 4; c++) a[r * 8 + c] = "notad"; a[5 * 8 + 1] = "nota"; for (let r = 4; r < 8; r++) for (let c = 4; c < 8; c++) a[r * 8 + c] = "gris"; a[4 * 8 + 4] = "blanco"; return a; },
+    scaleseq: () => { const a = Array(64).fill("off"); for (let c = 0; c < 8; c++) a[c] = c === 0 ? "blanco" : "gris"; for (let c = 0; c < 8; c++) a[(1 + (c * 3) % 7) * 8 + c] = "nota"; return a; },
+    chop: () => { const a = Array(64).fill("off"); for (let i = 0; i < 32; i++) a[i] = "clipd"; for (let i = 32; i < 64; i++) a[i] = "clipd"; a[9] = "blanco"; a[36] = "clip"; a[37] = "clip"; a[38] = "clip"; return a; },
+    poly: () => { const a = Array(64).fill("off"); for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) a[r * 8 + c] = ["ses", "clip", "nota", "mez", "usr", "amar"][c] + "d"; [3, 5, 1, 6, 2, 0].forEach((r, c) => (a[r * 8 + c] = "blanco")); return a; },
+    fader: (h, c0) => () => { const a = Array(64).fill("off"); h.forEach((n, c) => { for (let r = 0; r < 8; r++) if (7 - r < n) a[r * 8 + c] = c0; }); return a; },
+    pan: () => { const a = Array(64).fill("off"); [4, 3, 5, 4, 2, 6, 4, 4].forEach((v, c) => { for (let r = 0; r < 8; r++) { const row = 7 - r; if ((v >= 4 && row >= 4 && row <= v) || (v < 4 && row >= v && row <= 3)) a[r * 8 + c] = "mez"; } }); return a; },
+    meters: () => P.fader([6, 5, 3, 7, 2, 4, 5, 1], "ses")(),
+    plugin: () => { const a = Array(64).fill("mezd"); a[11] = "blanco"; return a; },
+  };
+  const VOL = P.fader([6, 5, 3, 7, 2, 4, 5, 1], "mez");
+  function pads(name) {
+    const a = (P[name] || P.vacio)();
+    PADS.forEach((r, i) => r.setAttribute("fill", COL[a[i]] || COL.off));
+  }
+  function strips(v) { STR.forEach((leds, i) => { const n = v ? v[i] : 0; leds.forEach((l, j) => l.setAttribute("fill", j < n ? TURQ : "#202224")); }); }
+  function pintar(a) {
+    const hl = a.hl || {};
+    for (const id in C) C[id].g.classList.toggle("on", id in hl);
+    pads(a.pads); strips(a.strips);
+  }
+
+  // ---------- cintas ----------
+  const CZ = oscCintas({ id: "maschine-jam", svg, font: 5.5, buttons: [document.getElementById("czbtn")], groups: [
+    { name: "Blancas: lo que hace cada botón aquí", fill: "#F4F1EA", ink: "#0D0D0C", list: [
+      [48, 53, "SES / ARR", "debajo de SONG", "cambia entre Session y Arrangement"],
+      [48, 91, "NOTE", "debajo de STEP", "modo NOTE: Drum Rack o escala según la pista"],
+      [48, 121, "SESSION", "debajo de PAD MODE", "modo SESSION (otra vez = submodo)"],
+      [602, 76, "STOP", "debajo de BROWSE", "super modo: A-H paran la pista"],
+      [546, 121, "ÚLT. PARÁM", "debajo de IN 1", "el encoder mueve el último parámetro tocado"],
+      [470, 159, "DEVICE", "debajo de MACRO", "strips = parámetros del device"],
+      [546, 159, "ENVÍOS", "debajo de AUX", "strips = envíos (otra vez = siguiente envío)"],
+      [584, 159, "PAN", "debajo de CONTROL", "strips = paneo"],
+      [470, 193, "CLIP", "debajo de PERFORM", "strips = controles del clip"],
+      [508, 193, "PISTA", "debajo de NOTES", "strips = la pista elegida"],
+      [546, 193, "GLOBAL", "debajo de TUNE", "strips = GLOBAL"],
+      [584, 193, "USER", "debajo de SWING", "strips = USER (HazMap)"],
+      [66, 399, "CUANT", "debajo de GRID", "el encoder elige la cuantización global"],
+      [478, 413, "MENÚ", "debajo de SELECT", "mantener = menú de los 30 modos en la matriz"],
+    ] },
+    { name: "Turquesa: atajos con SHIFT", fill: "#00B3A4", ink: "#0D0D0C", list: [
+      [30, 399, "S: TAP", "debajo de TEMPO", "SHIFT + TEMPO = tap tempo"],
+      [null, null, "PULSAR: DESHACER", "junto al encoder", "pulsar el encoder = deshacer (SHIFT = rehacer)"],
+      [null, null, "A-H: PISTA / ARMAR", "debajo de los botones A-H", "elegir pista; otra vez = armar"],
+    ] },
+  ] });
+
+  // ---------- contenido ----------
+  const T = (o) => o;
+  const DIR = '"$HOME/_LAB/Devices/Maschine MOD"';
+  const CMD_UPD = 'cd ' + DIR + ' && git pull && zsh mac/Actualizar.command';
+  const CMD_RUN = 'open ' + DIR.slice(0, -1) + '/mac/osc[AV]lab JAM.command"';
+  const MATRIZ = { padmode: 1, step: 1, select: 1 };
+  const CATS = [
+    { id: "basico", n: "Empezar", acts: [
+      T({ t: "Instalar o actualizar", k: "Empezar", hl: {}, pads: "vacio",
+        steps: ["Va en el mismo repo que la MK3 (<code>$HOME/_LAB/Devices/Maschine MOD</code>). Si aún no lo tienes, sigue «Primera vez» en el manual de la MK3.", "Abre una ventana nueva de Terminal (Cmd + N) y copia el comando: baja la v0.34 y copia en cada Live el script <b>oscAVlab_MK3</b> y su copia para la JAM, <b>oscAVlab_JAM</b> (pide la contraseña del Mac).", "Reinicia Live."],
+        cmd: CMD_UPD }),
+      T({ t: "Arrancar", k: "Empezar", hl: {}, pads: "session",
+        steps: ["Cierra Maschine (el puente lo hace solo). No hace falta Controller Editor ni el modo MIDI de la JAM: el puente la lee directamente por USB.", "Abre el lanzador <b>osc[AV]lab JAM.command</b> (comando abajo).", "En Live → Preferencias → Link, Tempo y MIDI, en una fila libre de Control Surface: <b>oscAVlab_JAM</b>, Input <b>oscAVlab JAM Control</b>, Output None.", "Para tocar notas: en la pista, entrada MIDI <b>osc[AV]lab JAM</b> con Track activado.", "Puede ir a la vez que la MK3: cada una tiene su script, sus puertos (la JAM usa 9101/9102) y su MIDI."],
+        cmd: CMD_RUN }),
+      T({ t: "Elegir modo de la matriz", k: "Empezar", hl: MATRIZ, pads: "menu",
+        steps: ["<b>PAD MODE</b> = SESSION. <b>STEP</b> = NOTE (Drum Rack o escala, según la pista). Pulsar otra vez = submodo.", "<b>SELECT mantenido</b> = menú con todos los modos en la matriz, una fila por familia: verde Sesión, violeta Notas, naranja Clip, cian Mezcla, magenta Usuario. Pulsa uno.", "<b>SHIFT + PAD MODE / STEP</b> = guarda el modo actual en ese botón.", "<b>SELECT + botón de escena</b> = atajos."] }),
+      T({ t: "Barra de estado de Live", k: "Empezar", hl: {}, pads: "vacio",
+        steps: ["La barra de estado de Live (abajo) dice el modo y lo que estás controlando.", "El medidor de la derecha de la JAM es el master."] }),
+    ] },
+    { id: "sesion", n: "Sesión", acts: [
+      T({ t: "SESSION", k: "Sesión", hl: { grid: 1, scenes: 1, dpad: 1, padmode: 1 }, pads: "session",
+        steps: ["Pads = clips: columna = pista, fila = escena. Botones de escena = lanzar escenas.", "<b>SELECT + pad</b> = elegir sin lanzar · <b>CLEAR + pad</b> = borrar · <b>DUPLICATE + pad</b> = duplicar.", "<b>CLEAR / DUPLICATE + escena</b> = borrar o duplicar la escena.", "Flechas = moverse (con SHIFT, de 8 en 8)."] }),
+      T({ t: "SESSION RECORD", k: "Sesión", hl: { grid: 1, rec: 1 }, pads: "session",
+        steps: ["Un pad vacío arma la pista y graba ahí.", "Uno lleno arma la pista y hace overdub."] }),
+      T({ t: "SESSION SPLIT", k: "Sesión", hl: { grid: 1 }, pads: "split",
+        steps: ["Arriba, 5 filas de clips.", "Abajo, 3 filas: mute, solo y arm de cada pista."] }),
+      T({ t: "SESSION SNAP", k: "Sesión", hl: { grid: 1, duplicate: 1, clear: 1 }, pads: "snap",
+        steps: ["64 fotos de qué está sonando.", "<b>DUPLICATE + pad</b> = guardar la foto · pad = recuperarla · <b>CLEAR + pad</b> = borrarla."] }),
+      T({ t: "CUE y CUE SNAP", k: "Sesión", hl: { grid: 1, scenes: 1 }, pads: "cue",
+        steps: ["Pads = locators del Arrangement: pulsar = saltar.", "<b>Escena 1</b> = añadir o quitar un locator.", "CUE SNAP: <b>DUPLICATE + pad</b> = asignar al locator la última foto de SESSION SNAP."] }),
+      T({ t: "SONG NAVIGATION", k: "Sesión", hl: { grid: 1, shift: 1 }, pads: "song",
+        steps: ["Cada pad es un compás de la canción: pulsar = ir ahí.", "Con SHIFT, cada pad son 4 compases."] }),
+      T({ t: "TRACK", k: "Sesión", hl: { grid: 1 }, pads: "track",
+        steps: ["Una columna por pista, de arriba abajo: elegir, arm, solo, mute y stop."] }),
+    ] },
+    { id: "notas", n: "Notas", acts: [
+      T({ t: "NOTE y SCALE", k: "Notas", hl: { grid: 1, step: 1, shift: 1, scenes: 1, dpad: 1 }, pads: "scale",
+        steps: ["<b>STEP</b> abre NOTE: en una pista con Drum Rack sale DRUM; si no, SCALE.", "SCALE: notas en cuartas.", "SHIFT mantenido = elegir tónica (filas de arriba) y escala. Botones de escena = escalas.", "Flechas: ↑↓ octava, ←→ tónica.", "Las notas salen por el puerto <b>osc[AV]lab JAM</b> (entrada MIDI de la pista)."] }),
+      T({ t: "DRUM", k: "Notas", hl: { grid: 1, mute: 1, solo: 1, select: 1 }, pads: "drum",
+        steps: ["4 cuadrantes de 4×4 con los colores de los pads del rack.", "<b>MUTE / SOLO / SELECT + pad</b> = mute, solo o elegir ese pad del Drum Rack."] }),
+      T({ t: "NOTE PLUS (step)", k: "Notas", hl: { grid: 1, scenes: 1 }, pads: "noteplus",
+        steps: ["Arriba, 32 pasos del secuenciador.", "Abajo a la izquierda, 16 notas: eligen el tono y suenan.", "Abajo a la derecha, 16 páginas.", "Escenas 1-6 = resolución · SHIFT + escena = velocity · escenas 7-8 = página."] }),
+      T({ t: "SCALE SEQUENCE", k: "Notas", hl: { grid: 1 }, pads: "scaleseq",
+        steps: ["Fila de arriba = página.", "Debajo, 7 grados de la escala × 8 pasos: un pad = esa nota en ese paso."] }),
+      T({ t: "NOTE CAPTURE, USER NOTE y X/Y", k: "Notas", hl: { grid: 1, select: 1 }, pads: "menu",
+        steps: ["Están en la fila violeta del menú (SELECT mantenido), como en Arsenal_NIMJ."] }),
+      T({ t: "NOTE REPEAT", k: "Notas", hl: { noterepeat: 1, shift: 1 }, pads: "drum",
+        steps: ["<b>NOTE REPEAT</b> repite las notas que mantienes.", "SHIFT + NOTE REPEAT = velocidad de la repetición."] }),
+    ] },
+    { id: "clip", n: "Clip", acts: [
+      T({ t: "CHOP AND LOOP MONO", k: "Clip", hl: { grid: 1, scenes: 1 }, pads: "chop",
+        steps: ["Arriba, 32 trozos para hacer chop del clip de la pista elegida.", "Abajo, 32 trozos de loop: <b>dos pads = loop en ese tramo</b>.", "<b>SLIP</b>: al soltar, el clip sigue donde iría si no lo hubieras tocado.", "Escenas 1-4 = cuantización, de 1/32 a 1/4."] }),
+      T({ t: "CLIP PLAY MONO", k: "Clip", hl: { grid: 1, scenes: 1 }, pads: "chop",
+        steps: ["Submodos: CHOP/LOOP → SCRUB/LOOP → CROMÁTICO.", "Se cambian con la escena 8 o pulsando el modo otra vez."] }),
+      T({ t: "CLIP PLAY POLY", k: "Clip", hl: { grid: 1 }, pads: "poly",
+        steps: ["Una columna por pista: cada una hace chop de su propio clip.", "Submodos: CHOP → SCRUB → LOOP."] }),
+    ] },
+    { id: "mezcla", n: "Mezcla", acts: [
+      T({ t: "VOLUME, SENDS, MIX…", k: "Mezcla", hl: { grid: 1 }, pads: "vol",
+        steps: ["VOLUME, PAN, SENDS, MIX, DEVICE, GLOBAL y HAZMAP: cada columna es un fader de botones.", "Abajo = mínimo, arriba = máximo."] }),
+      T({ t: "PAN", k: "Mezcla", hl: { grid: 1 }, pads: "pan",
+        steps: ["Cada columna es un paneo: los dos pads del medio centran; hacia arriba, derecha; hacia abajo, izquierda."] }),
+      T({ t: "METERS", k: "Mezcla", hl: { grid: 1, shift: 1 }, pads: "meters",
+        steps: ["Niveles por pista.", "Con SHIFT, las columnas pasan a ser faders de volumen."] }),
+      T({ t: "PLUGIN", k: "Mezcla", hl: { grid: 1, dpad: 1 }, pads: "plugin",
+        steps: ["64 presets del device elegido: pulsar = cargar.", "Flechas = bancos de 64."] }),
+      T({ t: "Usuario: HAZMAP y ACCIONES", k: "Mezcla", hl: { grid: 1, select: 1 }, pads: "menu",
+        steps: ["Fila magenta del menú: <b>HAZMAP</b> (faders con lo que mapees), <b>ACCIONES</b> y <b>GLOBAL USER</b>.", "ACCIONES sustituye a ClyphX: cada pad lanza un texto de acciones de <code>maps/jam_acciones.json</code> (en lugar de ClyphX)."] }),
+    ] },
+    { id: "strips", n: "Strips y A-H", acts: [
+      T({ t: "Modos de los strips", k: "Strips y A-H", hl: { macro: 1, level: 1, aux: 1, control: 1, perform: 1, notes: 1, tune: 1, swing: 1, strips: 1 }, strips: [5, 8, 3, 9, 6, 4, 7, 2],
+        lay: [["MACRO", "DEVICE"], ["LEVEL", "volumen"], ["AUX", "envíos (otra vez = siguiente envío)"], ["CONTROL", "pan"], ["PERFORM", "CLIP"], ["NOTES", "la pista elegida"], ["TUNE", "GLOBAL"], ["SWING", "USER (HazMap)"]],
+        steps: ["Los strips son relativos: no saltan al tocarlos. Con SHIFT, ajuste fino.", "Sus LEDs muestran el valor."] }),
+      T({ t: "Botones A-H", k: "Strips y A-H", hl: { groups: 1, clear: 1, duplicate: 1 }, strips: [5, 8, 3, 9, 6, 4, 7, 2],
+        steps: ["Elegir pista; otra vez = armarla.", "En DEVICE: A/B = banco, E = on/off, G/H = device anterior y siguiente.", "En AUX: elegir envío.", "<b>CLEAR / DUPLICATE + botón</b> = borrar o duplicar la pista."] }),
+      T({ t: "Super modos: STOP, SOLO, MUTE", k: "Strips y A-H", hl: { browse: 1, solo: 1, mute: 1, groups: 1 },
+        steps: ["<b>BROWSE</b> = STOP, <b>SOLO</b>, <b>MUTE</b>: mientras están activos, A-H paran, ponen en solo o mutean su pista, hasta que vuelves a pulsar el mismo botón.", "SHIFT + BROWSE = parar todo · SHIFT + SOLO / MUTE = quitar todos."] }),
+    ] },
+    { id: "transporte", n: "Encoder y transporte", acts: [
+      T({ t: "Encoder maestro", k: "Encoder y transporte", hl: { encoder: 1, mst: 1, grp: 1, in1: 1, cue: 1, tempo: 1, gridq: 1 },
+        lay: [["MST", "volumen master"], ["GRP", "volumen de la pista"], ["IN 1", "último parámetro tocado"], ["CUE", "volumen de cue"], ["TEMPO", "tempo (SHIFT + TEMPO = tap)"], ["GRID", "cuantización global"]],
+        steps: ["Elige con el botón qué mueve el encoder y gíralo.", "<b>Pulsar</b> el encoder = deshacer · SHIFT + pulsar = rehacer."] }),
+      T({ t: "Transporte", k: "Encoder y transporte", hl: { play: 1, rec: 1, prev: 1, next: 1, song: 1, shift: 1 },
+        lay: [["PLAY", "play / stop (SHIFT = desde el principio)"], ["REC", "session record (SHIFT = escena nueva)"], ["◀ ▶", "un compás (SHIFT: metrónomo / loop)"], ["SONG", "Session ↔ Arrangement"]] }),
+      T({ t: "AUTO, LOCK, NOTE REPEAT", k: "Encoder y transporte", hl: { auto: 1, lock: 1, noterepeat: 1 },
+        lay: [["AUTO", "automatización (CLEAR + AUTO = borrar la del clip)"], ["LOCK", "fijar la pista"], ["NOTE REPEAT", "repetir notas (SHIFT = velocidad)"]] }),
+    ] },
+    { id: "cintas", n: "Poner cintas", acts: [
+      T({ t: "Dónde poner cada cinta", k: "Poner cintas", hl: {}, pads: "menu", cintas: 1,
+        steps: ["Las cintas van justo debajo de cada botón, con lo que hace con este script.", "Tócalas en la lista para verlas en el panel."] }),
+    ] },
+  ];
+  P.vol = VOL;
+
+  const cats = document.getElementById("cats"), acts = document.getElementById("acts"), card = document.getElementById("card");
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function ficha(a) {
+    let h = `<div class="kicker">${esc(a.k)}</div><h2>${esc(a.t)}</h2>`;
+    if (a.steps) h += "<ol>" + a.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>";
+    if (a.lay) h += '<dl class="lay">' + a.lay.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("") + "</dl>";
+    if (a.cmd) h += `<div class="cmd"><pre>${esc(a.cmd)}</pre><button type="button">Copiar</button></div>`;
+    if (a.tip) h += `<p class="tip">${a.tip}</p>`;
+    if (a.cintas) h += CZ.html();
+    card.innerHTML = h;
+    const b = card.querySelector(".cmd button");
+    if (b) b.onclick = () => navigator.clipboard.writeText(a.cmd).then(() => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1400); });
+    pintar(a);
+    if (a.cintas) { CZ.bind(card); CZ.set(true, true); }
+  }
+  function elegirAct(cat, i) { [...acts.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); ficha(cat.acts[i]); }
+  function elegirCat(id, ai) {
+    const cat = CATS.find((c) => c.id === id);
+    [...cats.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    acts.innerHTML = "";
+    cat.acts.forEach((a, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.t; b.onclick = () => elegirAct(cat, i); acts.appendChild(b); });
+    elegirAct(cat, ai || 0);
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  CATS.forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.n; b.dataset.id = c.id; b.onclick = () => elegirCat(c.id); cats.appendChild(b); });
+  const DE = {};
+  CATS.forEach((c) => c.acts.forEach((a, i) => Object.keys(a.hl || {}).forEach((id) => { if (!DE[id]) DE[id] = [c.id, i]; })));
+  for (const id in C) {
+    const go = () => { const d = DE[id]; if (d) elegirCat(d[0], d[1]); };
+    C[id].g.addEventListener("click", go);
+    C[id].g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+  const h = location.hash.slice(1);
+  elegirCat(CATS.some((c) => c.id === h) ? h : "basico", 0);
+})();
+</script>
+</body>
+</html>

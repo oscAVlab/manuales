@@ -1,75 +1,75 @@
-# Arsenal (nativeKONTROL): modos y herramientas
+# Arsenal (nativeKONTROL): todos los modos y cuáles tiene osc[AV]lab
 
-Marca con una **x** las que usabas: `[x]`. La columna "osc[AV]lab" dice si ya lo tenemos.
-
-Los nombres salen del manual oficial de Arsenal v1.0.8 (versión Launchpad Pro) y de la lista de modos de encoder de Arsenal. Según el manual, estos modos son comunes a todos los controladores que usan Arsenal. La versión para Maschine no la pude abrir, así que puede haber diferencias pequeñas.
+Actualizado en la v0.16 (2026-12-22). La lista sale de los manuales oficiales de Arsenal v1.0.8: la versión
+para Push 2 (Arsenal_PS2), que es la más parecida a la MK3 porque tiene pantalla y encoders, y la versión
+para Launchpad Pro (Arsenal_LPP). Los modos son comunes a todos los controladores de Arsenal.
+La columna "osc[AV]lab" dice si ya lo tenemos y con qué botón.
 
 ## Modos de los pads (Matrix Modes)
 
 ### Clips y jam
-| Usaba | Modo | Qué hace | osc[AV]lab |
-|---|---|---|---|
-| [ ] | **Chop and Loop Mono** | Mitad de arriba: cada pad salta a un trozo del clip (chop). Mitad de abajo: cada pad pone el loop en una zona. Botones de 1/32 a 1/4 fijan el tamaño. | no |
-| [ ] | **Clip Play Mono**, sub-modo Chop/Loop | Igual que el anterior, en una sola pista. | no |
-| [ ] | **Clip Play Mono**, sub-modo Scrub/Loop | Mantener un pad redispara el clip desde ese punto, al ritmo de la cuantización (tipo stutter). | no |
-| [ ] | **Clip Play Mono**, sub-modo Chromatic | Toca la pista cromáticamente con los pads (cambia el tono con el primer efecto MIDI Pitch). Seguramente es el "transpose en las teclas" que recuerdas. | parecido: JAM |
-| [ ] | **Clip Play Poly** | Chop, Scrub y Loop en varias pistas a la vez. | no |
-| [ ] | **Session** | Lanzar clips y escenas, con borrar, duplicar, cuantizar y doblar. | sí (CLIPS) |
-| [ ] | **Session Record** | Armar pistas y grabar u overdub en clips de sesión. | no |
-| [ ] | **Session Select** | Seleccionar clips y escenas sin lanzarlos. | no |
-| [ ] | **Session Snap** | Guardar "fotos" de qué clips suenan y recuperarlas, como una escena libre. | no |
-| [ ] | **Session Split** | Lanzar clips con mute, solo y arm en la misma pantalla. | no |
-| [ ] | **Song Navigation** | Saltar a compases y ver la posición de reproducción. | no |
-| [ ] | **Cue** | Lanzar, crear y borrar locators del Arrangement. | no |
-| [ ] | **Cue Snap** | Cues con Session Snapshots pegados. | no |
+| Modo Arsenal | Qué hace | osc[AV]lab |
+|---|---|---|
+| **Clip Play Mono · Chromatic** | Transpone el clip: mitad de arriba sube, mitad de abajo baja. En MIDI pedía un Pitch en la pista. | **sí, v0.16**: SHIFT + VARIATION (o abrir un clip). Audio y MIDI, sin Pitch. |
+| **Clip Play Mono · Chop/Loop** | Pads = saltar a trozos del clip / poner el loop. | sí: CHOP y LOOP (VARIATION sin SHIFT) |
+| **Clip Play Mono · Scrub/Loop** | Mantener un pad redispara desde ese punto (stutter). | sí: SCRUB |
+| **Clip Play Poly** | Chop / Scrub / Loop en varias pistas a la vez (una columna por pista). | no (siguiente tanda) |
+| **Session** | Lanzar clips y escenas; SELECT, DELETE, DUPLICATE, QUANTIZE, DOUBLE. | sí: CLIPS + SHIFT + pad |
+| **Session Record** | Pad vacío = armar y grabar; pad lleno = overdub. | en parte: SHIFT + REC, REC + encoder |
+| **Session Select** | Seleccionar clips y escenas sin lanzarlos. | no (siguiente tanda) |
+| **Session Snap** | Fotos de qué clips suenan; recuperarlas. | sí: SNAP (SHIFT + LOCK) |
+| **Session Split** | 5 filas de clips + fila de mute / solo / arm. | no (siguiente tanda) |
+| **Song Navigation** | Saltar a compases, ver dónde estás. | sí: dentro de ARRANGEMENT (pads = trozos) |
+| **Cue** | Lanzar, crear y borrar locators. | sí: botones de ARRANGEMENT |
+| **Cue Snap** | Locators con una Session Snapshot pegada. | no |
 
 ### Notas y secuenciador
-| Usaba | Modo | Qué hace | osc[AV]lab |
-|---|---|---|---|
-| [ ] | **Note** | Elige solo entre escala, Drum Rack o Simpler según la pista. | parecido (DRUMS / NOTAS a mano) |
-| [ ] | **Note Plus** | Note más step sequencer y 16 niveles de velocity. | parecido (STEP) |
-| [ ] | **Note Capture** | Toca las notas que ya tiene el clip (las 64 primeras). | no |
-| [ ] | **Scale** | Escala en cuartas, cambio de octava. | sí (NOTAS) |
-| [ ] | **Scale Sequence** | Step sequencer polifónico en escala. | no |
-| [ ] | **Drum** | Batería que no es Drum Rack. | parecido (DRUMS) |
-| [ ] | **User Note** | Notas que eliges tú. | no |
-| [ ] | **Simpler** (dentro de Note) | Tocar slices de Simpler. Su página de ajustes tiene start/end, modo de slicing, reverse y WARP AS / :2 / x2. | no |
+| Modo Arsenal | Qué hace | osc[AV]lab |
+|---|---|---|
+| **Note / Note Plus** | Escala, Drum Rack o Simpler según la pista; Note Plus añade step seq y 16 niveles de velocity. | en parte: DRUMS, NOTAS, STEP (a mano, no automático) |
+| **Note Capture** | Toca las notas que ya tiene el clip. | sí: SHIFT + NOTES |
+| **Scale** | Escala en cuartas. | sí: NOTAS |
+| **Scale Sequence** | Step sequencer polifónico en escala, con FOLD. | no (siguiente tanda) |
+| **Drum / User Note** | Batería sin Drum Rack / notas elegidas. | parecido: DRUMS |
+| **Simpler (página de ajustes)** | Start/end, estilo de slicing, reverse, warp. | no |
 
 ### Mezcla, devices y control
-| Usaba | Modo | Qué hace | osc[AV]lab |
-|---|---|---|---|
-| [ ] | **Volume / Pan / Sends / Mix / Track** | Faders hechos con los pads. | en knobs (MIXER) |
-| [ ] | **Meters** | Vúmetros en los pads, tocando para ajustar volumen. | no |
-| [ ] | **Device** | Parámetros del device en los pads. | en knobs (DEVICE) |
-| [ ] | **Plugin** | Cambiar presets del plugin de la pista. | no |
-| [ ] | **X/Y** | Los pads como un pad X/Y para dos parámetros del set. | no |
-| [ ] | **X/Y Track** | X/Y para dos parámetros de la pista actual. | no |
-| [ ] | **HazMap Chain / Mix / Track** | Faders asignados a cadenas de un rack, a pistas o a la pista actual. | no |
-| [ ] | **ClyphX** | Dispara acciones de ClyphX y guarda "snaps". | no |
-| [ ] | **Global User / User** | Pads libres para mapear tú (MIDI o Max for Live). | no |
+| Modo Arsenal | Qué hace | osc[AV]lab |
+|---|---|---|
+| **Volume / Pan / Sends / Mix / Track** | Faders en los pads. | en knobs (MIXER) |
+| **Meters** | Vúmetros en los pads. | sí: SHIFT + VOLUME |
+| **Device** | Parámetros en los pads. | en knobs (DEVICE) |
+| **Plugin** | Pads = presets del plugin. | en parte: SHIFT + encoder |
+| **X/Y y X/Y Track** | Los pads como X/Y. | sí: SHIFT + MACRO |
+| **HazMap Chain / Mix / Track** | Mapear lo que quieras a pads o encoders haciendo clic en Live. | en parte: "aprender" en plugins |
+| **ClyphX** | Acciones de ClyphX. | no |
+| **Global User / User** | Pads libres por MIDI. | no |
 
-## Modos de los knobs (Encoder Modes)
-| Usaba | Modo | Qué hace | osc[AV]lab |
-|---|---|---|---|
-| [ ] | **DEVICE** | Parámetros del device seleccionado. | sí |
-| [ ] | **MIX** | Mezcla de las pistas visibles. | sí |
-| [ ] | **VOLUME** | Volumen de las pistas visibles. | sí |
-| [ ] | **PAN** | Paneo. | sí |
-| [ ] | **SEND** | Un envío en todas las pistas. | no |
-| [ ] | **PAN_AND_SENDS** | Paneo y envíos, cambiando con el botón. | no |
-| [ ] | **TRACK** | Volumen, paneo y envíos de la pista actual. | no |
+## Modos de los encoders
+| Modo Arsenal | Qué hace | osc[AV]lab |
+|---|---|---|
+| **Clip** | Start, End, Loop Pos, Loop Length, Warp Mode, Semitonos, Cents, Gain. | **sí, v0.16**: knobs del CLIP de audio (y versión MIDI: mover, zoom, tono, transponer, loop, velocity) |
+| **Device** | Parámetros del device elegido, por bancos. | sí |
+| **Mix / Volume / Pan / Send(s) / Pan & Sends / Track** | Mezcla de las pistas o de la pista elegida. | sí: páginas de MIXER |
+| **Drum Pad Mix / Drum Pad Params** | Volumen, pan, envíos y macros de los pads de un Drum Rack. | no |
+| **Global** | Tempo, groove, cuantización, último parámetro tocado, crossfader, master. | en parte: TEMPO en ARRANGEMENT |
+| **Track Route / Return** | Ruteo de entradas/salidas y pistas de retorno. | no |
+| **User** | MIDI libre. | no |
 
 ## Herramientas globales
-| Usaba | Herramienta | Qué hace | osc[AV]lab |
-|---|---|---|---|
-| [ ] | **Undo / Redo** | Deshacer y rehacer. | no |
-| [ ] | **Fixed Length Recording** | Grabar clips con un largo fijo. | no |
-| [ ] | **Double** | Doblar el contenido de un clip MIDI. | sí (DOBLAR) |
-| [ ] | **Duplicate / Delete** | Duplicar o borrar el clip seleccionado. | duplicar loop sí, borrar no |
-| [ ] | **Quantise** | Cuantizar y cuantización de grabación. | sí (QUANT 1/16) |
-| [ ] | **Note Repeat** | Repetición de notas con swing. | sí, sin swing |
-| [ ] | **Session Snapshots** | Fotos de qué clips suenan. | no |
-| [ ] | **Track lock** | Fijar los modos a una pista. | no |
-| [ ] | **Click** | Metrónomo. | no |
+| Herramienta | osc[AV]lab |
+|---|---|
+| Undo / Redo | sí: SHIFT + pad 1 / 2 |
+| Fixed Length Recording | sí: REC + encoder |
+| Double / Duplicate / Delete | sí: DOBLAR, DUPLICATE, SHIFT + pad 9 |
+| Quantize | sí: SHIFT + pad 5 / 6, QUANT 1/16 |
+| Note Repeat | sí (sin swing) |
+| Session Snapshots | sí: SNAP |
+| Track lock | no (siguiente tanda) |
+| Click / metrónomo | sí: SHIFT + TAP o SHIFT + pad 3 |
 
-Fuentes: manual oficial de Arsenal_LPP v1.0.8 (nativekontrol) y "Arsenal Encoder Modes.txt" v1.0.8.
+## Siguiente tanda propuesta
+Clip Play Poly, Session Split, Session Select, Scale Sequence, Drum Pad Mix, Global (encoders), Track lock,
+Cue Snap y la página de Simpler.
+
+Fuentes: manuales oficiales de Arsenal_PS2 y Arsenal_LPP v1.0.8 (nativeKONTROL).

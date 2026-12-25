@@ -17,7 +17,7 @@ zsh mac/Actualizar.command
 - copia el Remote Script **dentro** de cada Live que tengas (11, 12.3, 12.4…), y por eso pide la contraseña del Mac;
 - deja ejecutables los lanzadores.
 
-En Live: Preferencias > Link, Tempo & MIDI > Control Surface = **oscAVlab_MK3**, sin entrada ni salida MIDI.
+En Live: Preferencias > Link, Tempo & MIDI > Control Surface = **oscAVlab_MK3**, Input = **oscAVlab MK3 Control** (desde v0.28; el puente debe estar abierto para que aparezca), Output = None. Ese puerto solo avisa a Live de que hay un comando: con él los pads responden al instante; sin él funcionan igual, con ~100 ms de retraso.
 Para los pads: en la entrada MIDI "osc[AV]lab MK3" activa **Track**.
 
 ## Actualizar a una versión nueva

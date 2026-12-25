@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manual osc[AV]lab</title>
-<link rel="icon" href="logo-oscavlab.png">
+<link rel="icon" href="marca-icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 <style>
@@ -75,12 +75,17 @@ main mark{background:var(--turq-soft);color:var(--ink);border-radius:3px}
   header img{height:24px}
   header a.b{display:none}
 }
+header img.marca{filter:none!important;height:30px}
+header img.m-claro{display:none}
+:root[data-theme="light"] header img.m-oscuro{display:none}
+:root[data-theme="light"] header img.m-claro{display:inline}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) header img.m-oscuro{display:none} :root:not([data-theme="dark"]) header img.m-claro{display:inline} }
 </style>
 </head>
 <body>
 <header>
   <button id="menu" aria-label="Índice">☰</button>
-  <img src="logo-oscavlab.png" alt="osc[AV]lab">
+  <img class="marca m-oscuro" src="marca-oscuro.png" alt="osc[AV]lab"><img class="marca m-claro" src="marca-claro.png" alt="osc[AV]lab">
   <div class="t"><b id="titulo">Manual</b><span id="sub"></span></div>
   <div class="sp"></div>
   <span class="z" title="ž">ž</span>
