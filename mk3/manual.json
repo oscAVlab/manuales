@@ -1,7 +1,7 @@
 {
-  "titulo": "osc[AV]lab MK3",
+  "titulo": "Ableton Live Script (maschine mk3)",
   "subtitulo": "Maschine MK3 → Ableton Live",
-  "version": "v0.21",
+  "version": "v0.34",
   "repo": "",
   "rama": "claude/project-thread-94nerk",
   "docs": [
@@ -9,6 +9,16 @@
       "id": "guia",
       "titulo": "Guía de uso",
       "archivo": "docs/GUIA.md"
+    },
+    {
+      "id": "novedades",
+      "titulo": "Novedades v0.26-v0.34",
+      "archivo": "docs/NOVEDADES.md"
+    },
+    {
+      "id": "mapa",
+      "titulo": "Mapa de controles",
+      "archivo": "docs/MAPA-CONTROLES.md"
     },
     {
       "id": "acciones",

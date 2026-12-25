@@ -1,11 +1,11 @@
-# osc[AV]lab MK3: guía de uso
+# Ableton Live Script (maschine mk3): guía de uso
 
 Esta guía explica qué hace cada botón de la Maschine MK3 cuando controla Ableton Live con osc[AV]lab.
 Para instalar o actualizar, mira [INSTALAR.md](INSTALAR.md). Para entender cómo funciona por dentro, mira [COMO-FUNCIONA.md](COMO-FUNCIONA.md).
 
 ## Las pantallas (v0.16)
 
-> v0.17 a v0.21 solo se han probado en simulación, aún no con la MK3 real.
+> Desde v0.17 todo se ha probado solo en simulación, aún no con la MK3 real. Lo nuevo de v0.26 a v0.34 está en **Novedades**; el orden de botones y knobs de v0.24-v0.25, en **Mapa de controles**.
 
 Cada pantalla puede tener **su propio modo**, o un modo puede ocupar **las dos**.
 
@@ -38,11 +38,12 @@ Cada pantalla puede tener **su propio modo**, o un modo puede ocupar **las dos**
 |---|---|
 | **SHIFT + FLECHA IZQ / DER** (las de las pantallas) | Elegir la pantalla izquierda o derecha. Si estaba un modo en las dos, las parte. |
 | SHIFT + flecha de la pantalla que **ya** está elegida | Su modo pasa a ocupar las dos. |
-| **SHIFT + botón de modo** | Pone ese modo en la pantalla elegida. Otra vez el mismo = ese modo en las dos (o las vuelve a partir). |
-| Mantener **SHIFT** | La pantalla derecha muestra la chuleta de SHIFT + botón. |
+| **Botón de modo** (MIXER, CHANNEL, BROWSER, FILE, PATTERN, PERFORM, ARRANGER, PAD MODE, SCENE…) | Pone ese modo directamente, sin SHIFT. Si ya estás en ese modo, el segundo click **solo cambia de vista** (v0.23, tabla de abajo); nunca hace acciones. |
+| SHIFT + botón de modo | Igual que antes: otra vez el mismo = ese modo en las dos pantallas (o las vuelve a partir). |
+| Mantener **SHIFT** | La pantalla derecha muestra la chuleta. |
 
-**Regla nueva**: cambiar de modo es siempre **SHIFT + botón**. Sin SHIFT, esos botones hacen una acción
-**dentro** del modo en el que estás (tabla de abajo).
+Los **botones de encima de las pantallas (1-8)** nunca cambian de modo: son siempre acciones del modo.
+**LOCK** solo = pads SNAP; **SHIFT + LOCK** = Track lock. **KEYBOARD** tocado y soltado = pads NOTAS (mantenido = página de escala).
 
 ## Modos de pantalla
 
@@ -57,20 +58,22 @@ Cada pantalla puede tener **su propio modo**, o un modo puede ocupar **las dos**
 
 Los knobs del clip de audio son los del modo Clip de Arsenal (start, end, loop, warp, semitonos, cents, gain).
 
-### Botones sin SHIFT = acciones dentro del modo
+### Segundo click en un botón de modo = otra vista (v0.23)
 
-| Botón | En qué modo | Acción |
+| Botón | En qué modo | Segundo click |
 |---|---|---|
-| ARRANGER | ARRANGEMENT | FOLLOW sí / no |
-| ARRANGER | SESSION | Lanzar la escena elegida en Live |
-| PATTERN | CLIP / ARRANGEMENT | Loop on / off |
-| SAMPLING | CLIP | Audio: warp on / off. MIDI: quantize 1/16 |
-| CHANNEL / PLUG-IN | DEVICE | Plugin: ver / quitar la GUI. Otro device: encender / apagar |
+| ARRANGER | cualquiera | Sesión ↔ Arrangement |
+| PATTERN / SAMPLING | CLIP | Notas u onda ↔ **envolventes** del clip (encoder = cuál) |
+| CHANNEL / PLUG-IN | DEVICE | Plugin: parámetros ↔ su ventana. Nativo: dibujo ↔ panel de parámetros |
 | MIXER | MIXER | Siguiente página (VOL → PAN → SEND → TRACK) |
-| PERFORM | PERFORM | Añadir al master los FX que faltan |
-| VARIATION | pads de clip | CHROMATIC → CHOP → LOOP → SCRUB |
-| PITCH | pads JAM / CHROMATIC | Solo la pista elegida ↔ todo lo que suena |
-| PAD MODE, KEYBOARD, SCENE, STEP, VOLUME, MACRO, NOTES, LOCK | — | Libres para acciones futuras |
+| VARIATION | pads de clip | CHROMATIC → CHOP → LOOP → SCRUB → POLY |
+| SCENE / STEP / MACRO | sus pads | siguiente variante (CLIPS → SPLIT → PISTAS; STEP → MELODIC; X/Y → PRESETS) |
+| PAD MODE, KEYBOARD, PITCH, VOLUME, NOTES, LOCK | sus pads | volver a CLIPS |
+
+Las acciones que antes estaban aquí van en su botón: **SHIFT + RESTART = LOOP** (clip o arrangement),
+**SHIFT + FOLLOW = GRID** del clip, FOLLOW = seguir (en Arrangement, la pantalla), y ON/OFF, WARP, JAM y
+"+ FX MASTER" en los botones de pantalla. Todos los botones encienden su LED: tenue = tiene función, fuerte = activo.
+Mapa completo de la v0.24 (botones en sitio fijo, encoder = elegir, strip AUTO, modo momentáneo, funciones impresas con SHIFT): `docs/MAPA-CONTROLES.md`.
 
 ### Botones de arriba (1-8) por modo
 
@@ -112,6 +115,11 @@ Los knobs del clip de audio son los del modo Clip de Arsenal (start, end, loop, 
   En MIDI no hace falta poner un Pitch (Arsenal sí lo pedía): se mueven las notas y TONO 0 las devuelve.
   Un cuadrito en la pantalla muestra los 16 pads y el tono actual.
 - **VARIATION** (sin SHIFT) pasa a CHOP, LOOP y SCRUB sobre el mismo clip.
+- **Rejilla y reproducción (v0.22)**: el botón **GRID** cambia la rejilla del clip *en Live* (1/16, 1/8, 1/4, 1/2,
+  1 compás, 1/32, 1/16T, 1/8T). START, END y LOOP POS se mueven de línea en línea de esa rejilla y, si el loop
+  estaba fuera de ella, el primer giro lo encaja. La onda y el piano roll dibujan la rejilla (números = compases).
+  Mientras suena, lo ya reproducido de la vuelta se ve más claro, el cabezal lleva un triángulo y abajo a la
+  izquierda sale la posición (compás.tiempo.semicorchea). En MIDI, SAMPLING cuantiza a la rejilla del clip.
 
 ### MIXER
 - **TRACK** muestra la pista elegida como un canal grande, con volumen, pan y todos sus envíos.
@@ -119,11 +127,27 @@ Los knobs del clip de audio son los del modo Clip de Arsenal (start, end, loop, 
 - Las pistas separadoras (`=====`, `-----`, etc.) se saltan solas.
 
 ### DEVICE
+
+![Plugin](preview/preview-v0212-plugin.png)
+![Auto Filter](preview/preview-v0212-autofilter.png)
 - **EQ Eight**: la curva con el RTA real (si pusiste el device Tap). Con las dos pantallas, la derecha muestra la
   tabla de las 8 bandas; en media pantalla solo la curva. El knob 1 elige la banda.
 - **Compressor / Glue**: curva de transferencia con la reducción de ganancia real y el historial. En media
   pantalla, la curva y la GR en número.
 - **VST / AU**: automapeo en páginas con nombre. Ver abajo.
+- **Racks (v0.21.3)**: la página 1 son los macros 1-8 en su orden (aunque tengan nombre propio) y la 2 los 9-16, solo
+  hasta los macros visibles. ENTRAR = primer device de la cadena; SALIR RACK = volver al rack. Encima de las pestañas
+  sale la ruta "Rack > Cadena". Los devices dentro de racks se dibujan igual que sueltos.
+- **Dibujos (v0.21.3)**: además de filtro, saturación, reverb, delay, utility y chorus/phaser: EQ Three y Channel EQ
+  (misma escala que EQ Eight), Gate y Limiter (curva de transferencia), Redux/Vinyl/Erosion (onda en escalones),
+  Auto Pan/Tremolo (LFO izquierda-derecha), Grain Delay/Beat Repeat (como delay) e instrumentos (Operator, Wavetable,
+  Drift, Analog, Meld…: envolvente ADSR + filtro).
+- **Audio en vivo (v0.22)**: todos los dibujos llevan a la derecha un medidor con el nivel de la pista y, en
+  saturación, gate y limiter, un punto que se mueve sobre la curva con ese nivel. Si la pista tiene un
+  **osc[AV]lab Tap**, se ve además el espectro real (detrás de la curva en filtros y EQs, abajo en el resto) y el
+  RTA del EQ Eight se mueve. **+ TAP** carga el Tap después del device elegido y le pone el rol (RTA, o POST en
+  compresores). Necesita `oscAVlab Tap.amxd` dentro de tu User Library.
+- **Curva de EQ (v0.21.3)**: misma escala que Live (±15 dB, 10 Hz-22 kHz) y los shelves con la misma pendiente.
 
 ### Drum Rack (v0.18)
 
